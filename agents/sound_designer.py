@@ -238,6 +238,11 @@ def mix_master_audio(
     fade_in = float(mix_cfg.get("fadeInSec", 0.3))
     fade_out = float(mix_cfg.get("fadeOutSec", 1.2))
     fade_out_start = max(0.2, dur - fade_out)
+    music_gain = max(0.0, min(2.0, float(mix_cfg.get("musicGain", 0.58))))
+    vo_gain = max(0.0, min(2.5, float(mix_cfg.get("voGain", 1.0))))
+    sfx_gain = max(0.0, min(2.0, float(mix_cfg.get("sfxGain", 0.38))))
+    highpass_hz = int(mix_cfg.get("highpassHz", 85))
+    denoise_on = bool(mix_cfg.get("denoiseEnabled", True))
 
     music_path = timeline.music_path
     if not music_path or not Path(music_path).exists():
@@ -260,7 +265,7 @@ def mix_master_audio(
 
     inputs: list[str] = ["-stream_loop", "-1", "-t", f"{dur:.3f}", "-i", str(music_path)]
     filters: list[str] = [
-        f"[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.58,"
+        f"[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume={music_gain:.3f},"
         f"afade=t=in:st=0:d={fade_in:.2f},afade=t=out:st={fade_out_start:.2f}:d={fade_out:.2f}[music]"
     ]
     next_idx = 1
@@ -268,10 +273,13 @@ def mix_master_audio(
     vo_label = None
     if vo_path:
         inputs.extend(["-i", str(vo_path)])
-        filters.append(
-            f"[{next_idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
-            f"highpass=f=85,afftdn=nf=-22,acompressor=threshold=-18dB:ratio=3:attack=10:release=120[vo_clean]"
-        )
+        vo_chain = [f"[{next_idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo"]
+        if highpass_hz > 0:
+            vo_chain.append(f"highpass=f={highpass_hz}")
+        if denoise_on:
+            vo_chain.append("afftdn=nf=-22")
+        vo_chain.append(f"acompressor=threshold=-18dB:ratio=3:attack=10:release=120,volume={vo_gain:.3f}[vo_clean]")
+        filters.append(",".join(vo_chain))
         filters.append("[vo_clean]asplit=2[vo_sc][vo_mix]")
         filters.append("[music][vo_sc]sidechaincompress=threshold=0.025:ratio=5:attack=25:release=300[music_ducked]")
         vo_label = "[vo_mix]"
@@ -289,7 +297,7 @@ def mix_master_audio(
         inputs.extend(["-i", str(sp)])
         lbl = f"[sfx{s_idx}]"
         filters.append(
-            f"[{next_idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.38,adelay={delay_ms}|{delay_ms}{lbl}"
+            f"[{next_idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume={sfx_gain:.3f},adelay={delay_ms}|{delay_ms}{lbl}"
         )
         mix_labels.append(lbl)
         next_idx += 1

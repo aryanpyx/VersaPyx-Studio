@@ -65,6 +65,11 @@ export async function fetchPresets(): Promise<{
   return res.json();
 }
 
+export async function fetchSkills() {
+  const res = await fetch("/api/skills");
+  return res.json();
+}
+
 export async function searchSemanticMedia(query: string) {
   const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
   return res.json();
@@ -92,6 +97,15 @@ export async function fetchSixPassReview(projectId: string) {
 export async function repurposeMedia(inputPath: string, targetFormat: string) {
   const res = await fetch(`/api/repurpose?input_path=${encodeURIComponent(inputPath)}&target_format=${encodeURIComponent(targetFormat)}`, {
     method: "POST",
+  });
+  return res.json();
+}
+
+export async function restoreVideo(input_path: string, upscale_to_1080p = false, deinterlace = false) {
+  const res = await fetch("/api/restore", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ input_path, upscale_to_1080p, deinterlace }),
   });
   return res.json();
 }
@@ -159,5 +173,124 @@ export async function fetchProjectTimeline(projectId: string) {
 
 export async function openInDesktop(projectId: string) {
   const res = await fetch(`/api/projects/${projectId}/open-desktop`, { method: "POST" });
+  return res.json();
+}
+
+// ── Active Studio State, Antigravity Bridge & NLE Timeline Editing APIs ───────
+
+export async function fetchStudioActive() {
+  const res = await fetch("/api/studio/active");
+  return res.json();
+}
+
+export async function importVideoToTimeline(video_path: string, auto_split_scenes = true, preset_id = "clean-commercial", project_id?: string) {
+  const res = await fetch("/api/timeline/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ video_path, auto_split_scenes, preset_id, project_id }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function splitTimelineClip(projectId: string, clip_id: string, at_sec: number) {
+  const res = await fetch(`/api/timeline/${projectId}/split`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clip_id, at_sec }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function trimTimelineClip(
+  projectId: string,
+  payload: { clip_id: string; start_sec?: number; duration_sec?: number; source_in_sec?: number; speed?: number; track?: string }
+) {
+  const res = await fetch(`/api/timeline/${projectId}/trim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function addTimelineClip(
+  projectId: string,
+  payload: { asset_path?: string | null; track?: string; start_sec?: number; duration_sec?: number; asset_kind?: string; overlay?: Record<string, unknown> }
+) {
+  const res = await fetch(`/api/timeline/${projectId}/clip/add`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function updateTimelineClip(projectId: string, clipId: string, patch: Record<string, unknown>) {
+  const res = await fetch(`/api/timeline/${projectId}/clip/${clipId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  return res.json();
+}
+
+export async function updateTimelineGlobal(projectId: string, patch: Record<string, unknown>) {
+  const res = await fetch(`/api/timeline/${projectId}/global`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  return res.json();
+}
+
+export async function deleteTimelineClip(projectId: string, clipId: string, ripple = false) {
+  const res = await fetch(`/api/timeline/${projectId}/clip/${clipId}?ripple=${ripple}`, { method: "DELETE" });
+  return res.json();
+}
+
+export async function undoTimeline(projectId: string) {
+  const res = await fetch(`/api/timeline/${projectId}/undo`, { method: "POST" });
+  return res.json();
+}
+
+export async function redoTimeline(projectId: string) {
+  const res = await fetch(`/api/timeline/${projectId}/redo`, { method: "POST" });
+  return res.json();
+}
+
+export async function copilotTimelineEdit(projectId: string, instruction: string, playhead_sec = 0, selected_clip_id?: string | null) {
+  const res = await fetch(`/api/timeline/${projectId}/copilot`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ instruction, playhead_sec, selected_clip_id }),
+  });
+  return res.json();
+}
+
+export async function renderEditedTimeline(
+  projectId: string,
+  payload: { export_format: string; resolution?: string; fps?: number; use_remotion?: boolean; generate_fcproj?: boolean }
+): Promise<{ job_id: string }> {
+  const res = await fetch(`/api/timeline/${projectId}/render`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+export async function startYoutubeClipJob(url: string, count = 5, min_sec = 20, max_sec = 40): Promise<{ job_id: string }> {
+  const res = await fetch("/api/clipper/youtube", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url, count, min_sec, max_sec }),
+  });
+  return res.json();
+}
+
+export async function fetchGeneratedShorts() {
+  const res = await fetch("/api/clipper/shorts");
   return res.json();
 }

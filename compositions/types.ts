@@ -16,6 +16,12 @@ export interface MotionOverlaySpec {
   template?: string;
   easing?: string;
   role?: string;
+  scale?: number;
+  rotation?: number;
+  opacity?: number;
+  positionX?: number;
+  positionY?: number;
+  blendMode?: string;
   curve?: EasingCurve;
   staggerFrames?: number;
   safeMarginPct?: number;
@@ -104,7 +110,12 @@ export interface TimelineProps {
 
 export function resolveMediaSrc(rawPath: string | null | undefined, assetBaseUrl?: string): string | null {
   if (!rawPath) return null;
-  if (rawPath.startsWith("http://") || rawPath.startsWith("https://") || rawPath.startsWith("/files/")) {
+  if (
+    rawPath.startsWith("http://") ||
+    rawPath.startsWith("https://") ||
+    rawPath.startsWith("/files/") ||
+    rawPath.startsWith("/api/")
+  ) {
     return rawPath;
   }
   const normalized = rawPath.replace(/\\/g, "/");

@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
-  "total_skills": 204,
+  "total_skills": 205,
   "core_1_0_count": 14,
   "specialized_2_0_count": 150,
-  "upstream_count": 40,
+  "upstream_count": 41,
   "skills": [
     {
       "id": "filmcraft-master-director",
@@ -1849,6 +1849,13 @@
       "category": "EXTERNAL-UPSTREAM",
       "origin": "filmcraft-2.0-addon",
       "skill_path": ".agents/skills/filmcraft-youtube-livestream-clipper/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "versapyx-mcp-bridge",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "versapyx-studio",
+      "skill_path": ".agents/skills/versapyx-mcp-bridge/SKILL.md",
       "status": "registered"
     },
     {

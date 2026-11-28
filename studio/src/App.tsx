@@ -1,18 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Player, PlayerRef } from "@remotion/player";
 import {
+  Bot,
   Clapperboard,
   Download,
   Film,
+  FolderOpen,
   History,
   Layers,
-  MonitorPlay,
-  Music,
+  Palette,
   RefreshCw,
   RotateCcw,
+  Scissors,
+  Sliders,
   Sparkles,
   Square,
   Upload,
+  Volume2,
   Wand2,
 } from "lucide-react";
 import { FilmCraftMaster } from "@compositions/FilmCraftMaster";
@@ -22,38 +26,60 @@ import {
   EditingPreset,
   HardwareInfo,
   MediaAsset,
+  addTimelineClip,
   cancelJob,
+  copilotTimelineEdit,
+  deleteTimelineClip,
   fetchHealth,
   fetchJob,
   fetchMedia,
   fetchPresets,
   fetchProjectTimeline,
   fetchProjects,
+  fetchSixPassReview,
+  fetchStudioActive,
+  importVideoToTimeline,
   openInDesktop,
   previewPlan,
-  repurposeMedia,
+  redoTimeline,
+  renderEditedTimeline,
   retryJob,
   searchOpenverse,
   searchSemanticMedia,
+  splitTimelineClip,
   startRenderJob,
   synthesizeVoice,
+  trimTimelineClip,
+  undoTimeline,
+  updateTimelineClip,
+  updateTimelineGlobal,
   uploadFiles,
 } from "./api";
+import { AntigravityModal } from "./components/AntigravityModal";
+import { AudioDeliverPanel } from "./components/AudioDeliverPanel";
 import { BeforeAfterPreview } from "./components/BeforeAfterPreview";
+import { ClipperHubPanel } from "./components/ClipperHubPanel";
+import { ColorScopesPanel } from "./components/ColorScopesPanel";
+import { CreateHubPanel } from "./components/CreateHubPanel";
 import { TimelineDock } from "./components/TimelineDock";
 import { TweakpanePanel, VisualAdjustments } from "./components/TweakpanePanel";
 
+type WorkspaceMode = "create" | "clipper" | "edit" | "color" | "audio";
+
 export default function App() {
+  const [workspace, setWorkspace] = useState<WorkspaceMode>("edit");
   const [hardware, setHardware] = useState<HardwareInfo | null>(null);
   const [presets, setPresets] = useState<EditingPreset[]>([]);
   const [styleProfiles30, setStyleProfiles30] = useState<any[]>([]);
   const [colorPresets, setColorPresets] = useState<ColorPreset[]>([]);
   const [assets, setAssets] = useState<MediaAsset[]>([]);
+  const [leftTab, setLeftTab] = useState<"media" | "projects">("media");
   const [mediaQuery, setMediaQuery] = useState("");
   const [projects, setProjects] = useState<any[]>([]);
 
+  // Generation brief settings
   const [prompt, setPrompt] = useState(
-    "Create a cinematic 30-second hackathon aftermovie using these raw videos and images. Start with an impactful opening, introduce the event venue, show builders collaborating, synchronize transitions with energetic background music, add premium motion typography, highlight winners, and finish with an animated VersaPyx Studio logo."
+    "Create a cinematic 30-second product launch film using raw videos and images. Start with a sharp visual hook, showcase key moments on beat, add kinetic motion typography, and finish with an animated VersaPyx Studio outro."
   );
   const [selectedPreset, setSelectedPreset] = useState("hackathon-aftermovie");
   const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16" | "1:1">("16:9");
@@ -63,6 +89,7 @@ export default function App() {
   const [colorPreset, setColorPreset] = useState("high-contrast-event-recap");
   const [language, setLanguage] = useState("en");
   const [exportFormat, setExportFormat] = useState("mp4-h264");
+  const [useBlender, setUseBlender] = useState(false);
   const [scriptText, setScriptText] = useState("");
   const [voiceoverPath, setVoiceoverPath] = useState<string | null>(null);
   const [musicPath, setMusicPath] = useState<string | null>(null);
@@ -70,30 +97,42 @@ export default function App() {
   const [openverseQuery, setOpenverseQuery] = useState("energetic electronic synth");
   const [openverseTracks, setOpenverseTracks] = useState<any[]>([]);
   const [previewMode, setPreviewMode] = useState<"player" | "compare">("player");
-  const [rightTab, setRightTab] = useState<"controls" | "tweakpane" | "history">("controls");
+  const [rightTab, setRightTab] = useState<"clip" | "captions" | "tweakpane">("clip");
   const [dragOver, setDragOver] = useState(false);
 
   const [visualAdj, setVisualAdj] = useState<VisualAdjustments>({
-    bloom: 0.28,
-    grain: 0.05,
-    vignette: 0.22,
+    bloom: 0.25,
+    grain: 0.04,
+    vignette: 0.2,
     enable3DVfx: true,
     captionScale: 1.0,
     exposureBoost: 0.0,
   });
 
+  // Live Active Timeline & NLE Selection
   const [plan, setPlan] = useState<any>(null);
   const [activeTimeline, setActiveTimeline] = useState<TimelineProps | null>(null);
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
   const [currentSec, setCurrentSec] = useState(0);
+  const [sixPassReview, setSixPassReview] = useState<any | null>(null);
 
+  // Jobs & Antigravity Live Sync
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [jobState, setJobState] = useState<any>(null);
-  const [desktopMsg, setDesktopMsg] = useState<string>("");
+  const [statusBanner, setStatusBanner] = useState<string>("");
+  const [copilotInput, setCopilotInput] = useState("");
+  const [antigravityOpen, setAntigravityOpen] = useState(false);
+  const [wsConnected, setWsConnected] = useState(false);
+  const [mcpMeta, setMcpMeta] = useState<{ mcp_config: any; mcp_command: string; recent_events: any[] }>({
+    mcp_config: {},
+    mcp_command: "",
+    recent_events: [],
+  });
 
   const playerRef = useRef<PlayerRef | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const voInputRef = useRef<HTMLInputElement | null>(null);
+  const importVideoInputRef = useRef<HTMLInputElement | null>(null);
+  const trimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refreshAll = async () => {
     await Promise.all([
@@ -105,7 +144,31 @@ export default function App() {
           setColorPresets(p.color_presets);
         })
         .catch(console.error),
-      fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(console.error),
+      fetchProjects()
+        .then((pr) => setProjects(pr.projects || []))
+        .catch(console.error),
+      fetchStudioActive()
+        .then((st) => {
+          setMcpMeta({
+            mcp_config: st.mcp_config || {},
+            mcp_command: st.mcp_command || "",
+            recent_events: st.recent_events || [],
+          });
+          if (st.timeline) {
+            setActiveTimeline(st.timeline);
+            setAspectRatio((st.timeline.aspect_ratio as any) || "16:9");
+            setFps((st.timeline.fps as any) || 30);
+            setDurationSec(st.timeline.duration_sec || 30);
+            setColorPreset(st.timeline.color_preset || "high-contrast-event-recap");
+            if (st.timeline.clips?.[0]?.clip_id) {
+              setSelectedClipId((prev) => prev || st.timeline.clips[0].clip_id);
+            }
+          }
+          if (st.project) {
+            setJobState((prev: any) => prev || { job_id: st.project.project_id, status: "completed", progress: 100, message: "Active Project Ready", result: st.project });
+          }
+        })
+        .catch(console.error),
       fetchMedia().then((m) => setAssets(m.assets)).catch(console.error),
     ]);
   };
@@ -114,8 +177,55 @@ export default function App() {
     refreshAll().catch(console.error);
   }, []);
 
-  // Build live storyboard preview whenever prompt / preset / assets change
+  // Real-Time WebSocket Sync for Antigravity MCP & Backend Jobs
   useEffect(() => {
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    const wsUrl = `${proto}://${window.location.host}/ws/studio`;
+    let ws: WebSocket | null = null;
+    try {
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => setWsConnected(true);
+      ws.onclose = () => setWsConnected(false);
+      ws.onerror = () => setWsConnected(false);
+      ws.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(evt.data);
+          setMcpMeta((prev) => ({
+            ...prev,
+            recent_events: [...(prev.recent_events || []).slice(-14), msg],
+          }));
+          if (msg.summary) {
+            setStatusBanner(`[${msg.source || "Antigravity"}] ${msg.summary}`);
+          }
+          if (msg.timeline) {
+            setActiveTimeline(msg.timeline);
+            setAspectRatio((msg.timeline.aspect_ratio as any) || "16:9");
+            setDurationSec(msg.timeline.duration_sec || 30);
+          } else if (msg.project_id && msg.type === "project_generated") {
+            fetchProjectTimeline(msg.project_id)
+              .then((tl) => {
+                setActiveTimeline(tl);
+                setWorkspace("edit");
+              })
+              .catch(() => {});
+          }
+          if (msg.result) {
+            setJobState({ job_id: msg.project_id || "mcp", status: "completed", progress: 100, message: msg.summary || "Updated", result: msg.result });
+            fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
+          }
+        } catch {}
+      };
+    } catch {}
+    return () => {
+      try {
+        ws?.close();
+      } catch {}
+    };
+  }, []);
+
+  // Build live draft storyboard preview when no saved timeline is active
+  useEffect(() => {
+    if (activeTimeline) return;
     const timer = setTimeout(() => {
       previewPlan({
         prompt,
@@ -132,9 +242,9 @@ export default function App() {
         .catch(() => {});
     }, 350);
     return () => clearTimeout(timer);
-  }, [prompt, selectedPreset, aspectRatio, resolution, fps, durationSec, colorPreset, assets.length]);
+  }, [activeTimeline, prompt, selectedPreset, aspectRatio, resolution, fps, durationSec, colorPreset, assets.length]);
 
-  // Poll active render job
+  // Poll active render / clip job
   useEffect(() => {
     if (!activeJobId) return;
     const iv = setInterval(async () => {
@@ -144,18 +254,20 @@ export default function App() {
         if (["completed", "failed", "cancelled"].includes(j.status)) {
           clearInterval(iv);
           if (j.status === "completed") {
-            const pr = await fetchProjects();
-            setProjects(pr.projects || []);
+            fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
             if (j.result?.project_id) {
               const tl = await fetchProjectTimeline(j.result.project_id);
               setActiveTimeline(tl);
+              setSelectedClipId(tl.clips?.[0]?.clip_id || null);
+              setWorkspace("edit");
+              if (j.result?.six_pass_review) setSixPassReview(j.result.six_pass_review);
             }
           }
         }
       } catch {
         clearInterval(iv);
       }
-    }, 900);
+    }, 850);
     return () => clearInterval(iv);
   }, [activeJobId]);
 
@@ -168,6 +280,7 @@ export default function App() {
     if (activeTimeline) {
       return {
         ...activeTimeline,
+        assetBaseUrl: activeTimeline.assetBaseUrl || "/api/media",
         enable3DVfx: visualAdj.enable3DVfx,
         vfx_global: {
           ...(activeTimeline.vfx_global || {}),
@@ -182,7 +295,7 @@ export default function App() {
     const assetLookup = new Map(assets.map((a) => [a.asset_id, a]));
     const scenes = plan?.scenes || [];
     return {
-      project_id: plan?.project_id || "live_preview",
+      project_id: plan?.project_id || "draft_preview",
       width: w,
       height: h,
       fps,
@@ -190,23 +303,19 @@ export default function App() {
       aspect_ratio: aspectRatio,
       preset_id: selectedPreset,
       color_preset: colorPreset,
+      assetBaseUrl: "/api/media",
       palette: plan?.palette || currentPresetObj?.palette || {
-        primary: "#FF5E1A",
-        secondary: "#38BDF8",
-        accent: "#FFD60A",
-        background: "#090D16",
-        textPrimary: "#F8FAFC",
+        primary: "#8b5cf6",
+        secondary: "#38bdf8",
+        accent: "#fbbf24",
+        background: "#070910",
+        textPrimary: "#f8fafc",
       },
       typography: plan?.typography || currentPresetObj?.typography || {},
       brand_name: plan?.brand_name || "VersaPyx Studio",
       logo_path: assets.find((a) => a.kind === "logo")?.preview_url || null,
       enable3DVfx: visualAdj.enable3DVfx,
-      vfx_global: {
-        particles: "embers",
-        bloom: visualAdj.bloom,
-        grain: visualAdj.grain,
-        vignette: visualAdj.vignette,
-      },
+      vfx_global: { particles: "embers", bloom: visualAdj.bloom, grain: visualAdj.grain, vignette: visualAdj.vignette },
       captions: [],
       clips: scenes.map((s: any, i: number) => {
         const matched = assetLookup.get(s.asset_id);
@@ -225,13 +334,16 @@ export default function App() {
           camera_motion: s.camera_motion || "ken-burns-in",
           transition_in: s.transition_in || "cross-dissolve",
           transition_frames: 10,
-          color_grade: {},
+          color_grade: { preset: colorPreset },
           motion_overlay: {
             role: s.role,
             title: s.title_text,
             subtitle: s.subtitle_text,
             lowerThirdTitle: s.lower_third_title,
             lowerThirdSubtitle: s.lower_third_subtitle,
+            scale: 1,
+            rotation: 0,
+            opacity: 1,
           },
           vfx: {},
           sfx_cue: s.sfx_cue || "none",
@@ -240,17 +352,41 @@ export default function App() {
     };
   }, [activeTimeline, plan, assets, aspectRatio, fps, durationSec, selectedPreset, colorPreset, currentPresetObj, visualAdj]);
 
-  const handleUpload = async (files: FileList | null, category = "auto") => {
+  const activeProjectId = activeTimeline?.project_id || null;
+  const selectedClip = useMemo(
+    () => previewProps.clips.find((c) => c.clip_id === selectedClipId) || previewProps.clips[0] || null,
+    [previewProps.clips, selectedClipId]
+  );
+
+  const handleUpload = async (files: FileList | null, category = "auto", openInNle = false) => {
     if (!files || files.length === 0) return;
+    setStatusBanner("Uploading media...");
     const res = await uploadFiles(files, category);
-    if (category === "audio" && res.uploaded?.[0]) {
-      setVoiceoverPath(res.uploaded[0].path);
-    }
     const m = await fetchMedia();
     setAssets(m.assets);
+    if (openInNle && res.uploaded?.[0]?.path) {
+      await handleImportFullVideo(res.uploaded[0].path);
+    } else {
+      setStatusBanner(`Uploaded ${res.uploaded?.length || 0} asset(s) to Media Bin.`);
+    }
   };
 
-  const handleRender = async () => {
+  const handleImportFullVideo = async (videoPath: string) => {
+    setStatusBanner("Importing full video & detecting scene cuts into NLE timeline...");
+    const res = await importVideoToTimeline(videoPath, true, colorPreset);
+    if (res.timeline) {
+      setActiveTimeline(res.timeline);
+      setSelectedClipId(res.timeline.clips?.[0]?.clip_id || null);
+      setAspectRatio(res.timeline.aspect_ratio || "16:9");
+      setFps(res.timeline.fps || 30);
+      setDurationSec(res.timeline.duration_sec || 30);
+      setWorkspace("edit");
+      setStatusBanner(`Loaded '${res.project_id}' (${res.timeline.clips?.length || 0} editable scene clips).`);
+      fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
+    }
+  };
+
+  const handleGenerateFullVideo = async () => {
     setActiveTimeline(null);
     const { job_id } = await startRenderJob({
       prompt,
@@ -267,9 +403,23 @@ export default function App() {
       export_format: exportFormat,
       use_remotion: true,
       use_openverse: true,
+      use_blender: useBlender,
     });
     setActiveJobId(job_id);
-    setJobState({ job_id, status: "queued", progress: 2, message: "Starting VersaPyx Studio Pipeline..." });
+    setJobState({ job_id, status: "queued", progress: 2, message: "Starting VersaPyx Studio Autonomous Generation..." });
+  };
+
+  const handleExportEditedTimeline = async () => {
+    if (!activeProjectId) return handleGenerateFullVideo();
+    const { job_id } = await renderEditedTimeline(activeProjectId, {
+      export_format: exportFormat,
+      resolution,
+      fps,
+      use_remotion: true,
+      generate_fcproj: true,
+    });
+    setActiveJobId(job_id);
+    setJobState({ job_id, status: "queued", progress: 4, message: `Exporting edited timeline (${activeProjectId})...` });
   };
 
   const handleLoadProject = async (proj: any) => {
@@ -282,618 +432,784 @@ export default function App() {
     try {
       const tl = await fetchProjectTimeline(proj.project_id);
       setActiveTimeline(tl);
+      setSelectedClipId(tl.clips?.[0]?.clip_id || null);
+      setWorkspace("edit");
     } catch {}
-    setJobState({ job_id: proj.project_id, status: "completed", progress: 100, message: "Loaded project", result: proj });
+    setJobState({ job_id: proj.project_id, status: "completed", progress: 100, message: "Loaded project in NLE", result: proj });
+  };
+
+  const mutateClip = async (clipId: string, patch: Record<string, unknown>) => {
+    if (!activeProjectId) return;
+    const res = await updateTimelineClip(activeProjectId, clipId, patch);
+    if (res.timeline) setActiveTimeline(res.timeline);
+  };
+
+  const handleSplit = async (clipId: string, atSec: number) => {
+    if (!activeProjectId) return;
+    const res = await splitTimelineClip(activeProjectId, clipId, atSec);
+    if (res.timeline) {
+      setActiveTimeline(res.timeline);
+      setStatusBanner(`Split ${clipId} at ${atSec.toFixed(2)}s`);
+    }
+  };
+
+  const handleTrimOptimistic = (clipId: string, startSec: number, durSec: number) => {
+    if (!activeTimeline) return;
+    setActiveTimeline({
+      ...activeTimeline,
+      clips: activeTimeline.clips.map((c) => (c.clip_id === clipId ? { ...c, start_sec: startSec, duration_sec: durSec } : c)),
+    });
+    if (trimTimerRef.current) clearTimeout(trimTimerRef.current);
+    trimTimerRef.current = setTimeout(() => {
+      if (activeProjectId) {
+        trimTimelineClip(activeProjectId, { clip_id: clipId, start_sec: startSec, duration_sec: durSec }).then((r) => {
+          if (r.timeline) setActiveTimeline(r.timeline);
+        });
+      }
+    }, 180);
+  };
+
+  const handleRunCopilot = async (instruction: string) => {
+    if (!instruction.trim()) return;
+    if (!activeProjectId) {
+      setStatusBanner("Load, import, or generate a project first to run live timeline edits.");
+      return;
+    }
+    const res = await copilotTimelineEdit(activeProjectId, instruction, currentSec, selectedClipId);
+    if (res.timeline) setActiveTimeline(res.timeline);
+    setStatusBanner(res.summary || "Applied AI timeline command.");
+    setCopilotInput("");
   };
 
   const firstVisual = assets.find((a) => a.kind === "image" || a.kind === "video");
+  const showTimelineWorkspace = workspace === "edit" || workspace === "color";
 
   return (
-    <div className="studio-shell">
-      {/* Top Bar */}
+    <div
+      className="studio-shell"
+      style={{ gridTemplateRows: showTimelineWorkspace ? "56px minmax(0, 1fr) 236px" : "56px minmax(0, 1fr) 0px" }}
+    >
+      {/* Top Product Studio Navigation Bar */}
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div
             style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              background: "linear-gradient(135deg, #ff5e1a, #38bdf8)",
+              width: 32,
+              height: 32,
+              borderRadius: 9,
+              background: "linear-gradient(135deg, #8b5cf6, #38bdf8, #ff5e1a)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              boxShadow: "0 0 18px rgba(139,92,246,0.35)",
             }}
           >
             <Clapperboard size={17} color="#fff" />
           </div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 14, letterSpacing: "-0.02em" }}>
-              VERSAPYX <span style={{ color: "#38bdf8", fontWeight: 600 }}>STUDIO</span>
+            <div style={{ fontWeight: 900, fontSize: 13.5, letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 7 }}>
+              <span>
+                VERSAPYX <span style={{ color: "#38bdf8", fontWeight: 600 }}>STUDIO</span>
+              </span>
+              {activeProjectId && (
+                <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 99, background: "rgba(56,189,248,0.12)", color: "#7dd3fc", border: "1px solid rgba(56,189,248,0.3)" }}>
+                  {activeProjectId}
+                </span>
+              )}
             </div>
-            <div style={{ fontSize: 10, color: "#94a3b8" }}>
-              {hardware
-                ? `${hardware.gpu_name || "CPU Mode"} · ${hardware.preferred_video_encoder} · ${hardware.ram_total_gb} GB RAM`
-                : "Connecting to engine..."}
+            <div style={{ fontSize: 10, color: "#94a3b8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 270 }}>
+              {hardware ? `${hardware.gpu_name || "CPU"} · ${hardware.preferred_video_encoder} · ${hardware.ram_total_gb}GB RAM` : "Connecting engine..."}
             </div>
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {/* 5 Workspaces (DaVinci / FilmCraft Architecture) */}
+        <nav className="nav-pills">
+          {[
+            ["create", "AI Create", Wand2],
+            ["clipper", "Shorts & Clip", Scissors],
+            ["edit", "Edit NLE", Film],
+            ["color", "Color & Scopes", Palette],
+            ["audio", "Audio & Deliver", Volume2],
+          ].map(([id, label, Icon]: any) => (
+            <button key={id} className={`nav-pill ${workspace === id ? "active" : ""}`} onClick={() => setWorkspace(id)}>
+              <Icon size={13} /> {label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Right Global Action Strip */}
+        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
           <button
             className="btn"
-            onClick={() => setPreviewMode(previewMode === "player" ? "compare" : "player")}
+            onClick={() => setAntigravityOpen(true)}
+            style={{ borderColor: wsConnected ? "rgba(16,185,129,0.5)" : "rgba(139,92,246,0.45)" }}
           >
-            <Layers size={14} />
-            {previewMode === "player" ? "Before / After" : "Live Timeline Preview"}
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: wsConnected ? "#10b981" : "#fbbf24" }} />
+            <Bot size={13} color="#c084fc" /> Antigravity MCP
           </button>
 
-          {jobState?.result?.project_id && (
-            <button
-              className="btn"
-              onClick={async () => {
-                const res = await openInDesktop(jobState.result.project_id);
-                setDesktopMsg(res.launched ? "Opened in Desktop NLE" : res.error || "Ready");
-              }}
-            >
-              <MonitorPlay size={14} /> Open Desktop NLE
-            </button>
-          )}
+          <button className="btn" onClick={() => importVideoInputRef.current?.click()} title="Upload & open any full video directly inside the NLE Editor">
+            <FolderOpen size={13} color="#38bdf8" /> Import Video
+          </button>
+          <input ref={importVideoInputRef} type="file" accept="video/*" hidden onChange={(e) => handleUpload(e.target.files, "videos", true)} />
 
           {jobState?.result?.output_path && (
             <a
               className="btn"
               href={`/api/download?path=${encodeURIComponent(jobState.result.output_path)}`}
-              style={{ textDecoration: "none", borderColor: "rgba(16,185,129,0.5)", color: "#6ee7b7" }}
+              style={{ textDecoration: "none", borderColor: "rgba(16,185,129,0.45)", color: "#6ee7b7" }}
             >
-              <Download size={14} /> Download Export
+              <Download size={13} /> Download
             </a>
           )}
 
           {jobState && ["queued", "running"].includes(jobState.status) ? (
-            <button className="btn" onClick={() => cancelJob(jobState.job_id)}>
-              <Square size={14} color="#ef4444" /> Cancel ({jobState.progress}%)
+            <button className="btn btn-danger" onClick={() => cancelJob(jobState.job_id)}>
+              <Square size={12} /> Cancel ({jobState.progress}%)
             </button>
           ) : jobState?.status === "failed" ? (
             <button
-              className="btn btn-primary"
+              className="btn btn-accent"
               onClick={async () => {
                 const { job_id } = await retryJob(jobState.job_id);
                 setActiveJobId(job_id);
               }}
             >
-              <RotateCcw size={14} /> Retry Render
+              <RotateCcw size={13} /> Retry
             </button>
           ) : (
-            <button className="btn btn-primary" onClick={handleRender}>
-              <Sparkles size={14} /> Render Autonomous Cut
+            <button className="btn btn-primary" onClick={workspace === "create" ? handleGenerateFullVideo : handleExportEditedTimeline}>
+              <Sparkles size={13} /> {workspace === "create" || !activeProjectId ? "Generate Video" : "Export Edited"}
             </button>
           )}
         </div>
       </header>
 
-      {/* Main 3-Pane Workspace */}
-      <div className="workspace-grid">
-        {/* Left: Media Bin & Drag-Drop */}
-        <aside
-          className="panel"
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
+      {/* Main Content Area Switched by Workspace */}
+      {workspace === "create" ? (
+        <CreateHubPanel
+          prompt={prompt}
+          scriptText={scriptText}
+          selectedPreset={selectedPreset}
+          aspectRatio={aspectRatio}
+          resolution={resolution}
+          fps={fps}
+          durationSec={durationSec}
+          language={language}
+          useBlender={useBlender}
+          presets={presets}
+          styleProfiles30={styleProfiles30}
+          musicPath={musicPath}
+          voiceoverPath={voiceoverPath}
+          openverseQuery={openverseQuery}
+          openverseTracks={openverseTracks}
+          onChangePrompt={setPrompt}
+          onChangeScript={setScriptText}
+          onSelectPreset={(pid) => {
+            setSelectedPreset(pid);
+            const p = presets.find((x) => x.id === pid);
+            if (p) {
+              setAspectRatio(p.defaultAspectRatio);
+              setFps(p.defaultFps);
+              setDurationSec(p.targetDurationSec);
+              setColorPreset(p.colorGrading.presetId);
+            } else {
+              const s = styleProfiles30.find((x) => x.id === pid);
+              if (s) {
+                setAspectRatio(s.platformRequirements?.aspect || "16:9");
+                setFps(s.platformRequirements?.fps || 30);
+                if (s.colorPreset) setColorPreset(s.colorPreset);
+              }
+            }
           }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragOver(false);
-            handleUpload(e.dataTransfer.files);
+          onChangeAspect={setAspectRatio}
+          onChangeResolution={setResolution}
+          onChangeFps={setFps}
+          onChangeDuration={setDurationSec}
+          onChangeLanguage={setLanguage}
+          onChangeUseBlender={setUseBlender}
+          onChangeOpenverseQuery={setOpenverseQuery}
+          onSearchOpenverse={async () => {
+            const r = await searchOpenverse(openverseQuery);
+            setOpenverseTracks(r.results || []);
           }}
-        >
-          <div
-            style={{
-              padding: "10px 12px",
-              borderBottom: "1px solid rgba(148,163,184,0.12)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
+          onSelectMusic={setMusicPath}
+          onSynthVoice={async () => {
+            const vp = language === "hi" ? "hindi-narrator" : language === "hinglish" ? "hinglish-narrator" : "documentary-narrator";
+            const res = await synthesizeVoice(scriptText, vp, language);
+            if (res.master_wav) {
+              setVoiceoverPath(res.master_wav);
+              setStatusBanner(`Synthesized local AI voiceover (${res.total_duration_sec}s)`);
+            }
+          }}
+          onGenerate={handleGenerateFullVideo}
+        />
+      ) : workspace === "clipper" ? (
+        <ClipperHubPanel
+          mediaAssets={assets}
+          onStartJob={(jid, label) => {
+            setActiveJobId(jid);
+            setJobState({ job_id: jid, status: "running", progress: 15, message: label });
+          }}
+          onImportVideoToNle={handleImportFullVideo}
+          onStatusMsg={setStatusBanner}
+        />
+      ) : workspace === "audio" ? (
+        <AudioDeliverPanel
+          projectId={activeProjectId}
+          audioMix={(activeTimeline?.audio_mix as any) || {}}
+          resolution={resolution}
+          fps={fps}
+          exportFormat={exportFormat}
+          sixPassReview={sixPassReview || jobState?.result?.six_pass_review || null}
+          outputPath={jobState?.result?.output_path || null}
+          onChangeResolution={setResolution}
+          onChangeFps={setFps}
+          onChangeExportFormat={setExportFormat}
+          onUpdateAudioMix={async (patch) => {
+            if (!activeProjectId) return;
+            const res = await updateTimelineGlobal(activeProjectId, { audio_mix: patch });
+            if (res.timeline) setActiveTimeline(res.timeline);
+          }}
+          onExportEdited={handleExportEditedTimeline}
+          onRunReview={async () => {
+            if (!activeProjectId) return;
+            const rev = await fetchSixPassReview(activeProjectId);
+            setSixPassReview(rev);
+          }}
+          onOpenDesktop={async () => {
+            if (!activeProjectId) return;
+            const r = await openInDesktop(activeProjectId);
+            setStatusBanner(r.launched ? "Launched .fcproj in FilmCraft.exe" : r.error || "Desktop ready");
+          }}
+        />
+      ) : (
+        /* Shared Multi-Track NLE Monitor Shell for Edit NLE + Color & Scopes */
+        <div className="workspace-grid">
+          {/* Left Bin: Media & Saved Projects */}
+          <aside
+            className="panel"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              handleUpload(e.dataTransfer.files);
             }}
           >
-            <strong style={{ fontSize: 12 }}>MEDIA BIN ({assets.length})</strong>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button className="btn" style={{ padding: "4px 8px" }} onClick={() => fileInputRef.current?.click()}>
-                <Upload size={12} /> Add
-              </button>
-              <button className="btn" style={{ padding: "4px 8px" }} onClick={refreshAll}>
-                <RefreshCw size={12} />
-              </button>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              hidden
-              onChange={(e) => handleUpload(e.target.files)}
-            />
-          </div>
-
-          <div className="panel-scroll">
-            <div
-              style={{
-                border: `1.5px dashed ${dragOver ? "#38bdf8" : "rgba(148,163,184,0.28)"}`,
-                borderRadius: 10,
-                padding: 12,
-                textAlign: "center",
-                fontSize: 11,
-                color: "#94a3b8",
-                marginBottom: 8,
-                background: dragOver ? "rgba(56,189,248,0.08)" : "transparent",
-              }}
-            >
-              Drop videos, images, logos, or audio here (or place in <code>Raw Clips/</code> &amp; <code>Raw Images/</code>)
-            </div>
-
-            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-              <input
-                className="input"
-                placeholder="Semantic search (e.g. coding, stage)..."
-                value={mediaQuery}
-                onChange={(e) => setMediaQuery(e.target.value)}
-              />
-              <button
-                className="btn"
-                onClick={async () => {
-                  if (!mediaQuery.trim()) {
-                    const m = await fetchMedia();
-                    setAssets(m.assets);
-                    return;
-                  }
-                  const res = await searchSemanticMedia(mediaQuery);
-                  if (res.results) {
-                    const ids = new Set(res.results.map((r: any) => r.asset_id));
-                    const m = await fetchMedia();
-                    setAssets(m.assets.filter((a) => ids.has(a.asset_id)));
-                  }
-                }}
-              >
-                Find
-              </button>
-            </div>
-
-            {assets.map((a) => (
-              <div key={a.asset_id} className="card" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                <div
+            <div style={{ display: "flex", borderBottom: "1px solid rgba(148,163,184,0.12)" }}>
+              {[
+                ["media", `Media Bin (${assets.length})`],
+                ["projects", `Projects (${projects.length})`],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => setLeftTab(id as any)}
                   style={{
-                    width: 48,
-                    height: 38,
-                    borderRadius: 6,
-                    overflow: "hidden",
-                    background: "#090d16",
-                    flexShrink: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    flex: 1,
+                    padding: "9px 6px",
+                    border: "none",
+                    background: leftTab === id ? "#131826" : "transparent",
+                    color: leftTab === id ? "#38bdf8" : "#94a3b8",
+                    fontWeight: 700,
+                    fontSize: 11,
+                    cursor: "pointer",
+                    borderBottom: leftTab === id ? "2px solid #38bdf8" : "2px solid transparent",
                   }}
                 >
-                  {a.preview_url && a.kind === "image" ? (
-                    <img src={a.preview_url} alt={a.filename} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  ) : (
-                    <Film size={16} color="#38bdf8" />
-                  )}
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {a.filename}
-                  </div>
-                  <div style={{ fontSize: 10, color: "#94a3b8" }}>
-                    {a.kind} · {a.width}x{a.height} · Q {(a.quality_score * 100).toFixed(0)}%
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </aside>
-
-        {/* Center: Prompt Bar + Program Monitor */}
-        <main style={{ display: "flex", flexDirection: "column", minHeight: 0, padding: 12, gap: 10 }}>
-          <div className="card" style={{ marginBottom: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <Wand2 size={14} color="#ff5e1a" />
-              <strong style={{ fontSize: 12 }}>AI EDITING DIRECTOR PROMPT</strong>
-              {desktopMsg && <span style={{ marginLeft: "auto", fontSize: 11, color: "#38bdf8" }}>{desktopMsg}</span>}
+                  {label}
+                </button>
+              ))}
             </div>
-            <textarea
-              className="textarea"
-              rows={2}
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Describe the video you want VersaPyx Studio to cut, color, score, and animate..."
-            />
-          </div>
 
-          {jobState && (
-            <div
-              className="card"
-              style={{
-                marginBottom: 0,
-                padding: "8px 12px",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                borderColor:
-                  jobState.status === "completed"
-                    ? "rgba(16,185,129,0.4)"
-                    : jobState.status === "failed"
-                    ? "rgba(239,68,68,0.5)"
-                    : "rgba(56,189,248,0.4)",
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>
-                  [{jobState.status.toUpperCase()}] {jobState.message}
-                </div>
-                <div style={{ height: 5, background: "#090d16", borderRadius: 99, overflow: "hidden" }}>
+            <div className="panel-scroll">
+              {leftTab === "media" ? (
+                <>
+                  <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+                    <button className="btn" style={{ flex: 1 }} onClick={() => fileInputRef.current?.click()}>
+                      <Upload size={12} /> Upload Media
+                    </button>
+                    <button className="btn btn-icon" onClick={refreshAll}>
+                      <RefreshCw size={12} />
+                    </button>
+                    <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => handleUpload(e.target.files)} />
+                  </div>
+
                   <div
                     style={{
-                      width: `${jobState.progress || 0}%`,
-                      height: "100%",
-                      background: jobState.status === "failed" ? "#ef4444" : "linear-gradient(90deg, #ff5e1a, #38bdf8)",
-                      transition: "width 250ms ease",
-                    }}
-                  />
-                </div>
-              </div>
-              {jobState.result?.qa && (
-                <span style={{ fontSize: 11, color: jobState.result.qa.passed ? "#34d399" : "#fbbf24" }}>
-                  QA {jobState.result.qa.passed ? "PASS" : "WARN"} · {jobState.result.qa.duration_sec}s
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Program Monitor */}
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              background: "#05070b",
-              borderRadius: 12,
-              border: "1px solid rgba(148,163,184,0.16)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 10,
-              overflow: "hidden",
-            }}
-          >
-            {previewMode === "compare" ? (
-              <BeforeAfterPreview
-                rawUrl={firstVisual?.preview_url}
-                renderedUrl={jobState?.result?.output_url}
-                isVideoRaw={firstVisual?.kind === "video"}
-              />
-            ) : (
-              <Player
-                ref={playerRef}
-                component={FilmCraftMaster}
-                inputProps={previewProps}
-                durationInFrames={Math.max(30, Math.round(previewProps.duration_sec * previewProps.fps))}
-                fps={previewProps.fps}
-                compositionWidth={previewProps.width}
-                compositionHeight={previewProps.height}
-                controls
-                style={{
-                  maxHeight: "100%",
-                  maxWidth: "100%",
-                  aspectRatio: `${previewProps.width} / ${previewProps.height}`,
-                }}
-              />
-            )}
-          </div>
-        </main>
-
-        {/* Right: Inspector / Tweakpane / History */}
-        <aside className="panel panel-right">
-          <div style={{ display: "flex", borderBottom: "1px solid rgba(148,163,184,0.12)" }}>
-            {[
-              ["controls", "Edit Spec"],
-              ["tweakpane", "Tweakpane"],
-              ["history", "History"],
-            ].map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setRightTab(id as any)}
-                style={{
-                  flex: 1,
-                  padding: "10px 6px",
-                  border: "none",
-                  background: rightTab === id ? "#141a26" : "transparent",
-                  color: rightTab === id ? "#38bdf8" : "#94a3b8",
-                  fontWeight: 700,
-                  fontSize: 11,
-                  cursor: "pointer",
-                  borderBottom: rightTab === id ? "2px solid #38bdf8" : "2px solid transparent",
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="panel-scroll">
-            {rightTab === "controls" && (
-              <>
-                <div className="card">
-                  <Label>Editing Presets (20) &amp; Style Profiles 2.0 ({styleProfiles30.length})</Label>
-                  <select
-                    className="select"
-                    value={selectedPreset}
-                    onChange={(e) => {
-                      const pid = e.target.value;
-                      setSelectedPreset(pid);
-                      const p = presets.find((x) => x.id === pid);
-                      if (p) {
-                        setAspectRatio(p.defaultAspectRatio);
-                        setFps(p.defaultFps);
-                        setDurationSec(p.targetDurationSec);
-                        setColorPreset(p.colorGrading.presetId);
-                      } else {
-                        const s = styleProfiles30.find((x) => x.id === pid);
-                        if (s) {
-                          setAspectRatio(s.platformRequirements?.aspect || "16:9");
-                          setFps(s.platformRequirements?.fps || 30);
-                          if (s.colorPreset) setColorPreset(s.colorPreset);
-                        }
-                      }
+                      border: `1.5px dashed ${dragOver ? "#38bdf8" : "rgba(148,163,184,0.22)"}`,
+                      borderRadius: 9,
+                      padding: 9,
+                      textAlign: "center",
+                      fontSize: 10.5,
+                      color: "#94a3b8",
+                      marginBottom: 8,
                     }}
                   >
-                    <optgroup label="20 Core Production Presets">
-                      {presets.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} ({p.category})
-                        </option>
-                      ))}
-                    </optgroup>
-                    {styleProfiles30.length > 0 && (
-                      <optgroup label="30 Editorial Style Profiles (2.0)">
-                        {styleProfiles30.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name} ({s.category})
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </select>
-                </div>
+                    Drag clips/images/audio here · Or import full MP4 to cut
+                  </div>
 
-                <div className="card" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <div>
-                    <Label>Aspect Ratio</Label>
-                    <select className="select" value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as any)}>
-                      <option value="16:9">16:9 Landscape</option>
-                      <option value="9:16">9:16 Vertical</option>
-                      <option value="1:1">1:1 Square</option>
-                    </select>
-                  </div>
-                  <div>
-                    <Label>Resolution</Label>
-                    <select className="select" value={resolution} onChange={(e) => setResolution(e.target.value)}>
-                      <option value="720p">720p HD</option>
-                      <option value="1080p">1080p FHD</option>
-                      <option value="1440p">1440p QHD</option>
-                      <option value="4k">4K UHD</option>
-                    </select>
-                  </div>
-                  <div>
-                    <Label>Frame Rate</Label>
-                    <select className="select" value={fps} onChange={(e) => setFps(Number(e.target.value) as any)}>
-                      <option value={24}>24 FPS</option>
-                      <option value={30}>30 FPS</option>
-                      <option value={60}>60 FPS</option>
-                    </select>
-                  </div>
-                  <div>
-                    <Label>Duration (sec)</Label>
-                    <input
-                      className="input"
-                      type="number"
-                      min={6}
-                      max={180}
-                      value={durationSec}
-                      onChange={(e) => setDurationSec(Number(e.target.value))}
-                    />
-                  </div>
-                </div>
-
-                <div className="card">
-                  <Label>Color Grading LUT (8 Looks)</Label>
-                  <select className="select" value={colorPreset} onChange={(e) => setColorPreset(e.target.value)}>
-                    {colorPresets.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="card">
-                  <Label>Captions Language &amp; Script</Label>
-                  <select className="select" value={language} onChange={(e) => setLanguage(e.target.value)} style={{ marginBottom: 8 }}>
-                    <option value="en">English (WhisperX)</option>
-                    <option value="hi">Hindi (WhisperX)</option>
-                    <option value="hinglish">Hinglish (Mixed)</option>
-                  </select>
-                  <textarea
-                    className="textarea"
-                    rows={2}
-                    placeholder="Optional caption script or voiceover transcript..."
-                    value={scriptText}
-                    onChange={(e) => setScriptText(e.target.value)}
-                  />
-                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-                    <button className="btn" style={{ flex: 1 }} onClick={() => voInputRef.current?.click()}>
-                      <Upload size={12} /> {voiceoverPath ? "Voiceover Ready" : "Upload VO"}
-                    </button>
+                  <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                    <input className="input" placeholder="Semantic clip search..." value={mediaQuery} onChange={(e) => setMediaQuery(e.target.value)} />
                     <button
-                      className="btn"
-                      style={{ flex: 1 }}
-                      disabled={!scriptText.trim()}
+                      className="btn btn-icon"
                       onClick={async () => {
-                        const voicePreset =
-                          language === "hi"
-                            ? "hindi-narrator"
-                            : language === "hinglish"
-                            ? "hinglish-narrator"
-                            : "documentary-narrator";
-                        const res = await synthesizeVoice(scriptText, voicePreset, language);
-                        if (res.master_wav) {
-                          setVoiceoverPath(res.master_wav);
-                          setDesktopMsg(`AI VO ready (${res.total_duration_sec}s)`);
+                        if (!mediaQuery.trim()) {
+                          const m = await fetchMedia();
+                          setAssets(m.assets);
+                          return;
+                        }
+                        const res = await searchSemanticMedia(mediaQuery);
+                        if (res.results) {
+                          const ids = new Set(res.results.map((r: any) => r.asset_id));
+                          const m = await fetchMedia();
+                          setAssets(m.assets.filter((a) => ids.has(a.asset_id)));
                         }
                       }}
                     >
-                      <Sparkles size={12} /> AI Voice
+                      Find
                     </button>
-                    <input ref={voInputRef} type="file" accept="audio/*" hidden onChange={(e) => handleUpload(e.target.files, "audio")} />
                   </div>
-                </div>
 
-                <div className="card">
-                  <Label>Music (Openverse CC Search or Auto-Score)</Label>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <input
-                      className="input"
-                      value={openverseQuery}
-                      onChange={(e) => setOpenverseQuery(e.target.value)}
-                    />
-                    <button
-                      className="btn"
-                      onClick={async () => {
-                        const r = await searchOpenverse(openverseQuery);
-                        setOpenverseTracks(r.results || []);
-                      }}
-                    >
-                      <Music size={12} /> Find
+                  {assets.map((a) => (
+                    <div key={a.asset_id} className="card" style={{ padding: 8 }}>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                        <div style={{ width: 46, height: 34, borderRadius: 6, overflow: "hidden", background: "#070910", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          {a.preview_url && a.kind === "image" ? (
+                            <img src={a.preview_url} alt={a.filename} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                          ) : (
+                            <Film size={15} color="#38bdf8" />
+                          )}
+                        </div>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.filename}</div>
+                          <div style={{ fontSize: 9.5, color: "#94a3b8" }}>
+                            {a.kind} · {a.width}x{a.height}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", gap: 5, marginTop: 6 }}>
+                        {a.kind === "video" && (
+                          <button className="btn btn-icon" style={{ flex: 1 }} onClick={() => handleImportFullVideo(a.path)}>
+                            Edit Full Video
+                          </button>
+                        )}
+                        {activeProjectId && (a.kind === "video" || a.kind === "image") && (
+                          <button
+                            className="btn btn-icon"
+                            style={{ flex: 1 }}
+                            onClick={async () => {
+                              const r = await addTimelineClip(activeProjectId, {
+                                asset_path: a.path,
+                                asset_kind: a.kind,
+                                track: "V1",
+                                duration_sec: a.kind === "video" ? Math.min(8, a.duration_sec || 4) : 4,
+                              });
+                              if (r.timeline) setActiveTimeline(r.timeline);
+                            }}
+                          >
+                            + Add Track
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </>
+              ) : projects.length === 0 ? (
+                <div style={{ fontSize: 12, color: "#94a3b8" }}>No saved projects yet. Generate or import a video!</div>
+              ) : (
+                projects.map((p) => (
+                  <div key={p.project_id} className="card">
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700 }}>
+                      <span>{p.preset_id}</span>
+                      <span style={{ color: "#38bdf8" }}>{p.aspect_ratio} · {Math.round(p.duration_sec || 0)}s</span>
+                    </div>
+                    <div style={{ fontSize: 10, color: "#94a3b8", margin: "4px 0 8px" }}>{(p.prompt || p.project_id).slice(0, 75)}</div>
+                    <button className="btn btn-primary" style={{ width: "100%" }} onClick={() => handleLoadProject(p)}>
+                      <History size={12} /> Open in NLE Editor
                     </button>
                   </div>
-                  {openverseTracks.slice(0, 3).map((t: any, i: number) => (
-                    <div
-                      key={t.id || i}
-                      onClick={() => setMusicPath(t.url || null)}
+                ))
+              )}
+            </div>
+          </aside>
+
+          {/* Center: Program Monitor + Status + Live Antigravity Copilot Bar */}
+          <main style={{ display: "flex", flexDirection: "column", minHeight: 0, padding: 10, gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <div style={{ fontSize: 11, color: statusBanner ? "#34d399" : "#94a3b8", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {statusBanner || "PROGRAM MONITOR · Live Remotion 4 + Three.Quarks Composite"}
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button className="btn btn-icon" onClick={() => setPreviewMode(previewMode === "player" ? "compare" : "player")}>
+                  <Layers size={12} /> {previewMode === "player" ? "Before / After Wipe" : "Monitor View"}
+                </button>
+              </div>
+            </div>
+
+            {jobState && ["queued", "running"].includes(jobState.status) && (
+              <div className="card" style={{ marginBottom: 0, padding: "7px 12px" }}>
+                <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 4 }}>
+                  [{jobState.status.toUpperCase()}] {jobState.message} ({jobState.progress || 0}%)
+                </div>
+                <div style={{ height: 5, background: "#080b13", borderRadius: 99, overflow: "hidden" }}>
+                  <div style={{ width: `${jobState.progress || 0}%`, height: "100%", background: "linear-gradient(90deg, #8b5cf6, #38bdf8)" }} />
+                </div>
+              </div>
+            )}
+
+            {/* Program Monitor */}
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                background: "#04060b",
+                borderRadius: 12,
+                border: "1px solid rgba(148,163,184,0.16)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 8,
+                overflow: "hidden",
+              }}
+            >
+              {previewMode === "compare" ? (
+                <BeforeAfterPreview
+                  rawUrl={firstVisual?.preview_url}
+                  renderedUrl={jobState?.result?.output_url}
+                  isVideoRaw={firstVisual?.kind === "video"}
+                />
+              ) : (
+                <Player
+                  ref={playerRef}
+                  component={FilmCraftMaster}
+                  inputProps={previewProps}
+                  durationInFrames={Math.max(30, Math.round(previewProps.duration_sec * previewProps.fps))}
+                  fps={previewProps.fps}
+                  compositionWidth={previewProps.width}
+                  compositionHeight={previewProps.height}
+                  controls
+                  style={{
+                    maxHeight: "100%",
+                    maxWidth: "100%",
+                    aspectRatio: `${previewProps.width} / ${previewProps.height}`,
+                  }}
+                />
+              )}
+            </div>
+
+            {/* In-App Antigravity / AI Copilot Command Bar */}
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, background: "#0d111b", border: "1px solid rgba(139,92,246,0.35)", borderRadius: 9, padding: "4px 8px" }}>
+                <Bot size={15} color="#c084fc" />
+                <input
+                  value={copilotInput}
+                  onChange={(e) => setCopilotInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleRunCopilot(copilotInput)}
+                  placeholder="AI Timeline Copilot (or Antigravity MCP): e.g. 'split at 4s', 'teal and orange', 'speed 1.5x', 'switch to 9:16'..."
+                  style={{ flex: 1, background: "transparent", border: "none", color: "#f8fafc", fontSize: 11.5, outline: "none" }}
+                />
+              </div>
+              <button className="btn btn-primary" onClick={() => handleRunCopilot(copilotInput)}>
+                <Wand2 size={13} /> Run AI Edit
+              </button>
+            </div>
+          </main>
+
+          {/* Right Inspector Panel (Switched cleanly for Edit NLE vs Color & Scopes) */}
+          <aside className="panel panel-right">
+            {workspace === "color" ? (
+              <div className="panel-scroll">
+                <ColorScopesPanel
+                  selectedClip={selectedClip}
+                  globalColorPreset={previewProps.color_preset || colorPreset}
+                  colorPresets={colorPresets}
+                  previewImageUrl={firstVisual?.preview_url}
+                  onUpdateClipColor={(patch) => {
+                    if (!selectedClip) return;
+                    mutateClip(selectedClip.clip_id, { color_grade: patch });
+                  }}
+                  onUpdateGlobalLut={async (pid) => {
+                    setColorPreset(pid);
+                    if (activeProjectId) {
+                      const r = await updateTimelineGlobal(activeProjectId, { color_preset: pid });
+                      if (r.timeline) setActiveTimeline(r.timeline);
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <>
+                <div style={{ display: "flex", borderBottom: "1px solid rgba(148,163,184,0.12)" }}>
+                  {[
+                    ["clip", "Clip & Motion"],
+                    ["captions", "Captions & Titles"],
+                    ["tweakpane", "3D VFX"],
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      onClick={() => setRightTab(id as any)}
                       style={{
-                        marginTop: 6,
-                        padding: 6,
-                        borderRadius: 6,
-                        background: "#0a0d14",
-                        fontSize: 10,
+                        flex: 1,
+                        padding: "9px 6px",
+                        border: "none",
+                        background: rightTab === id ? "#131826" : "transparent",
+                        color: rightTab === id ? "#38bdf8" : "#94a3b8",
+                        fontWeight: 700,
+                        fontSize: 11,
                         cursor: "pointer",
-                        border: "1px solid rgba(148,163,184,0.14)",
+                        borderBottom: rightTab === id ? "2px solid #38bdf8" : "2px solid transparent",
                       }}
                     >
-                      <strong>{t.title}</strong> · {t.license} ({t.creator})
-                    </div>
+                      {label}
+                    </button>
                   ))}
                 </div>
 
-                <div className="card">
-                  <Label>Export Format</Label>
-                  <select className="select" value={exportFormat} onChange={(e) => setExportFormat(e.target.value)}>
-                    <option value="mp4-h264">MP4 (H.264)</option>
-                    <option value="mp4-h265">MP4 (H.265 / HEVC)</option>
-                    <option value="webm">WebM (VP9)</option>
-                    <option value="gif">Animated GIF</option>
-                    <option value="png-sequence">PNG Image Sequence</option>
-                  </select>
-                  {jobState?.result?.output_path && (
-                    <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-                      <button
-                        className="btn"
-                        style={{ flex: 1 }}
-                        onClick={async () => {
-                          const r = await repurposeMedia(jobState.result.output_path, "reels");
-                          setDesktopMsg(`Repurposed 9:16 Reels: ${r.output_path}`);
-                        }}
-                      >
-                        Repurpose 9:16
-                      </button>
-                      <button
-                        className="btn"
-                        style={{ flex: 1 }}
-                        onClick={async () => {
-                          const r = await repurposeMedia(jobState.result.output_path, "square");
-                          setDesktopMsg(`Repurposed 1:1 Square: ${r.output_path}`);
-                        }}
-                      >
-                        Repurpose 1:1
-                      </button>
+                <div className="panel-scroll">
+                  {rightTab === "clip" && (
+                    <>
+                      <div className="card">
+                        <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", marginBottom: 6 }}>
+                          SELECTED CLIP: <span style={{ color: "#38bdf8" }}>{selectedClip?.clip_id || "None"}</span>
+                        </div>
+                        {selectedClip ? (
+                          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                              <div>
+                                <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>SPEED ({selectedClip.speed}x)</div>
+                                <input
+                                  type="range"
+                                  min={0.25}
+                                  max={3}
+                                  step={0.05}
+                                  value={selectedClip.speed || 1}
+                                  onChange={(e) => activeProjectId && trimTimelineClip(activeProjectId, { clip_id: selectedClip.clip_id, speed: Number(e.target.value) }).then((r) => r.timeline && setActiveTimeline(r.timeline))}
+                                  style={{ width: "100%" }}
+                                />
+                              </div>
+                              <div>
+                                <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>OPACITY ({Math.round(((selectedClip.motion_overlay?.opacity as number) ?? 1) * 100)}%)</div>
+                                <input
+                                  type="range"
+                                  min={0.1}
+                                  max={1}
+                                  step={0.05}
+                                  value={(selectedClip.motion_overlay?.opacity as number) ?? 1}
+                                  onChange={(e) => mutateClip(selectedClip.clip_id, { motion_overlay: { opacity: Number(e.target.value) } })}
+                                  style={{ width: "100%" }}
+                                />
+                              </div>
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                              <div>
+                                <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>SCALE ({((selectedClip.motion_overlay?.scale as number) ?? 1).toFixed(2)}x)</div>
+                                <input
+                                  type="range"
+                                  min={0.5}
+                                  max={2}
+                                  step={0.02}
+                                  value={(selectedClip.motion_overlay?.scale as number) ?? 1}
+                                  onChange={(e) => mutateClip(selectedClip.clip_id, { motion_overlay: { scale: Number(e.target.value) } })}
+                                  style={{ width: "100%" }}
+                                />
+                              </div>
+                              <div>
+                                <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>ROTATION ({Math.round((selectedClip.motion_overlay?.rotation as number) ?? 0)}°)</div>
+                                <input
+                                  type="range"
+                                  min={-45}
+                                  max={45}
+                                  step={1}
+                                  value={(selectedClip.motion_overlay?.rotation as number) ?? 0}
+                                  onChange={(e) => mutateClip(selectedClip.clip_id, { motion_overlay: { rotation: Number(e.target.value) } })}
+                                  style={{ width: "100%" }}
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>CAMERA MOTION</div>
+                              <select
+                                className="select"
+                                value={selectedClip.camera_motion || "ken-burns-in"}
+                                onChange={(e) => mutateClip(selectedClip.clip_id, { camera_motion: e.target.value })}
+                              >
+                                <option value="static">Static Lock</option>
+                                <option value="ken-burns-in">Ken Burns Push-In</option>
+                                <option value="ken-burns-out">Ken Burns Pull-Out</option>
+                                <option value="pan-left">Smooth Pan Left</option>
+                                <option value="pan-right">Smooth Pan Right</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>TRANSITION IN</div>
+                              <select
+                                className="select"
+                                value={selectedClip.transition_in || "cross-dissolve"}
+                                onChange={(e) => mutateClip(selectedClip.clip_id, { transition_in: e.target.value })}
+                              >
+                                <option value="cross-dissolve">Cross Dissolve</option>
+                                <option value="fade-in">Fade From Black</option>
+                                <option value="whip-pan">Whip Pan Blur</option>
+                                <option value="zoom-punch">Zoom Punch</option>
+                                <option value="slide-wipe">Slide Wipe</option>
+                                <option value="hard-cut">Hard Cut</option>
+                              </select>
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                              <button
+                                className="btn"
+                                onClick={() => activeProjectId && updateTimelineGlobal(activeProjectId, { aspect_ratio: previewProps.aspect_ratio === "9:16" ? "16:9" : "9:16" }).then((r) => r.timeline && setActiveTimeline(r.timeline))}
+                              >
+                                Aspect: {previewProps.aspect_ratio}
+                              </button>
+                              <button className="btn" onClick={() => setWorkspace("color")}>
+                                <Sliders size={12} /> Grade Clip
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div style={{ fontSize: 11, color: "#94a3b8" }}>Click a clip on the timeline below to inspect or trim it.</div>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {rightTab === "captions" && (
+                    <>
+                      {selectedClip && (
+                        <div className="card">
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", marginBottom: 6 }}>CLIP TITLE &amp; LOWER THIRD ({selectedClip.clip_id})</div>
+                          <input
+                            className="input"
+                            style={{ marginBottom: 6 }}
+                            placeholder="Kinetic Headline Title..."
+                            value={selectedClip.motion_overlay?.title || ""}
+                            onChange={(e) => mutateClip(selectedClip.clip_id, { motion_overlay: { title: e.target.value } })}
+                          />
+                          <input
+                            className="input"
+                            style={{ marginBottom: 6 }}
+                            placeholder="Eyebrow Badge / Subtitle..."
+                            value={selectedClip.motion_overlay?.subtitle || ""}
+                            onChange={(e) => mutateClip(selectedClip.clip_id, { motion_overlay: { subtitle: e.target.value } })}
+                          />
+                          <input
+                            className="input"
+                            placeholder="Speaker / Lower Third Name..."
+                            value={selectedClip.motion_overlay?.lowerThirdTitle || ""}
+                            onChange={(e) => mutateClip(selectedClip.clip_id, { motion_overlay: { lowerThirdTitle: e.target.value } })}
+                          />
+                        </div>
+                      )}
+
+                      <div className="card">
+                        <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", marginBottom: 6 }}>
+                          WORD-SYNCED CAPTIONS ({previewProps.captions?.length || 0})
+                        </div>
+                        {(previewProps.captions || []).length === 0 ? (
+                          <div style={{ fontSize: 11, color: "#94a3b8" }}>No caption segments on this timeline yet.</div>
+                        ) : (
+                          previewProps.captions.slice(0, 12).map((cap, idx) => (
+                            <div key={idx} style={{ marginBottom: 6 }}>
+                              <div style={{ fontSize: 9.5, fontFamily: "JetBrains Mono, monospace", color: "#38bdf8" }}>
+                                {cap.start_sec.toFixed(2)}s → {cap.end_sec.toFixed(2)}s
+                              </div>
+                              <input
+                                className="input"
+                                value={cap.text}
+                                onChange={(e) => {
+                                  if (!activeProjectId || !activeTimeline) return;
+                                  const nextCaps = activeTimeline.captions.map((c, i) => (i === idx ? { ...c, text: e.target.value } : c));
+                                  updateTimelineGlobal(activeProjectId, { captions: nextCaps }).then((r) => r.timeline && setActiveTimeline(r.timeline));
+                                }}
+                              />
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {rightTab === "tweakpane" && (
+                    <div className="card">
+                      <TweakpanePanel value={visualAdj} onChange={setVisualAdj} />
                     </div>
                   )}
                 </div>
               </>
             )}
+          </aside>
+        </div>
+      )}
 
-            {rightTab === "tweakpane" && (
-              <div className="card">
-                <TweakpanePanel value={visualAdj} onChange={setVisualAdj} />
-              </div>
-            )}
+      {/* Bottom Interactive Multi-Track NLE Timeline (Active in Edit NLE + Color Workspaces) */}
+      {showTimelineWorkspace ? (
+        <TimelineDock
+          projectId={activeProjectId}
+          clips={previewProps.clips}
+          durationSec={previewProps.duration_sec}
+          currentSec={currentSec}
+          fps={previewProps.fps}
+          selectedClipId={selectedClipId}
+          onSelectClip={setSelectedClipId}
+          onSeek={(sec) => {
+            setCurrentSec(sec);
+            playerRef.current?.seekTo(Math.round(sec * previewProps.fps));
+          }}
+          hasMusic={Boolean(musicPath || activeTimeline?.music_path)}
+          hasCaptions={Boolean(previewProps.captions?.length)}
+          vfxEnabled={visualAdj.enable3DVfx}
+          onSplitClip={handleSplit}
+          onTrimClip={handleTrimOptimistic}
+          onDeleteClip={async (cid, ripple) => {
+            if (!activeProjectId) return;
+            const r = await deleteTimelineClip(activeProjectId, cid, ripple);
+            if (r.timeline) setActiveTimeline(r.timeline);
+          }}
+          onAddTitleClip={async () => {
+            if (!activeProjectId) return;
+            const r = await addTimelineClip(activeProjectId, {
+              track: "V2",
+              start_sec: currentSec,
+              duration_sec: 3.5,
+              asset_kind: "synthetic",
+              overlay: { title: "NEW SECTION TITLE", subtitle: "VERSAPYX STUDIO", opacity: 1, scale: 1 },
+            });
+            if (r.timeline) setActiveTimeline(r.timeline);
+          }}
+          onUndo={async () => {
+            if (!activeProjectId) return;
+            const r = await undoTimeline(activeProjectId);
+            if (r.timeline) setActiveTimeline(r.timeline);
+          }}
+          onRedo={async () => {
+            if (!activeProjectId) return;
+            const r = await redoTimeline(activeProjectId);
+            if (r.timeline) setActiveTimeline(r.timeline);
+          }}
+        />
+      ) : (
+        <div />
+      )}
 
-            {rightTab === "history" && (
-              <div>
-                {projects.length === 0 ? (
-                  <div style={{ fontSize: 12, color: "#94a3b8", padding: 12 }}>No rendered projects yet.</div>
-                ) : (
-                  projects.map((p) => (
-                    <div key={p.project_id} className="card">
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700 }}>
-                        <span>{p.preset_id}</span>
-                        <span style={{ color: "#38bdf8" }}>{p.aspect_ratio}</span>
-                      </div>
-                      <div style={{ fontSize: 10, color: "#94a3b8", margin: "4px 0 8px" }}>
-                        {(p.prompt || "").slice(0, 80)}...
-                      </div>
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <button className="btn" style={{ flex: 1 }} onClick={() => handleLoadProject(p)}>
-                          <History size={12} /> Re-edit
-                        </button>
-                        {p.output_path && (
-                          <a
-                            className="btn"
-                            href={`/api/download?path=${encodeURIComponent(p.output_path)}`}
-                            style={{ textDecoration: "none" }}
-                          >
-                            <Download size={12} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
-        </aside>
-      </div>
-
-      {/* Bottom Interactive Multi-Track Timeline */}
-      <TimelineDock
-        clips={previewProps.clips}
-        durationSec={previewProps.duration_sec}
-        currentSec={currentSec}
-        fps={previewProps.fps}
-        selectedClipId={selectedClipId}
-        onSelectClip={setSelectedClipId}
-        onSeek={(sec) => {
-          setCurrentSec(sec);
-          playerRef.current?.seekTo(Math.round(sec * previewProps.fps));
-        }}
-        hasMusic={Boolean(musicPath || activeTimeline?.music_path)}
-        hasCaptions={Boolean(previewProps.captions?.length)}
-        vfxEnabled={visualAdj.enable3DVfx}
+      <AntigravityModal
+        open={antigravityOpen}
+        onClose={() => setAntigravityOpen(false)}
+        wsConnected={wsConnected}
+        mcpConfig={mcpMeta.mcp_config}
+        mcpCommand={mcpMeta.mcp_command}
+        recentEvents={mcpMeta.recent_events}
+        onRunPrompt={handleRunCopilot}
       />
     </div>
   );
 }
-
-const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: 5 }}>
-    {children}
-  </div>
-);

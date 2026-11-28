@@ -21,11 +21,28 @@ from agents.media_intelligence import analyze_single_asset, scan_workspace_media
 from engine.hardware import ROOT_DIR, detect_hardware, estimate_render_budget
 from engine.media_intel import SearchableMediaIndex, classify_raw_footage_groups
 from engine.memory import add_user_feedback, load_production_memory, record_project_outcome
-from engine.orchestration.modes import repurpose_video
+from engine.orchestration.modes import repurpose_video, restore_footage_conservative
 from engine.orchestration.skill_exec import execute_skill
 from engine.orchestration.skill_router import load_skill_registry, select_skills_for_brief
 from engine.pipeline import run_autonomous_pipeline
 from engine.quality.review import run_six_pass_review
+from engine.timeline.editor import (
+    add_clip as nle_add_clip,
+    apply_natural_edit_command,
+    delete_clip as nle_delete_clip,
+    get_active_project_id,
+    import_video_to_timeline,
+    load_timeline_raw,
+    redo as nle_redo,
+    render_edited_timeline,
+    save_timeline_raw,
+    set_active_project_id,
+    split_clip as nle_split_clip,
+    trim_clip as nle_trim_clip,
+    update_clip as nle_update_clip,
+    update_timeline_global,
+    undo as nle_undo,
+)
 from engine.voice.engine import VoiceEngine, synthesize_longform_narration
 from engine.voice.registry import VOICE_PRESETS
 from integrations.py.fcproj_bridge import launch_in_filmcraft_desktop
@@ -39,6 +56,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+STUDIO_CLIENTS: set[WebSocket] = set()
+STUDIO_EVENTS: list[dict[str, Any]] = []
+EVENT_LOOP: asyncio.AbstractEventLoop | None = None
+
+
+@app.on_event("startup")
+async def _capture_loop() -> None:
+    global EVENT_LOOP
+    EVENT_LOOP = asyncio.get_running_loop()
+
+
+def _broadcast_studio_event(payload: dict[str, Any]) -> None:
+    STUDIO_EVENTS.append(payload)
+    if len(STUDIO_EVENTS) > 50:
+        del STUDIO_EVENTS[:-50]
+    if EVENT_LOOP is not None and STUDIO_CLIENTS:
+        for ws in list(STUDIO_CLIENTS):
+            try:
+                asyncio.run_coroutine_threadsafe(ws.send_json(payload), EVENT_LOOP)
+            except Exception:
+                STUDIO_CLIENTS.discard(ws)
 
 for mount_name, folder in [
     ("raw-clips", ROOT_DIR / "Raw Clips"),
@@ -271,6 +310,8 @@ def start_render(req: RenderRequest) -> dict[str, Any]:
                 warnings=res.get("qa", {}).get("warnings", []),
             )
             res["output_url"] = _to_preview_url(Path(res["output_path"]))
+            set_active_project_id(res["project_id"])
+            _broadcast_studio_event({"type": "project_generated", "project_id": res["project_id"], "result": res, "source": "studio"})
             with JOBS_LOCK:
                 JOBS[job_id]["status"] = "completed"
                 JOBS[job_id]["progress"] = 100
@@ -340,7 +381,18 @@ def get_project_timeline(project_id: str) -> dict[str, Any]:
     tl_path = ROOT_DIR / "projects" / project_id / "timeline.json"
     if not tl_path.exists():
         raise HTTPException(status_code=404, detail="Timeline not found")
-    return json.loads(tl_path.read_text(encoding="utf-8"))
+    return _enrich_timeline_urls(json.loads(tl_path.read_text(encoding="utf-8")))
+
+
+@app.get("/api/media/file")
+def stream_media_file(path: str) -> FileResponse:
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT_DIR / path
+    p = p.resolve()
+    if not p.exists() or not str(p).startswith(str(ROOT_DIR.resolve())):
+        raise HTTPException(status_code=404, detail="Media file not found")
+    return FileResponse(str(p))
 
 
 @app.get("/api/projects/{project_id}/review")
@@ -401,4 +453,352 @@ def _to_preview_url(p: Path) -> str | None:
     for prefix, route in mapping.items():
         if rel.startswith(prefix):
             return route + rel[len(prefix):]
-    return None
+    return f"/api/media/file?path={rel}"
+
+
+def _enrich_timeline_urls(tl: dict[str, Any]) -> dict[str, Any]:
+    out = dict(tl)
+    out["assetBaseUrl"] = "/api/media"
+    enriched_clips = []
+    for c in list(out.get("clips") or []):
+        cc = dict(c)
+        raw = cc.get("preparedSegmentPath") or cc.get("asset_path")
+        if raw and not cc.get("preview_url"):
+            cc["preview_url"] = _to_preview_url(Path(str(raw))) or f"/api/media/file?path={Path(str(raw)).as_posix()}"
+        enriched_clips.append(cc)
+    out["clips"] = enriched_clips
+    return out
+
+
+# ── Antigravity MCP Sync + Live Studio Bridge ──────────────────────────────────
+
+class NotifyRequest(BaseModel):
+    source: str = "antigravity-mcp"
+    type: str = "timeline_updated"
+    project_id: str | None = None
+    summary: str = ""
+    timeline: dict[str, Any] | None = None
+    result: dict[str, Any] | None = None
+    clips: dict[str, Any] | None = None
+
+
+class ImportVideoRequest(BaseModel):
+    video_path: str
+    project_id: str | None = None
+    auto_split_scenes: bool = True
+    preset_id: str = "clean-commercial"
+
+
+class SplitClipRequest(BaseModel):
+    clip_id: str
+    at_sec: float
+
+
+class TrimClipRequest(BaseModel):
+    clip_id: str
+    start_sec: float | None = None
+    duration_sec: float | None = None
+    source_in_sec: float | None = None
+    speed: float | None = None
+    track: str | None = None
+
+
+class AddClipRequest(BaseModel):
+    asset_path: str | None = None
+    track: str = "V1"
+    start_sec: float | None = None
+    duration_sec: float = 4.0
+    asset_kind: str = "image"
+    overlay: dict[str, Any] | None = None
+
+
+class CopilotRequest(BaseModel):
+    instruction: str
+    playhead_sec: float = 0.0
+    selected_clip_id: str | None = None
+
+
+class EditedRenderRequest(BaseModel):
+    export_format: str = "mp4-h264"
+    resolution: str | None = None
+    fps: int | None = None
+    use_remotion: bool = True
+    generate_fcproj: bool = True
+
+
+class YouTubeClipRequest(BaseModel):
+    url: str
+    count: int = 5
+    min_sec: float = 20.0
+    max_sec: float = 40.0
+
+
+class RestoreRequest(BaseModel):
+    input_path: str
+    upscale_to_1080p: bool = False
+    deinterlace: bool = False
+
+
+@app.get("/api/studio/active")
+def get_studio_active() -> dict[str, Any]:
+    pid = get_active_project_id()
+    tl = None
+    proj = None
+    if pid:
+        try:
+            tl = _enrich_timeline_urls(load_timeline_raw(pid))
+        except Exception:
+            pass
+        pjson = ROOT_DIR / "projects" / pid / "project.json"
+        if pjson.exists():
+            try:
+                proj = json.loads(pjson.read_text(encoding="utf-8"))
+                if proj.get("output_path"):
+                    proj["output_url"] = _to_preview_url(Path(proj["output_path"]))
+            except Exception:
+                pass
+    mcp_cfg_path = ROOT_DIR / ".mcp.json"
+    mcp_cfg = json.loads(mcp_cfg_path.read_text(encoding="utf-8")) if mcp_cfg_path.exists() else {}
+    return {
+        "active_project_id": pid,
+        "timeline": tl,
+        "project": proj,
+        "mcp_config": mcp_cfg,
+        "mcp_command": f'"{(ROOT_DIR / ".venv" / "Scripts" / "python.exe").as_posix()}" -m engine.mcp_server',
+        "recent_events": STUDIO_EVENTS[-12:],
+    }
+
+
+@app.post("/api/studio/notify")
+def studio_notify(req: NotifyRequest) -> dict[str, Any]:
+    payload = req.model_dump()
+    if req.project_id:
+        set_active_project_id(req.project_id)
+    _broadcast_studio_event(payload)
+    return {"ok": True, "clients": len(STUDIO_CLIENTS)}
+
+
+@app.websocket("/ws/studio")
+async def ws_studio(websocket: WebSocket) -> None:
+    await websocket.accept()
+    STUDIO_CLIENTS.add(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        STUDIO_CLIENTS.discard(websocket)
+
+
+# ── Post-Generation & Raw-Video Built-In NLE Endpoints ─────────────────────────
+
+@app.post("/api/timeline/import")
+def api_import_video_timeline(req: ImportVideoRequest) -> dict[str, Any]:
+    src = Path(req.video_path)
+    if not src.is_absolute():
+        src = ROOT_DIR / req.video_path
+    tl = _enrich_timeline_urls(
+        import_video_to_timeline(
+            video_path=src,
+            project_id=req.project_id,
+            auto_split_scenes=req.auto_split_scenes,
+            preset_id=req.preset_id,
+        )
+    )
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": tl["project_id"], "timeline": tl, "source": "studio"})
+    return {"project_id": tl["project_id"], "timeline": tl}
+
+
+@app.put("/api/timeline/{project_id}")
+def api_save_timeline(project_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(save_timeline_raw(project_id, payload, push_undo=True, action_label="manual_save"))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"project_id": project_id, "timeline": tl}
+
+
+@app.post("/api/timeline/{project_id}/split")
+def api_split_clip(project_id: str, req: SplitClipRequest) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_split_clip(project_id, req.clip_id, req.at_sec))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.post("/api/timeline/{project_id}/trim")
+def api_trim_clip(project_id: str, req: TrimClipRequest) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_trim_clip(project_id, req.clip_id, req.start_sec, req.duration_sec, req.source_in_sec, req.speed, req.track))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.post("/api/timeline/{project_id}/clip/add")
+def api_add_clip(project_id: str, req: AddClipRequest) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_add_clip(project_id, req.asset_path, req.track, req.start_sec, req.duration_sec, req.asset_kind, req.overlay))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.patch("/api/timeline/{project_id}/clip/{clip_id}")
+def api_update_clip(project_id: str, clip_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_update_clip(project_id, clip_id, patch))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.patch("/api/timeline/{project_id}/global")
+def api_update_timeline_global(project_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(update_timeline_global(project_id, patch))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.delete("/api/timeline/{project_id}/clip/{clip_id}")
+def api_delete_clip(project_id: str, clip_id: str, ripple: bool = False) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_delete_clip(project_id, clip_id, ripple=ripple))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.post("/api/timeline/{project_id}/undo")
+def api_undo_timeline(project_id: str) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_undo(project_id))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.post("/api/timeline/{project_id}/redo")
+def api_redo_timeline(project_id: str) -> dict[str, Any]:
+    tl = _enrich_timeline_urls(nle_redo(project_id))
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    return {"timeline": tl}
+
+
+@app.post("/api/timeline/{project_id}/copilot")
+def api_copilot_edit(project_id: str, req: CopilotRequest) -> dict[str, Any]:
+    res = apply_natural_edit_command(project_id, req.instruction, req.playhead_sec, req.selected_clip_id)
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": res.get("timeline"), "summary": res.get("summary"), "source": "copilot"})
+    return res
+
+
+@app.post("/api/timeline/{project_id}/render")
+def api_render_edited_timeline(project_id: str, req: EditedRenderRequest) -> dict[str, Any]:
+    job_id = f"edit_{uuid.uuid4().hex[:8]}"
+    with JOBS_LOCK:
+        JOBS[job_id] = {
+            "job_id": job_id,
+            "status": "queued",
+            "progress": 0,
+            "message": "Queued edited timeline render",
+            "cancelled": False,
+            "request": req.model_dump(),
+            "result": None,
+            "error": None,
+        }
+
+    def worker() -> None:
+        def cb(pct: int, msg: str) -> None:
+            with JOBS_LOCK:
+                if JOBS[job_id]["cancelled"]:
+                    raise RuntimeError("Cancelled")
+                JOBS[job_id]["status"] = "running"
+                JOBS[job_id]["progress"] = pct
+                JOBS[job_id]["message"] = msg
+
+        try:
+            res = render_edited_timeline(
+                project_id=project_id,
+                export_format=req.export_format,
+                resolution=req.resolution,
+                fps=req.fps,
+                use_remotion=req.use_remotion,
+                generate_fcproj=req.generate_fcproj,
+                progress_cb=cb,
+            )
+            res["output_url"] = _to_preview_url(Path(res["output_path"]))
+            _broadcast_studio_event({"type": "export_completed", "project_id": project_id, "result": res, "source": "studio"})
+            with JOBS_LOCK:
+                JOBS[job_id]["status"] = "completed"
+                JOBS[job_id]["progress"] = 100
+                JOBS[job_id]["message"] = "Edited export ready"
+                JOBS[job_id]["result"] = res
+        except Exception as exc:
+            with JOBS_LOCK:
+                JOBS[job_id]["status"] = "failed"
+                JOBS[job_id]["error"] = str(exc)
+                JOBS[job_id]["message"] = f"Error: {exc}"
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id}
+
+
+# ── YouTube Shorts Clipper & Video Restoration Endpoints ───────────────────────
+
+@app.get("/api/clipper/shorts")
+def api_list_shorts() -> dict[str, Any]:
+    manifests = []
+    out_root = ROOT_DIR / "outputs"
+    if out_root.exists():
+        for mf in sorted(out_root.glob("**/shorts_manifest.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            try:
+                data = json.loads(mf.read_text(encoding="utf-8"))
+                for c in data.get("clips", []):
+                    if c.get("output_mp4"):
+                        c["preview_url"] = _to_preview_url(Path(c["output_mp4"]))
+                manifests.append(data)
+            except Exception:
+                pass
+    return {"manifests": manifests}
+
+
+@app.post("/api/clipper/youtube")
+def api_clip_youtube(req: YouTubeClipRequest) -> dict[str, Any]:
+    job_id = f"clip_{uuid.uuid4().hex[:8]}"
+    with JOBS_LOCK:
+        JOBS[job_id] = {
+            "job_id": job_id,
+            "status": "queued",
+            "progress": 5,
+            "message": "Queued YouTube 9:16 clipping job",
+            "cancelled": False,
+            "request": req.model_dump(),
+            "result": None,
+            "error": None,
+        }
+
+    def worker() -> None:
+        try:
+            with JOBS_LOCK:
+                JOBS[job_id]["status"] = "running"
+                JOBS[job_id]["progress"] = 25
+                JOBS[job_id]["message"] = "Analyzing stream highlights & facecam layout..."
+            from engine.clipper.youtube_clipper import clip_youtube_livestream
+
+            res = clip_youtube_livestream(url=req.url, count=req.count, min_sec=req.min_sec, max_sec=req.max_sec)
+            for c in res.get("clips", []):
+                if c.get("output_mp4"):
+                    c["preview_url"] = _to_preview_url(Path(c["output_mp4"]))
+            _broadcast_studio_event({"type": "clips_generated", "clips": res, "source": "studio"})
+            with JOBS_LOCK:
+                JOBS[job_id]["status"] = "completed"
+                JOBS[job_id]["progress"] = 100
+                JOBS[job_id]["message"] = f"Prepared {len(res.get('clips', []))} Shorts"
+                JOBS[job_id]["result"] = res
+        except Exception as exc:
+            with JOBS_LOCK:
+                JOBS[job_id]["status"] = "failed"
+                JOBS[job_id]["error"] = str(exc)
+                JOBS[job_id]["message"] = f"Error: {exc}"
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id}
+
+
+@app.post("/api/restore")
+def api_restore_video(req: RestoreRequest) -> dict[str, Any]:
+    res = restore_footage_conservative(req.input_path, upscale_to_1080p=req.upscale_to_1080p, deinterlace=req.deinterlace)
+    res["output_url"] = _to_preview_url(Path(res["output_path"]))
+    return res
+
+
+# Serve built standalone Studio frontend when `dist/` is present
+DIST_DIR = ROOT_DIR / "dist"
+if DIST_DIR.exists() and (DIST_DIR / "index.html").exists():
+    app.mount("/", StaticFiles(directory=str(DIST_DIR), html=True), name="studio-ui")

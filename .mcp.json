@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "versapyx-studio": {
+      "command": "c:/Users/aryan/Downloads/Video Editing/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "engine.mcp_server"
+      ],
+      "env": {
+        "PYTHONPATH": "c:/Users/aryan/Downloads/Video Editing"
+      }
+    }
+  }
+}

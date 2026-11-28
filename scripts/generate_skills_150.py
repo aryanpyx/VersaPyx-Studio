@@ -269,6 +269,7 @@ def register_upstream_repo_skills() -> list[dict[str, str]]:
         ("openshorts", "upstream-repo"),
         ("clipsai", "upstream-repo"),
         ("filmcraft-youtube-livestream-clipper", "filmcraft-2.0-addon"),
+        ("versapyx-mcp-bridge", "versapyx-studio"),
     ]:
         custom_md = SKILLS_DIR / custom_name / "SKILL.md"
         if custom_md.exists():

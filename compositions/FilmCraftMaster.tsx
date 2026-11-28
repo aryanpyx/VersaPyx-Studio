@@ -23,14 +23,15 @@ const ClipVisual: React.FC<{
   isFirst: boolean;
 }> = ({ clip, palette, assetBaseUrl, durationFrames, transitionFrames, isFirst }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const src =
     resolveMediaSrc(clip.preparedSegmentPath, assetBaseUrl) ||
     resolveMediaSrc(clip.preview_url, assetBaseUrl) ||
     resolveMediaSrc(clip.asset_path, assetBaseUrl);
 
-  // Smooth transition in/out without jarring jumps
+  // Smooth transition in/out without jarring black frame at t=0
   const fadeIn = isFirst
-    ? interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" })
+    ? interpolate(frame, [0, 6], [0.35, 1], { extrapolateRight: "clamp" })
     : interpolate(frame, [0, Math.max(4, transitionFrames)], [0, 1], { extrapolateRight: "clamp" });
 
   // Whip / zoom / slide transition flavor
@@ -59,7 +60,33 @@ const ClipVisual: React.FC<{
     }
   }
 
-  const combinedTransform = [transTransform, motionTransform].filter(Boolean).join(" ") || "none";
+  const combinedTransform = [
+    transTransform,
+    motionTransform,
+    clip.motion_overlay?.scale && clip.motion_overlay.scale !== 1 ? `scale(${clip.motion_overlay.scale})` : "",
+    clip.motion_overlay?.rotation ? `rotate(${clip.motion_overlay.rotation}deg)` : "",
+    clip.motion_overlay?.positionX || clip.motion_overlay?.positionY
+      ? `translate(${clip.motion_overlay?.positionX || 0}px, ${clip.motion_overlay?.positionY || 0}px)`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ") || "none";
+
+  // Live color preview approximation in Player so NLE color panel sliders respond immediately
+  const cg = clip.color_grade || {};
+  const exp = Number(cg.exposure ?? 0);
+  const con = Number(cg.contrast ?? 1);
+  const sat = Number(cg.saturation ?? 1);
+  const temp = Number(cg.temperature ?? 0);
+  const cssFilter = [
+    `brightness(${Math.max(0.25, 1 + exp * 0.45).toFixed(2)})`,
+    `contrast(${Math.max(0.4, con).toFixed(2)})`,
+    `saturate(${Math.max(0, sat).toFixed(2)})`,
+    temp > 0.02 ? `sepia(${Math.min(0.45, temp * 0.35).toFixed(2)})` : temp < -0.02 ? `hue-rotate(${Math.round(temp * 18)}deg)` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const clipOpacity = Number(clip.motion_overlay?.opacity ?? 1);
   const bg = palette.background || "#090D16";
   const primary = palette.primary || "#FF5E1A";
   const secondary = palette.secondary || "#38BDF8";
@@ -69,10 +96,12 @@ const ClipVisual: React.FC<{
   const leakOpacity = showLeak ? interpolate(frame, [0, 5, 14], [0, 0.36, 0]) : 0;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: bg, opacity: fadeIn, overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: bg, opacity: fadeIn * clipOpacity, overflow: "hidden", filter: cssFilter }}>
       {src && (clip.preparedSegmentPath || clip.asset_kind === "video") ? (
         <OffthreadVideo
           src={src}
+          startFrom={Math.max(0, Math.round((clip.source_in_sec || 0) * fps))}
+          playbackRate={Math.max(0.25, Math.min(4, Number(clip.speed || 1)))}
           muted
           style={{
             width: "100%",
