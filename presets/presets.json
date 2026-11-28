@@ -1,0 +1,1525 @@
+{
+  "version": "1.0.0",
+  "presets": [
+    {
+      "id": "hackathon-aftermovie",
+      "name": "Hackathon Aftermovie",
+      "category": "Events & Community",
+      "description": "High-momentum event story moving from venue arrival and intense late-night building to mentor reviews, judging demos, winner celebration, and animated brand outro.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 30,
+      "targetDurationSec": 45,
+      "pacing": {
+        "avgShotDurationSec": 1.6,
+        "minShotSec": 0.7,
+        "maxShotSec": 3.2,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "hook-build-drop-resolve",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Space Grotesk, Inter, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": -0.04,
+        "textCase": "uppercase",
+        "captionStyle": "bold-keyword-pop",
+        "lowerThirdStyle": "glass-pill-accent",
+        "safeMarginPct": 6
+      },
+      "palette": {
+        "primary": "#FF5E1A",
+        "secondary": "#00E5FF",
+        "accent": "#FFD60A",
+        "background": "#0A0C12",
+        "surface": "#141824",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "whip-pan-blur",
+        "secondary": "luma-flash-dissolve",
+        "durationFrames": 10,
+        "sfxCue": "whoosh-impact"
+      },
+      "colorGrading": {
+        "presetId": "high-contrast-event-recap",
+        "exposure": 0.05,
+        "contrast": 1.14,
+        "saturation": 1.12,
+        "temperature": 0.02,
+        "vignette": 0.25,
+        "grainAmount": 0.08
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "dynamic-push-pull",
+        "kineticTitlePreset": "kinetic-slam-stagger",
+        "vfxProfile": "subtle-embers-bloom"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -11.0,
+        "musicTempoRangeBpm": [118, 138],
+        "noiseReduction": true,
+        "fadeInSec": 0.35,
+        "fadeOutSec": 1.4,
+        "preferredOpenverseQuery": "energetic electronic synth beat"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 3.2,
+        "bRollRatio": 0.65,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "tech-event-recap",
+      "name": "Technology Event Recap",
+      "category": "Events & Community",
+      "description": "Crisp keynote stages, hardware demos, audience reactions, and metric callouts with clean geometric UI overlays.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 30,
+      "targetDurationSec": 45,
+      "pacing": {
+        "avgShotDurationSec": 1.9,
+        "minShotSec": 0.9,
+        "maxShotSec": 3.5,
+        "cutOnBeat": true,
+        "beatSubdivision": 2,
+        "energyCurve": "build-climax-resolve",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Inter, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.035,
+        "textCase": "title",
+        "captionStyle": "clean-bar-highlight",
+        "lowerThirdStyle": "architectural-line",
+        "safeMarginPct": 6
+      },
+      "palette": {
+        "primary": "#38BDF8",
+        "secondary": "#6366F1",
+        "accent": "#22D3EE",
+        "background": "#090D16",
+        "surface": "#111827",
+        "textPrimary": "#F1F5F9",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "slide-wipe-ease",
+        "secondary": "cross-dissolve",
+        "durationFrames": 12,
+        "sfxCue": "whoosh-clean"
+      },
+      "colorGrading": {
+        "presetId": "modern-technology",
+        "exposure": 0.02,
+        "contrast": 1.1,
+        "saturation": 1.05,
+        "temperature": -0.05,
+        "vignette": 0.18,
+        "grainAmount": 0.03
+      },
+      "motionStyle": {
+        "easingProfile": "softLand",
+        "cameraMotion": "smooth-dolly-zoom",
+        "kineticTitlePreset": "masked-line-reveal",
+        "vfxProfile": "subtle-grid-glow"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -10.0,
+        "musicTempoRangeBpm": [110, 128],
+        "noiseReduction": true,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 1.2,
+        "preferredOpenverseQuery": "modern tech upbeat electronic"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.8,
+        "bRollRatio": 0.6,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "cinematic-event-highlights",
+      "name": "Cinematic Event Highlights",
+      "category": "Events & Community",
+      "description": "Atmospheric slow-motion vignettes, anamorphic-inspired light leaks, emotional pacing, and sweeping score swells.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 24,
+      "targetDurationSec": 60,
+      "pacing": {
+        "avgShotDurationSec": 2.8,
+        "minShotSec": 1.4,
+        "maxShotSec": 4.8,
+        "cutOnBeat": true,
+        "beatSubdivision": 2,
+        "energyCurve": "slow-swell-peak",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Playfair Display, Georgia, serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 600,
+        "trackingEm": 0.04,
+        "textCase": "title",
+        "captionStyle": "subtle-cinema-serif",
+        "lowerThirdStyle": "minimal-fade-rule",
+        "safeMarginPct": 8
+      },
+      "palette": {
+        "primary": "#F59E0B",
+        "secondary": "#0EA5E9",
+        "accent": "#FDE68A",
+        "background": "#0B0A09",
+        "surface": "#181512",
+        "textPrimary": "#FAF5EE",
+        "textMuted": "#B8AEA0"
+      },
+      "transitions": {
+        "primary": "film-light-leak-dissolve",
+        "secondary": "cross-dissolve",
+        "durationFrames": 18,
+        "sfxCue": "riser-swell"
+      },
+      "colorGrading": {
+        "presetId": "cinematic-teal-and-orange",
+        "exposure": 0.0,
+        "contrast": 1.12,
+        "saturation": 1.06,
+        "temperature": 0.04,
+        "vignette": 0.32,
+        "grainAmount": 0.12
+      },
+      "motionStyle": {
+        "easingProfile": "cinematicGlide",
+        "cameraMotion": "slow-ken-burns",
+        "kineticTitlePreset": "editorial-fade-tracking",
+        "vfxProfile": "anamorphic-bloom-grain"
+      },
+      "audioTreatment": {
+        "targetLufs": -16.0,
+        "duckingDb": -12.0,
+        "musicTempoRangeBpm": [78, 108],
+        "noiseReduction": true,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 2.0,
+        "preferredOpenverseQuery": "cinematic ambient orchestral"
+      },
+      "compositionRules": {
+        "aspectLock": "letterbox-239-optional",
+        "allowSplitScreen": false,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 3.5,
+        "bRollRatio": 0.75,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "instagram-reels",
+      "name": "Instagram Reels",
+      "category": "Social Vertical",
+      "description": "Fast 3-second visual hook, punchy kinetic word captions in the upper-center safe zone, beat-locked cuts, and looping energy.",
+      "defaultAspectRatio": "9:16",
+      "defaultFps": 60,
+      "targetDurationSec": 25,
+      "pacing": {
+        "avgShotDurationSec": 1.1,
+        "minShotSec": 0.45,
+        "maxShotSec": 2.0,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "immediate-hook-sustained",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Montserrat, Inter, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": -0.03,
+        "textCase": "uppercase",
+        "captionStyle": "active-word-pill",
+        "lowerThirdStyle": "compact-social-badge",
+        "safeMarginPct": 12
+      },
+      "palette": {
+        "primary": "#EC4899",
+        "secondary": "#8B5CF6",
+        "accent": "#FACC15",
+        "background": "#09090B",
+        "surface": "#18181B",
+        "textPrimary": "#FFFFFF",
+        "textMuted": "#A1A1AA"
+      },
+      "transitions": {
+        "primary": "zoom-snap",
+        "secondary": "whip-pan-vertical",
+        "durationFrames": 8,
+        "sfxCue": "whoosh-pop"
+      },
+      "colorGrading": {
+        "presetId": "clean-commercial",
+        "exposure": 0.06,
+        "contrast": 1.1,
+        "saturation": 1.14,
+        "temperature": 0.02,
+        "vignette": 0.14,
+        "grainAmount": 0.02
+      },
+      "motionStyle": {
+        "easingProfile": "overshootPunch",
+        "cameraMotion": "punch-zoom-reframe",
+        "kineticTitlePreset": "reel-hook-pop",
+        "vfxProfile": "crisp-edge-glow"
+      },
+      "audioTreatment": {
+        "targetLufs": -13.0,
+        "duckingDb": -10.0,
+        "musicTempoRangeBpm": [115, 145],
+        "noiseReduction": true,
+        "fadeInSec": 0.15,
+        "fadeOutSec": 0.6,
+        "preferredOpenverseQuery": "upbeat pop hiphop instrumental"
+      },
+      "compositionRules": {
+        "aspectLock": "face-aware-9-16",
+        "allowSplitScreen": true,
+        "captionPosition": "lower-middle-safe",
+        "logoOutroSec": 1.8,
+        "bRollRatio": 0.55,
+        "useJLCuts": false
+      }
+    },
+    {
+      "id": "youtube-shorts",
+      "name": "YouTube Shorts",
+      "category": "Social Vertical",
+      "description": "Retention-optimized vertical storytelling with visual pattern interrupts every 2 seconds, clear subject framing, and bold animated subtitles.",
+      "defaultAspectRatio": "9:16",
+      "defaultFps": 60,
+      "targetDurationSec": 35,
+      "pacing": {
+        "avgShotDurationSec": 1.3,
+        "minShotSec": 0.6,
+        "maxShotSec": 2.4,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "immediate-hook-escalate",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Plus Jakarta Sans, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": -0.025,
+        "textCase": "none",
+        "captionStyle": "kinetic-karaoke-shadow",
+        "lowerThirdStyle": "creator-tag",
+        "safeMarginPct": 11
+      },
+      "palette": {
+        "primary": "#EF4444",
+        "secondary": "#F8FAFC",
+        "accent": "#FBBF24",
+        "background": "#0B0B0F",
+        "surface": "#16161E",
+        "textPrimary": "#FFFFFF",
+        "textMuted": "#A1A1AA"
+      },
+      "transitions": {
+        "primary": "hard-beat-cut",
+        "secondary": "glitch-shift",
+        "durationFrames": 6,
+        "sfxCue": "pop-click"
+      },
+      "colorGrading": {
+        "presetId": "clean-commercial",
+        "exposure": 0.05,
+        "contrast": 1.09,
+        "saturation": 1.1,
+        "temperature": 0.01,
+        "vignette": 0.12,
+        "grainAmount": 0.02
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "micro-push-zoom",
+        "kineticTitlePreset": "word-bounce-highlight",
+        "vfxProfile": "clean-clarity"
+      },
+      "audioTreatment": {
+        "targetLufs": -13.5,
+        "duckingDb": -11.0,
+        "musicTempoRangeBpm": [105, 136],
+        "noiseReduction": true,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.7,
+        "preferredOpenverseQuery": "groovy upbeat lo-fi electronic"
+      },
+      "compositionRules": {
+        "aspectLock": "face-aware-9-16",
+        "allowSplitScreen": true,
+        "captionPosition": "lower-middle-safe",
+        "logoOutroSec": 1.5,
+        "bRollRatio": 0.5,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "youtube-documentary",
+      "name": "YouTube Documentary",
+      "category": "Long-Form & Editorial",
+      "description": "Narrative storytelling with J/L dialogue bridges, archival paper/chapter cards, Manim/chart callouts, and measured editorial pacing.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 24,
+      "targetDurationSec": 90,
+      "pacing": {
+        "avgShotDurationSec": 3.4,
+        "minShotSec": 1.8,
+        "maxShotSec": 6.5,
+        "cutOnBeat": false,
+        "beatSubdivision": 4,
+        "energyCurve": "chapter-acts",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Merriweather, Georgia, serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.015,
+        "textCase": "none",
+        "captionStyle": "broadcast-bottom-clean",
+        "lowerThirdStyle": "documentary-slate",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#D97706",
+        "secondary": "#1E3A8A",
+        "accent": "#FDE047",
+        "background": "#0F1115",
+        "surface": "#1B1E26",
+        "textPrimary": "#F5F5F4",
+        "textMuted": "#A8A29E"
+      },
+      "transitions": {
+        "primary": "j-l-cut-dissolve",
+        "secondary": "dip-to-black",
+        "durationFrames": 16,
+        "sfxCue": "ambient-whoosh"
+      },
+      "colorGrading": {
+        "presetId": "documentary",
+        "exposure": 0.0,
+        "contrast": 1.07,
+        "saturation": 0.96,
+        "temperature": 0.01,
+        "vignette": 0.22,
+        "grainAmount": 0.09
+      },
+      "motionStyle": {
+        "easingProfile": "editorialEase",
+        "cameraMotion": "slow-ken-burns",
+        "kineticTitlePreset": "chapter-card-editorial",
+        "vfxProfile": "subtle-film-grain"
+      },
+      "audioTreatment": {
+        "targetLufs": -16.0,
+        "duckingDb": -14.0,
+        "musicTempoRangeBpm": [70, 100],
+        "noiseReduction": true,
+        "fadeInSec": 0.9,
+        "fadeOutSec": 2.2,
+        "preferredOpenverseQuery": "documentary atmospheric minimal piano"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": false,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 3.0,
+        "bRollRatio": 0.7,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "product-launch-film",
+      "name": "Product Launch Film",
+      "category": "Commercial & Tech",
+      "description": "Apple/Linear-caliber hero showcase with 3D specular sweeps, precision typography, crisp hardware/UI close-ups, and confident climax.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 60,
+      "targetDurationSec": 40,
+      "pacing": {
+        "avgShotDurationSec": 1.8,
+        "minShotSec": 0.8,
+        "maxShotSec": 3.4,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "tease-reveal-climax",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Inter, SF Pro Display, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.045,
+        "textCase": "none",
+        "captionStyle": "minimal-floating-label",
+        "lowerThirdStyle": "precision-spec-tag",
+        "safeMarginPct": 8
+      },
+      "palette": {
+        "primary": "#FFFFFF",
+        "secondary": "#3B82F6",
+        "accent": "#60A5FA",
+        "background": "#050507",
+        "surface": "#111217",
+        "textPrimary": "#FAFAFA",
+        "textMuted": "#8E929B"
+      },
+      "transitions": {
+        "primary": "match-cut-zoom",
+        "secondary": "mask-iris-wipe",
+        "durationFrames": 14,
+        "sfxCue": "sub-impact-whoosh"
+      },
+      "colorGrading": {
+        "presetId": "dark-luxury",
+        "exposure": -0.02,
+        "contrast": 1.16,
+        "saturation": 0.98,
+        "temperature": -0.03,
+        "vignette": 0.28,
+        "grainAmount": 0.02
+      },
+      "motionStyle": {
+        "easingProfile": "softLand",
+        "cameraMotion": "3d-orbit-dolly",
+        "kineticTitlePreset": "hero-word-split-mask",
+        "vfxProfile": "volumetric-bloom-particles"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -11.0,
+        "musicTempoRangeBpm": [110, 128],
+        "noiseReduction": true,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 1.6,
+        "preferredOpenverseQuery": "futuristic electronic bass synth"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": false,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 3.2,
+        "bRollRatio": 0.6,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "website-explainer",
+      "name": "Website Explanation Video",
+      "category": "Commercial & Tech",
+      "description": "Guided browser walkthrough with 3D perspective device frames, animated cursor spotlights, section callouts, and smooth scroll choreography.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 30,
+      "targetDurationSec": 45,
+      "pacing": {
+        "avgShotDurationSec": 2.4,
+        "minShotSec": 1.2,
+        "maxShotSec": 4.2,
+        "cutOnBeat": true,
+        "beatSubdivision": 2,
+        "energyCurve": "problem-tour-cta",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Plus Jakarta Sans, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.03,
+        "textCase": "none",
+        "captionStyle": "clean-bar-highlight",
+        "lowerThirdStyle": "browser-badge",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#6366F1",
+        "secondary": "#14B8A6",
+        "accent": "#F43F5E",
+        "background": "#0B0F1A",
+        "surface": "#161C2E",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "ui-card-morph",
+        "secondary": "slide-wipe-ease",
+        "durationFrames": 12,
+        "sfxCue": "ui-click-whoosh"
+      },
+      "colorGrading": {
+        "presetId": "clean-commercial",
+        "exposure": 0.03,
+        "contrast": 1.05,
+        "saturation": 1.04,
+        "temperature": 0.0,
+        "vignette": 0.1,
+        "grainAmount": 0.0
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "3d-ui-tilt-zoom",
+        "kineticTitlePreset": "split-badge-callout",
+        "vfxProfile": "soft-glass-glow"
+      },
+      "audioTreatment": {
+        "targetLufs": -15.0,
+        "duckingDb": -13.0,
+        "musicTempoRangeBpm": [96, 118],
+        "noiseReduction": true,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 1.0,
+        "preferredOpenverseQuery": "corporate clean upbeat marimba"
+      },
+      "compositionRules": {
+        "aspectLock": "contain-device-frame",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.5,
+        "bRollRatio": 0.4,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "saas-product-demo",
+      "name": "SaaS Product Demonstration",
+      "category": "Commercial & Tech",
+      "description": "Feature-by-feature SaaS workflow demo featuring animated metric cards, zoom-to-cursor highlights, and voiceover-synced captions.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 60,
+      "targetDurationSec": 50,
+      "pacing": {
+        "avgShotDurationSec": 2.2,
+        "minShotSec": 1.1,
+        "maxShotSec": 4.0,
+        "cutOnBeat": true,
+        "beatSubdivision": 2,
+        "energyCurve": "hook-workflow-metrics-cta",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Inter, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.04,
+        "textCase": "none",
+        "captionStyle": "clean-bar-highlight",
+        "lowerThirdStyle": "feature-pill",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#2563EB",
+        "secondary": "#10B981",
+        "accent": "#38BDF8",
+        "background": "#070B14",
+        "surface": "#111827",
+        "textPrimary": "#F9FAFB",
+        "textMuted": "#9CA3AF"
+      },
+      "transitions": {
+        "primary": "zoom-pan-focus",
+        "secondary": "slide-wipe-ease",
+        "durationFrames": 10,
+        "sfxCue": "ui-pop"
+      },
+      "colorGrading": {
+        "presetId": "modern-technology",
+        "exposure": 0.02,
+        "contrast": 1.06,
+        "saturation": 1.03,
+        "temperature": -0.02,
+        "vignette": 0.1,
+        "grainAmount": 0.0
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "cursor-focus-zoom",
+        "kineticTitlePreset": "saas-feature-card",
+        "vfxProfile": "crisp-glass-depth"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.5,
+        "duckingDb": -14.0,
+        "musicTempoRangeBpm": [100, 122],
+        "noiseReduction": true,
+        "fadeInSec": 0.3,
+        "fadeOutSec": 1.0,
+        "preferredOpenverseQuery": "tech minimal groove electronic"
+      },
+      "compositionRules": {
+        "aspectLock": "contain-device-frame",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.5,
+        "bRollRatio": 0.35,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "corporate-promo",
+      "name": "Corporate Promotional Video",
+      "category": "Business & Brand",
+      "description": "Polished brand film balancing team culture, executive messaging, clean lower thirds, and confident commercial color.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 30,
+      "targetDurationSec": 60,
+      "pacing": {
+        "avgShotDurationSec": 2.5,
+        "minShotSec": 1.3,
+        "maxShotSec": 4.2,
+        "cutOnBeat": true,
+        "beatSubdivision": 2,
+        "energyCurve": "steady-uplift",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Inter, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 600,
+        "trackingEm": -0.02,
+        "textCase": "none",
+        "captionStyle": "broadcast-bottom-clean",
+        "lowerThirdStyle": "corporate-accent-bar",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#0284C7",
+        "secondary": "#0F172A",
+        "accent": "#38BDF8",
+        "background": "#0F172A",
+        "surface": "#1E293B",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#CBD5E1"
+      },
+      "transitions": {
+        "primary": "cross-dissolve",
+        "secondary": "slide-wipe-ease",
+        "durationFrames": 14,
+        "sfxCue": "whoosh-soft"
+      },
+      "colorGrading": {
+        "presetId": "clean-commercial",
+        "exposure": 0.04,
+        "contrast": 1.06,
+        "saturation": 1.02,
+        "temperature": 0.02,
+        "vignette": 0.14,
+        "grainAmount": 0.02
+      },
+      "motionStyle": {
+        "easingProfile": "softLand",
+        "cameraMotion": "smooth-dolly-zoom",
+        "kineticTitlePreset": "masked-line-reveal",
+        "vfxProfile": "clean-clarity"
+      },
+      "audioTreatment": {
+        "targetLufs": -16.0,
+        "duckingDb": -13.0,
+        "musicTempoRangeBpm": [92, 116],
+        "noiseReduction": true,
+        "fadeInSec": 0.5,
+        "fadeOutSec": 1.5,
+        "preferredOpenverseQuery": "inspiring corporate ambient guitar"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": false,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 3.0,
+        "bRollRatio": 0.6,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "startup-pitch",
+      "name": "Startup Pitch Video",
+      "category": "Business & Brand",
+      "description": "High-conviction investor story moving cleanly through Problem, Solution, Product Proof, Traction Metrics, and Vision.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 30,
+      "targetDurationSec": 60,
+      "pacing": {
+        "avgShotDurationSec": 2.0,
+        "minShotSec": 1.0,
+        "maxShotSec": 3.6,
+        "cutOnBeat": true,
+        "beatSubdivision": 2,
+        "energyCurve": "tension-proof-momentum",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Space Grotesk, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.04,
+        "textCase": "none",
+        "captionStyle": "bold-keyword-pop",
+        "lowerThirdStyle": "glass-pill-accent",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#7C3AED",
+        "secondary": "#10B981",
+        "accent": "#F59E0B",
+        "background": "#090B11",
+        "surface": "#131722",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "slide-wipe-ease",
+        "secondary": "zoom-snap",
+        "durationFrames": 10,
+        "sfxCue": "whoosh-impact"
+      },
+      "colorGrading": {
+        "presetId": "modern-technology",
+        "exposure": 0.03,
+        "contrast": 1.1,
+        "saturation": 1.06,
+        "temperature": 0.0,
+        "vignette": 0.18,
+        "grainAmount": 0.03
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "dynamic-push-pull",
+        "kineticTitlePreset": "metric-kpi-reveal",
+        "vfxProfile": "subtle-grid-glow"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.5,
+        "duckingDb": -13.0,
+        "musicTempoRangeBpm": [108, 126],
+        "noiseReduction": true,
+        "fadeInSec": 0.35,
+        "fadeOutSec": 1.3,
+        "preferredOpenverseQuery": "confident modern electronic beat"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.8,
+        "bRollRatio": 0.55,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "fashion-ad",
+      "name": "Fashion Advertisement",
+      "category": "Editorial & Lifestyle",
+      "description": "Avant-garde editorial cadence with bold high-contrast typography, film grain, light leaks, and rhythmic beat cuts.",
+      "defaultAspectRatio": "9:16",
+      "defaultFps": 24,
+      "targetDurationSec": 25,
+      "pacing": {
+        "avgShotDurationSec": 1.0,
+        "minShotSec": 0.4,
+        "maxShotSec": 2.2,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "staccato-groove",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Playfair Display, Georgia, serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": 0.08,
+        "textCase": "uppercase",
+        "captionStyle": "minimal-editorial-edge",
+        "lowerThirdStyle": "magazine-stamp",
+        "safeMarginPct": 9
+      },
+      "palette": {
+        "primary": "#F5F5F4",
+        "secondary": "#C084FC",
+        "accent": "#F43F5E",
+        "background": "#080808",
+        "surface": "#161616",
+        "textPrimary": "#FAFAF9",
+        "textMuted": "#A8A29E"
+      },
+      "transitions": {
+        "primary": "flash-frame-cut",
+        "secondary": "film-light-leak-dissolve",
+        "durationFrames": 8,
+        "sfxCue": "bass-hit"
+      },
+      "colorGrading": {
+        "presetId": "dark-luxury",
+        "exposure": -0.04,
+        "contrast": 1.2,
+        "saturation": 0.92,
+        "temperature": 0.03,
+        "vignette": 0.34,
+        "grainAmount": 0.16
+      },
+      "motionStyle": {
+        "easingProfile": "editorialSnap",
+        "cameraMotion": "editorial-drift",
+        "kineticTitlePreset": "luxury-serif-mask",
+        "vfxProfile": "light-leak-grain"
+      },
+      "audioTreatment": {
+        "targetLufs": -13.5,
+        "duckingDb": -10.0,
+        "musicTempoRangeBpm": [112, 132],
+        "noiseReduction": true,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.9,
+        "preferredOpenverseQuery": "fashion house deep bass beat"
+      },
+      "compositionRules": {
+        "aspectLock": "face-aware-9-16",
+        "allowSplitScreen": true,
+        "captionPosition": "top-editorial-safe",
+        "logoOutroSec": 2.2,
+        "bRollRatio": 0.85,
+        "useJLCuts": false
+      }
+    },
+    {
+      "id": "travel-cinematic",
+      "name": "Travel Cinematic",
+      "category": "Editorial & Lifestyle",
+      "description": "Lush teal-and-orange or warm film aesthetics with whip transitions, speed-ramped motion, ambient soundscapes, and clean location titles.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 24,
+      "targetDurationSec": 45,
+      "pacing": {
+        "avgShotDurationSec": 2.1,
+        "minShotSec": 0.8,
+        "maxShotSec": 4.0,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "wonder-swell-resolve",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Montserrat, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 600,
+        "trackingEm": 0.16,
+        "textCase": "uppercase",
+        "captionStyle": "subtle-cinema-serif",
+        "lowerThirdStyle": "gps-coordinates-tag",
+        "safeMarginPct": 8
+      },
+      "palette": {
+        "primary": "#06B6D4",
+        "secondary": "#F97316",
+        "accent": "#FDE68A",
+        "background": "#090D10",
+        "surface": "#121A20",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "whip-pan-blur",
+        "secondary": "film-light-leak-dissolve",
+        "durationFrames": 12,
+        "sfxCue": "whoosh-wind"
+      },
+      "colorGrading": {
+        "presetId": "cinematic-teal-and-orange",
+        "exposure": 0.02,
+        "contrast": 1.13,
+        "saturation": 1.12,
+        "temperature": 0.05,
+        "vignette": 0.24,
+        "grainAmount": 0.1
+      },
+      "motionStyle": {
+        "easingProfile": "cinematicGlide",
+        "cameraMotion": "parallax-drone-glide",
+        "kineticTitlePreset": "wide-tracking-location",
+        "vfxProfile": "warm-flare-grain"
+      },
+      "audioTreatment": {
+        "targetLufs": -15.0,
+        "duckingDb": -11.0,
+        "musicTempoRangeBpm": [90, 120],
+        "noiseReduction": true,
+        "fadeInSec": 0.7,
+        "fadeOutSec": 1.8,
+        "preferredOpenverseQuery": "cinematic chill electronic travel"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": false,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.5,
+        "bRollRatio": 0.9,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "podcast-highlights",
+      "name": "Podcast Highlights",
+      "category": "Creator & Voice",
+      "description": "Speaker-focused framing with live audio waveform visualizer, active-word WhisperX captions, silence tightening, and speaker badges.",
+      "defaultAspectRatio": "9:16",
+      "defaultFps": 30,
+      "targetDurationSec": 45,
+      "pacing": {
+        "avgShotDurationSec": 2.8,
+        "minShotSec": 1.2,
+        "maxShotSec": 5.5,
+        "cutOnBeat": false,
+        "beatSubdivision": 4,
+        "energyCurve": "punchy-dialogue-clips",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Plus Jakarta Sans, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": -0.02,
+        "textCase": "none",
+        "captionStyle": "speaker-diarized-karaoke",
+        "lowerThirdStyle": "speaker-name-badge",
+        "safeMarginPct": 10
+      },
+      "palette": {
+        "primary": "#F59E0B",
+        "secondary": "#38BDF8",
+        "accent": "#FBBF24",
+        "background": "#0E0E12",
+        "surface": "#1A1A22",
+        "textPrimary": "#FFFFFF",
+        "textMuted": "#A1A1AA"
+      },
+      "transitions": {
+        "primary": "hard-dialogue-cut",
+        "secondary": "zoom-punch-108",
+        "durationFrames": 4,
+        "sfxCue": "none"
+      },
+      "colorGrading": {
+        "presetId": "warm-nostalgic-film",
+        "exposure": 0.03,
+        "contrast": 1.07,
+        "saturation": 1.02,
+        "temperature": 0.04,
+        "vignette": 0.2,
+        "grainAmount": 0.04
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "subtle-punch-in-out",
+        "kineticTitlePreset": "podcast-topic-header",
+        "vfxProfile": "audio-reactive-glow"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -18.0,
+        "musicTempoRangeBpm": [80, 105],
+        "noiseReduction": true,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.8,
+        "preferredOpenverseQuery": "subtle lo-fi background beat"
+      },
+      "compositionRules": {
+        "aspectLock": "face-aware-9-16",
+        "allowSplitScreen": true,
+        "captionPosition": "lower-middle-safe",
+        "logoOutroSec": 2.0,
+        "bRollRatio": 0.25,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "educational-explainer",
+      "name": "Educational Explainer",
+      "category": "Creator & Voice",
+      "description": "Manim math/diagram visuals, doodle sketches, numbered step callouts, and crystal-clear synchronized narration captions.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 30,
+      "targetDurationSec": 60,
+      "pacing": {
+        "avgShotDurationSec": 3.0,
+        "minShotSec": 1.5,
+        "maxShotSec": 5.5,
+        "cutOnBeat": false,
+        "beatSubdivision": 2,
+        "energyCurve": "concept-build-summary",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Space Grotesk, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 700,
+        "trackingEm": -0.025,
+        "textCase": "none",
+        "captionStyle": "clean-bar-highlight",
+        "lowerThirdStyle": "step-counter-badge",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#38BDF8",
+        "secondary": "#F59E0B",
+        "accent": "#34D399",
+        "background": "#0B1120",
+        "surface": "#162032",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "board-slide-wipe",
+        "secondary": "cross-dissolve",
+        "durationFrames": 12,
+        "sfxCue": "chalk-pop"
+      },
+      "colorGrading": {
+        "presetId": "clean-commercial",
+        "exposure": 0.03,
+        "contrast": 1.04,
+        "saturation": 1.03,
+        "temperature": 0.0,
+        "vignette": 0.08,
+        "grainAmount": 0.0
+      },
+      "motionStyle": {
+        "easingProfile": "softLand",
+        "cameraMotion": "diagram-pan-zoom",
+        "kineticTitlePreset": "explainer-diagram-callout",
+        "vfxProfile": "clean-clarity"
+      },
+      "audioTreatment": {
+        "targetLufs": -15.0,
+        "duckingDb": -15.0,
+        "musicTempoRangeBpm": [88, 112],
+        "noiseReduction": true,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 1.0,
+        "preferredOpenverseQuery": "curious upbeat marimba ambient"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.4,
+        "bRollRatio": 0.45,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "animated-poster",
+      "name": "Animated Poster",
+      "category": "Motion Design",
+      "description": "Kinetic Swiss-grid or retro-print poster loop combining bold layered typography, texture grain, geometric motion, and parallax art.",
+      "defaultAspectRatio": "1:1",
+      "defaultFps": 30,
+      "targetDurationSec": 15,
+      "pacing": {
+        "avgShotDurationSec": 1.8,
+        "minShotSec": 0.8,
+        "maxShotSec": 3.5,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "seamless-loop",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Space Grotesk, Impact, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": -0.05,
+        "textCase": "uppercase",
+        "captionStyle": "poster-grid-type",
+        "lowerThirdStyle": "date-venue-ticker",
+        "safeMarginPct": 8
+      },
+      "palette": {
+        "primary": "#FF4D2E",
+        "secondary": "#111111",
+        "accent": "#FACC15",
+        "background": "#F4EFE6",
+        "surface": "#E8E0D2",
+        "textPrimary": "#111111",
+        "textMuted": "#57534E"
+      },
+      "transitions": {
+        "primary": "grid-mask-reveal",
+        "secondary": "paper-flip-wipe",
+        "durationFrames": 10,
+        "sfxCue": "percussive-tick"
+      },
+      "colorGrading": {
+        "presetId": "vintage",
+        "exposure": 0.0,
+        "contrast": 1.1,
+        "saturation": 0.95,
+        "temperature": 0.04,
+        "vignette": 0.16,
+        "grainAmount": 0.14
+      },
+      "motionStyle": {
+        "easingProfile": "overshootPunch",
+        "cameraMotion": "2.5d-parallax-drift",
+        "kineticTitlePreset": "swiss-poster-kinetic",
+        "vfxProfile": "paper-grain-halftone"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -10.0,
+        "musicTempoRangeBpm": [110, 130],
+        "noiseReduction": false,
+        "fadeInSec": 0.2,
+        "fadeOutSec": 0.6,
+        "preferredOpenverseQuery": "funky electronic synth groove"
+      },
+      "compositionRules": {
+        "aspectLock": "square-poster-1-1",
+        "allowSplitScreen": true,
+        "captionPosition": "poster-integrated",
+        "logoOutroSec": 2.0,
+        "bRollRatio": 0.5,
+        "useJLCuts": false
+      }
+    },
+    {
+      "id": "logo-reveal",
+      "name": "Logo Reveal Animation",
+      "category": "Motion Design",
+      "description": "High-impact 3D/vector brand sting using Three.js/Blender lighting, particle burst, radial shockwave, and clean wordmark lockup.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 60,
+      "targetDurationSec": 8,
+      "pacing": {
+        "avgShotDurationSec": 2.5,
+        "minShotSec": 1.0,
+        "maxShotSec": 4.0,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "charge-impact-settle",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Space Grotesk, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": 0.12,
+        "textCase": "uppercase",
+        "captionStyle": "none",
+        "lowerThirdStyle": "tagline-fade",
+        "safeMarginPct": 10
+      },
+      "palette": {
+        "primary": "#FFFFFF",
+        "secondary": "#6366F1",
+        "accent": "#22D3EE",
+        "background": "#04050A",
+        "surface": "#0E111A",
+        "textPrimary": "#FFFFFF",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "bloom-flash-resolve",
+        "secondary": "cross-dissolve",
+        "durationFrames": 12,
+        "sfxCue": "riser-sub-boom"
+      },
+      "colorGrading": {
+        "presetId": "dark-luxury",
+        "exposure": 0.0,
+        "contrast": 1.18,
+        "saturation": 1.08,
+        "temperature": -0.02,
+        "vignette": 0.3,
+        "grainAmount": 0.02
+      },
+      "motionStyle": {
+        "easingProfile": "snapSettle",
+        "cameraMotion": "3d-push-reveal",
+        "kineticTitlePreset": "brand-sting-lockup",
+        "vfxProfile": "three-quarks-bloom-flare"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -8.0,
+        "musicTempoRangeBpm": [100, 130],
+        "noiseReduction": false,
+        "fadeInSec": 0.1,
+        "fadeOutSec": 1.2,
+        "preferredOpenverseQuery": "cinematic logo sting impact"
+      },
+      "compositionRules": {
+        "aspectLock": "center-brand-safe",
+        "allowSplitScreen": false,
+        "captionPosition": "none",
+        "logoOutroSec": 4.0,
+        "bRollRatio": 0.0,
+        "useJLCuts": false
+      }
+    },
+    {
+      "id": "community-event-promo",
+      "name": "Community Event Promotion",
+      "category": "Events & Community",
+      "description": "Energetic invite teaser mixing past meetup footage, speaker/date cards, RSVP CTA badges, and friendly upbeat groove.",
+      "defaultAspectRatio": "9:16",
+      "defaultFps": 30,
+      "targetDurationSec": 30,
+      "pacing": {
+        "avgShotDurationSec": 1.4,
+        "minShotSec": 0.7,
+        "maxShotSec": 2.6,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "invite-hype-cta",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Plus Jakarta Sans, Inter, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 800,
+        "trackingEm": -0.03,
+        "textCase": "uppercase",
+        "captionStyle": "bold-keyword-pop",
+        "lowerThirdStyle": "event-date-pill",
+        "safeMarginPct": 10
+      },
+      "palette": {
+        "primary": "#10B981",
+        "secondary": "#3B82F6",
+        "accent": "#FBBF24",
+        "background": "#090D16",
+        "surface": "#151D2E",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#CBD5E1"
+      },
+      "transitions": {
+        "primary": "slide-wipe-ease",
+        "secondary": "zoom-snap",
+        "durationFrames": 8,
+        "sfxCue": "whoosh-pop"
+      },
+      "colorGrading": {
+        "presetId": "high-contrast-event-recap",
+        "exposure": 0.05,
+        "contrast": 1.1,
+        "saturation": 1.1,
+        "temperature": 0.03,
+        "vignette": 0.16,
+        "grainAmount": 0.04
+      },
+      "motionStyle": {
+        "easingProfile": "overshootPunch",
+        "cameraMotion": "dynamic-push-pull",
+        "kineticTitlePreset": "event-promo-cards",
+        "vfxProfile": "subtle-embers-bloom"
+      },
+      "audioTreatment": {
+        "targetLufs": -14.0,
+        "duckingDb": -11.0,
+        "musicTempoRangeBpm": [112, 132],
+        "noiseReduction": true,
+        "fadeInSec": 0.25,
+        "fadeOutSec": 0.9,
+        "preferredOpenverseQuery": "upbeat indie electronic funk"
+      },
+      "compositionRules": {
+        "aspectLock": "face-aware-9-16",
+        "allowSplitScreen": true,
+        "captionPosition": "lower-middle-safe",
+        "logoOutroSec": 2.5,
+        "bRollRatio": 0.65,
+        "useJLCuts": false
+      }
+    },
+    {
+      "id": "interview-video",
+      "name": "Interview Video",
+      "category": "Creator & Voice",
+      "description": "Natural skin-tone preservation, denoised speech clarity, J/L cut B-roll inserts over A-roll dialogue, and refined lower-third speaker credentials.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 24,
+      "targetDurationSec": 60,
+      "pacing": {
+        "avgShotDurationSec": 3.2,
+        "minShotSec": 1.5,
+        "maxShotSec": 6.0,
+        "cutOnBeat": false,
+        "beatSubdivision": 4,
+        "energyCurve": "conversational-arc",
+        "speedRampEnabled": false
+      },
+      "typography": {
+        "headingFont": "Inter, system-ui, sans-serif",
+        "bodyFont": "Inter, system-ui, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 600,
+        "trackingEm": -0.02,
+        "textCase": "none",
+        "captionStyle": "broadcast-bottom-clean",
+        "lowerThirdStyle": "speaker-name-badge",
+        "safeMarginPct": 7
+      },
+      "palette": {
+        "primary": "#E2E8F0",
+        "secondary": "#38BDF8",
+        "accent": "#F59E0B",
+        "background": "#0E1116",
+        "surface": "#181D26",
+        "textPrimary": "#F8FAFC",
+        "textMuted": "#94A3B8"
+      },
+      "transitions": {
+        "primary": "j-l-cut-dissolve",
+        "secondary": "cross-dissolve",
+        "durationFrames": 12,
+        "sfxCue": "none"
+      },
+      "colorGrading": {
+        "presetId": "warm-nostalgic-film",
+        "exposure": 0.02,
+        "contrast": 1.05,
+        "saturation": 1.0,
+        "temperature": 0.03,
+        "vignette": 0.18,
+        "grainAmount": 0.05
+      },
+      "motionStyle": {
+        "easingProfile": "editorialEase",
+        "cameraMotion": "gentle-push-105",
+        "kineticTitlePreset": "interview-quote-card",
+        "vfxProfile": "skin-safe-softness"
+      },
+      "audioTreatment": {
+        "targetLufs": -16.0,
+        "duckingDb": -17.0,
+        "musicTempoRangeBpm": [72, 98],
+        "noiseReduction": true,
+        "fadeInSec": 0.6,
+        "fadeOutSec": 1.4,
+        "preferredOpenverseQuery": "warm acoustic minimal underscore"
+      },
+      "compositionRules": {
+        "aspectLock": "face-safe-center",
+        "allowSplitScreen": false,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.5,
+        "bRollRatio": 0.4,
+        "useJLCuts": true
+      }
+    },
+    {
+      "id": "high-energy-music-montage",
+      "name": "High-Energy Music Montage",
+      "category": "Motion Design",
+      "description": "Beat-locked rapid cut montage driven by Librosa onset peaks, speed ramps, chromatic flash accents, and kinetic beat titles.",
+      "defaultAspectRatio": "16:9",
+      "defaultFps": 60,
+      "targetDurationSec": 30,
+      "pacing": {
+        "avgShotDurationSec": 0.85,
+        "minShotSec": 0.35,
+        "maxShotSec": 1.8,
+        "cutOnBeat": true,
+        "beatSubdivision": 1,
+        "energyCurve": "drop-escalate-finale",
+        "speedRampEnabled": true
+      },
+      "typography": {
+        "headingFont": "Space Grotesk, Impact, sans-serif",
+        "bodyFont": "Inter, sans-serif",
+        "monoFont": "JetBrains Mono, monospace",
+        "headingWeight": 900,
+        "trackingEm": -0.045,
+        "textCase": "uppercase",
+        "captionStyle": "bold-keyword-pop",
+        "lowerThirdStyle": "neon-slash-tag",
+        "safeMarginPct": 6
+      },
+      "palette": {
+        "primary": "#F43F5E",
+        "secondary": "#22D3EE",
+        "accent": "#FDE047",
+        "background": "#050508",
+        "surface": "#12121A",
+        "textPrimary": "#FFFFFF",
+        "textMuted": "#A1A1AA"
+      },
+      "transitions": {
+        "primary": "whip-pan-blur",
+        "secondary": "chromatic-flash-cut",
+        "durationFrames": 6,
+        "sfxCue": "whoosh-impact"
+      },
+      "colorGrading": {
+        "presetId": "high-contrast-event-recap",
+        "exposure": 0.04,
+        "contrast": 1.2,
+        "saturation": 1.16,
+        "temperature": -0.01,
+        "vignette": 0.28,
+        "grainAmount": 0.08
+      },
+      "motionStyle": {
+        "easingProfile": "overshootPunch",
+        "cameraMotion": "beat-pump-zoom",
+        "kineticTitlePreset": "kinetic-slam-stagger",
+        "vfxProfile": "chromatic-bloom-sparks"
+      },
+      "audioTreatment": {
+        "targetLufs": -12.5,
+        "duckingDb": -8.0,
+        "musicTempoRangeBpm": [124, 155],
+        "noiseReduction": false,
+        "fadeInSec": 0.15,
+        "fadeOutSec": 1.0,
+        "preferredOpenverseQuery": "high energy electronic bass trap"
+      },
+      "compositionRules": {
+        "aspectLock": "smart-reframe",
+        "allowSplitScreen": true,
+        "captionPosition": "bottom-safe",
+        "logoOutroSec": 2.4,
+        "bRollRatio": 0.95,
+        "useJLCuts": false
+      }
+    }
+  ]
+}

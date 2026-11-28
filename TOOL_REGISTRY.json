@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-11-27T20:18:52.648358+00:00",
+  "hardware_mode": "balanced",
+  "tools": {
+    "ffmpeg": {
+      "path": "C:\\ffmpeg\\bin\\ffmpeg.EXE",
+      "installed": true,
+      "nvenc_h264": true,
+      "nvenc_hevc": true
+    },
+    "ffprobe": {
+      "path": "C:\\ffmpeg\\bin\\ffprobe.EXE",
+      "installed": true
+    },
+    "blender_5_3": {
+      "path": "C:\\Users\\aryan\\Downloads\\Video Editing\\tools\\blender\\blender-5.3.0-windows-x64\\blender.exe",
+      "installed": true
+    },
+    "effectcraft_0_25_1": {
+      "path": "C:\\Users\\aryan\\Downloads\\Video Editing\\tools\\effectcraft\\effectcraft-0.25.1-windows-x64-portable\\effectcraft-cli.exe",
+      "installed": true
+    },
+    "filmcraft_desktop": {
+      "path": "C:\\Users\\aryan\\Downloads\\Video Editing\\filmcraft.exe",
+      "installed": true
+    },
+    "filmcraft_cli": {
+      "path": "C:\\Users\\aryan\\Downloads\\filmcraft---DaVinci-1\\target\\release\\filmcraft-cli.exe",
+      "installed": true
+    },
+    "remotion_cli": {
+      "installed": true,
+      "version": "4.0.547"
+    },
+    "playwright_chromium": {
+      "installed": true,
+      "version": "1.65.1"
+    },
+    "auto_editor": {
+      "installed": true,
+      "version": "29.3.1"
+    },
+    "scenedetect": {
+      "installed": true,
+      "version": "0.7.3"
+    },
+    "opentimelineio": {
+      "installed": true,
+      "version": "0.18.1"
+    },
+    "yt_dlp": {
+      "installed": true,
+      "version": "2026.11.23"
+    },
+    "pysrt": {
+      "installed": true,
+      "version": "1.1.2"
+    },
+    "webvtt_py": {
+      "installed": true,
+      "version": "0.8.0"
+    },
+    "ultralytics": {
+      "installed": true,
+      "version": "8.4.220"
+    },
+    "yunet_face_onnx": {
+      "installed": true,
+      "path": "models/yunet/face_detection_yunet_2023mar.onnx"
+    }
+  }
+}

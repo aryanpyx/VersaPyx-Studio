@@ -1,0 +1,2051 @@
+{
+  "version": "2.0.0",
+  "total_skills": 204,
+  "core_1_0_count": 14,
+  "specialized_2_0_count": 150,
+  "upstream_count": 40,
+  "skills": [
+    {
+      "id": "filmcraft-master-director",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-master-director/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-media-analysis",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-media-analysis/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-video-editor",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-video-editor/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-motion-design",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-motion-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-cinematic-vfx",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-cinematic-vfx/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-color-grading",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-color-grading/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audio-engine",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-audio-engine/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-caption-engine",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-caption-engine/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-storyboard",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-storyboard/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-remotion",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-remotion/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-blender",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-blender/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-ffmpeg",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-ffmpeg/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-quality-assurance",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-quality-assurance/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-final-export",
+      "category": "CORE",
+      "origin": "filmcraft-1.0",
+      "skill_path": ".agents/skills/filmcraft-final-export/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-creative-brief-analysis",
+      "number": 1,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Interpret user editing requirements, creative intent, constraints, and delivery goals.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-creative-brief-analysis/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audience-analysis",
+      "number": 2,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Adapt editorial tone, pacing, typography, and visual energy to the intended target audience.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-audience-analysis/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-narrative-architecture",
+      "number": 3,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Structure compelling multi-act video narratives from raw unorganized assets.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-narrative-architecture/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-emotional-arc",
+      "number": 4,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Design intentional emotional progression, tension, and payoff throughout a video.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-emotional-arc/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-storyboard-generation",
+      "number": 5,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Generate structured shot-by-shot visual storyboards aligned to narrative beats.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-storyboard-generation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-shot-list-planning",
+      "number": 6,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Determine optimal shot selection and wide/medium/close-up sequencing.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-shot-list-planning/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-visual-language",
+      "number": 7,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Maintain consistent typography, palette, framing, and motion identity across scenes.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-visual-language/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-reference-style-analysis",
+      "number": 8,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Analyse supplied reference footage for pacing, cut cadence, and editorial principles without copying assets.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-reference-style-analysis/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-hook-engineering",
+      "number": 9,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Craft high-retention opening 2-5 second visual and narrative hooks.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-hook-engineering/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-retention-editing",
+      "number": 10,
+      "category_code": "A",
+      "category": "Creative Direction and Storytelling",
+      "description": "Sustain viewer engagement via motivated pacing and visual variety without random distractions.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-retention-editing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-media-ingestion",
+      "number": 11,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Import, fingerprint, and non-destructively organize large raw media folders.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-media-ingestion/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-metadata-extraction",
+      "number": 12,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Extract codecs, frame rates, resolutions, color metadata, device models, and timestamps.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-metadata-extraction/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-automatic-shot-detection",
+      "number": 13,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Detect hard cuts and scene boundaries using histogram and PySceneDetect analysis.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-automatic-shot-detection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-semantic-video-search",
+      "number": 14,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Search raw footage collections using natural-language queries and indexed tags/embeddings.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-semantic-video-search/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-object-detection",
+      "number": 15,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Identify salient subjects, people, laptops, stages, and key visual elements.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-object-detection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-subject-tracking",
+      "number": 16,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Track primary subjects across frames for centered reframing without cropping faces.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-subject-tracking/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-duplicate-detection",
+      "number": 17,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Detect duplicate and near-duplicate shots using perceptual dHash similarity.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-duplicate-detection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-blur-detection",
+      "number": 18,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Score Laplacian frame sharpness to flag out-of-focus or motion-blurred footage.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-blur-detection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-camera-shake-analysis",
+      "number": 19,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Measure optical flow instability to detect excessive handheld camera shake.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-camera-shake-analysis/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-footage-quality-ranking",
+      "number": 20,
+      "category_code": "B",
+      "category": "Raw Footage Intelligence",
+      "description": "Rank raw clips using the 10-factor editorial scoring matrix.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-footage-quality-ranking/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-intelligent-rough-cut",
+      "number": 21,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Assemble the initial story-aligned rough cut automatically.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-intelligent-rough-cut/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-fine-cut-editor",
+      "number": 22,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Refine cut placement, shot durations, and rhythmic flow.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-fine-cut-editor/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-frame-accurate-trimming",
+      "number": 23,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Execute frame-accurate trimming using integer tick math (254,016,000,000 ticks/sec).",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-frame-accurate-trimming/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-match-cut",
+      "number": 24,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Create visually and narratively motivated match cuts between related compositions.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-match-cut/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-j-cut",
+      "number": 25,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Lead into incoming scenes by introducing dialogue or ambience ahead of the picture cut.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-j-cut/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-l-cut",
+      "number": 26,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Carry dialogue smoothly across outgoing picture transitions into supporting B-roll.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-l-cut/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-multicam-editor",
+      "number": 27,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Synchronize and switch multiple camera angles via audio cross-correlation.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-multicam-editor/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-continuity-editor",
+      "number": 28,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Preserve spatial, temporal, audio, and color continuity across edits.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-continuity-editor/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-broll-placement",
+      "number": 29,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Insert supporting B-roll over narration or interviews without meaningless filler.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-broll-placement/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-montage-editor",
+      "number": 30,
+      "category_code": "C",
+      "category": "Professional Video Editing",
+      "description": "Construct cohesive rhythmic montage sequences aligned to musical structure.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-montage-editor/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-long-form-director",
+      "number": 31,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Manage 30-120 minute long-form productions using hierarchical Act/Chapter/Scene planning.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-long-form-director/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-chapter-generation",
+      "number": 32,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Segment long scripts and raw footage into coherent named chapters.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-chapter-generation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-documentary-storytelling",
+      "number": 33,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Structure fact-accurate documentary narratives from interviews and archival media.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-documentary-storytelling/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-interview-assembly",
+      "number": 34,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Clean, assemble, and preserve authentic meaning in interview footage.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-interview-assembly/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-transcript-based-editing",
+      "number": 35,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Edit spoken video directly from searchable word-level transcripts.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-transcript-based-editing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-topic-segmentation",
+      "number": 36,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Detect topic boundaries across long recordings and panel discussions.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-topic-segmentation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-context-memory",
+      "number": 37,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Preserve narrative decisions, style tokens, and continuity notes across chapters.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-context-memory/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-narrative-consistency",
+      "number": 38,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Prevent contradictions, repeated shots, and continuity breaks in multi-chapter films.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-narrative-consistency/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-long-form-pacing",
+      "number": 39,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Balance exposition, emotional breathers, and B-roll density over long runtimes.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-long-form-pacing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-episode-assembly",
+      "number": 40,
+      "category_code": "D",
+      "category": "Long-Form and Documentary Editing",
+      "description": "Concatenate independently checkpointed chapters with verified stream parity.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-episode-assembly/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-kinetic-typography",
+      "number": 41,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Animate expressive display typography with anticipation, stagger, and settle easing.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-kinetic-typography/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-animated-title-sequences",
+      "number": 42,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Generate custom opening title sequences matching preset identity.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-animated-title-sequences/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-lower-third-design",
+      "number": 43,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Design clean speaker, role, and location lower-third graphics inside safe margins.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-lower-third-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-logo-animation",
+      "number": 44,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Produce brand logo reveal stings without distorting original brand marks.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-logo-animation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-shape-morphing",
+      "number": 45,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Animate vector geometric transitions and masked shape reveals.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-shape-morphing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-path-animation",
+      "number": 46,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Animate graphic elements cleanly along deterministic motion paths.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-path-animation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-parallax-animation",
+      "number": 47,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Create layered 2.5D depth and motion from still photographs.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-parallax-animation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-data-visualization-motion",
+      "number": 48,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Animate charts, KPI counters, and Manim/D3 technical visualizations.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-data-visualization-motion/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-editorial-motion-design",
+      "number": 49,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Create Vox/documentary-inspired editorial callouts and highlight annotations.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-editorial-motion-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-ui-animation",
+      "number": 50,
+      "category_code": "E",
+      "category": "Advanced Motion Graphics",
+      "description": "Animate browser mockups, SaaS dashboards, and cursor spotlights.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-ui-animation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-virtual-camera",
+      "number": 51,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Simulate controlled camera framing and subtle drift on static frames.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-virtual-camera/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-camera-dolly",
+      "number": 52,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Apply smooth push-in and pull-out dolly motion curves.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-camera-dolly/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-orbit-camera",
+      "number": 53,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Generate controlled 3D orbital camera sweeps in Three.js/Blender scenes.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-orbit-camera/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-cinematic-zoom",
+      "number": 54,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Execute motivated focal zooms without harsh digital snapping.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-cinematic-zoom/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-velocity-editing",
+      "number": 55,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Synchronize clip playback velocity shifts with musical energy.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-velocity-editing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-speed-ramping",
+      "number": 56,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Apply smooth variable-speed transitions across action segments.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-speed-ramping/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-optical-flow",
+      "number": 57,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Estimate dense frame-to-frame motion vectors via OpenCV Farneback optical flow.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-optical-flow/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-frame-interpolation",
+      "number": 58,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Generate intermediate frames for smooth slow-motion when beneficial.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-frame-interpolation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-motion-blur",
+      "number": 59,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Apply subtle optical motion blur on rapid pans and kinetic typography.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-motion-blur/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-video-stabilization",
+      "number": 60,
+      "category_code": "F",
+      "category": "Cinematic Camera and Movement",
+      "description": "Apply deshake/vidstab stabilization only when shake analysis warrants it.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-video-stabilization/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-rotoscoping",
+      "number": 61,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Isolate foreground subjects for layered typography and depth compositing.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-rotoscoping/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-background-removal",
+      "number": 62,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Generate clean foreground matte masks for studio/presenter overlays.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-background-removal/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-green-screen-keying",
+      "number": 63,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Perform clean chroma-key spill-suppressed compositing.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-green-screen-keying/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-object-removal",
+      "number": 64,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Remove distracting edge artifacts or minor blemishes cleanly where feasible.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-object-removal/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-planar-tracking",
+      "number": 65,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Track flat screen surfaces and architectural planes for graphic inserts.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-planar-tracking/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-screen-replacement",
+      "number": 66,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Composite UI demos cleanly onto tracked device screens.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-screen-replacement/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-depth-estimation",
+      "number": 67,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Estimate depth maps for subtle parallax and atmospheric separation.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-depth-estimation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-particle-effects",
+      "number": 68,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Render story-appropriate Three.Quarks embers, sparks, and atmospheric motes.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-particle-effects/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-cinematic-lighting-effects",
+      "number": 69,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Add restrained bloom, specular sweeps, and directional light leaks.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-cinematic-lighting-effects/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-layer-compositing",
+      "number": 70,
+      "category_code": "G",
+      "category": "VFX and Compositing",
+      "description": "Composite foregrounds, grades, particles, and graphics in linear/clean blend stacks.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-layer-compositing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-colour-management",
+      "number": 71,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Enforce consistent Rec.709/sRGB working and delivery color spaces.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-colour-management/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-white-balance",
+      "number": 72,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Neutralize color temperature casts across mixed lighting footage.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-white-balance/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-exposure-correction",
+      "number": 73,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Recover highlights and lift crushed shadows safely.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-exposure-correction/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-shot-colour-matching",
+      "number": 74,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Match luminance and color balance across multi-camera clips.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-shot-colour-matching/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-skin-tone-preservation",
+      "number": 75,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Protect natural skin-tone hue vectors under stylized LUT transforms.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-skin-tone-preservation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-lut-management",
+      "number": 76,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Generate, validate, and apply deterministic .cube 3D LUTs.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-lut-management/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-film-emulation",
+      "number": 77,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Apply organic halation, roll-off, and fine 35mm film grain.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-film-emulation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-selective-colour",
+      "number": 78,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Isolate and refine targeted hue/saturation bands cleanly.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-selective-colour/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-hdr-sdr-conversion",
+      "number": 79,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Tone-map wide/high-dynamic inputs cleanly to broadcast SDR Rec.709.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-hdr-sdr-conversion/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-cinematic-grade-selection",
+      "number": 80,
+      "category_code": "H",
+      "category": "Professional Colour Grading",
+      "description": "Select and lock one cohesive color preset matching the creative brief.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-cinematic-grade-selection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-ai-image-upscaling",
+      "number": 81,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Enhance low-resolution stills conservatively with Lanczos/AI detail recovery.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-ai-image-upscaling/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-ai-video-upscaling",
+      "number": 82,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Upscale sub-HD archival video conservatively when source sharpness permits.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-ai-video-upscaling/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-video-denoising",
+      "number": 83,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Reduce temporal chroma/luma grain with FFmpeg hqdn3d without plastic smoothing.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-video-denoising/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-image-deblurring",
+      "number": 84,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Apply restrained unsharp/deconvolution recovery on mildly soft stills.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-image-deblurring/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-compression-cleanup",
+      "number": 85,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Mitigate blockiness and mosquito noise on compressed screen/web recordings.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-compression-cleanup/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-deinterlacing",
+      "number": 86,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Convert interlaced archival footage cleanly via yadif.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-deinterlacing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-flicker-removal",
+      "number": 87,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Smooth lighting/exposure flicker across time-lapses and fluorescent shots.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-flicker-removal/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-face-detail-preservation",
+      "number": 88,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Avoid over-sharpening or hallucinating facial features during enhancement.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-face-detail-preservation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-old-footage-restoration",
+      "number": 89,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Combine deinterlace, denoise, deflicker, and grade balancing conservatively.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-old-footage-restoration/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-smart-reframing",
+      "number": 90,
+      "category_code": "I",
+      "category": "Image and Video Restoration",
+      "description": "Convert 16:9, 9:16, and 1:1 compositions centered on face/subject saliency.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-smart-reframing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-dialogue-isolation",
+      "number": 91,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Separate speech cleanly from background clutter before mastering.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-dialogue-isolation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audio-denoising",
+      "number": 92,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Attenuate steady HVAC/room hiss via spectral noise reduction (afftdn).",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-audio-denoising/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-reverb-reduction",
+      "number": 93,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Tighten boomy room recordings cleanly without metallic artifacts.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-reverb-reduction/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audio-equalization",
+      "number": 94,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Shape dialogue warmth and clarity with high-pass and presence EQ.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-audio-equalization/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-dynamic-compression",
+      "number": 95,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Even out spoken dynamic range smoothly with transparent compression.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-dynamic-compression/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-deessing",
+      "number": 96,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Tame harsh sibilance in close-mic voiceovers and interviews.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-deessing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-loudness-mastering",
+      "number": 97,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Master final mixes to target EBU R128 LUFS (-14/-16) and <= -1.5 dBTP.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-loudness-mastering/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audio-ducking",
+      "number": 98,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Automatically sidechain-duck music beds beneath active dialogue and narration.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-audio-ducking/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-spatial-sound-design",
+      "number": 99,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Balance stereo width and atmospheric depth across mix stems.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-spatial-sound-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-multitrack-audio-mixing",
+      "number": 100,
+      "category_code": "J",
+      "category": "Audio Engineering and Sound Design",
+      "description": "Mix dialogue, narration, music, ambience, and SFX without clipping.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-multitrack-audio-mixing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-ai-narrator",
+      "number": 101,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Generate natural local narration via Kokoro/Piper/local fallback engines.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-ai-narrator/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-multilingual-tts",
+      "number": 102,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Produce multilingual narration respecting script language markers.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-multilingual-tts/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-hindi-voice-generation",
+      "number": 103,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Generate natural Hindi narration via local Indic/multilingual speech providers.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-hindi-voice-generation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-hinglish-narration",
+      "number": 104,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Synthesize natural mixed Hindi-English scripts with clear pronunciation.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-hinglish-narration/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-authorized-voice-cloning",
+      "number": 105,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Gate voice cloning strictly behind verified consent metadata and disclosure.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-authorized-voice-cloning/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-emotional-voice-direction",
+      "number": 106,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Adjust delivery speed, pitch, pauses, and speaking style per scene.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-emotional-voice-direction/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-multi-speaker-dialogue",
+      "number": 107,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Synthesize multi-voice conversations with consistent speaker assignments.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-multi-speaker-dialogue/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-automatic-dubbing",
+      "number": 108,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Translate and synchronize dubbed speech segments with original pacing.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-automatic-dubbing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-voice-consistency",
+      "number": 109,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Maintain uniform model, timbre, and loudness across long multi-chapter narration.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-voice-consistency/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-pronunciation-control",
+      "number": 110,
+      "category_code": "K",
+      "category": "AI Voice Generation and Dubbing",
+      "description": "Apply pronunciation dictionary rules for acronyms, brand names, and technical terms.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-pronunciation-control/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-beat-synchronized-editing",
+      "number": 111,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Snap picture cuts and motion hits to Librosa beat grids.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-beat-synchronized-editing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-music-tempo-analysis",
+      "number": 112,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Detect BPM, beat timestamps, and onset transients via Librosa.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-music-tempo-analysis/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-music-mood-matching",
+      "number": 113,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Select music tempo and energy matching storyboard emotional arc.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-music-mood-matching/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-music-stem-separation",
+      "number": 114,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Separate vocals and instrumental stems when adapting vocal tracks.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-music-stem-separation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-cinematic-sound-effects",
+      "number": 115,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Layer impacts, risers, and whooshes cleanly under key visual transitions.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-cinematic-sound-effects/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-foley-design",
+      "number": 116,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Add subtle environmental and UI interaction textures matching on-screen action.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-foley-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-adaptive-music-editing",
+      "number": 117,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Loop, trim, and fade music cleanly to match exact target duration.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-adaptive-music-editing/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-ambient-soundscape",
+      "number": 118,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Build restrained room-tone and atmospheric beds to glue cuts.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-ambient-soundscape/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audio-transition-design",
+      "number": 119,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Smooth audio boundaries with crossfades and pre-lap risers.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-audio-transition-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-music-licence-validation",
+      "number": 120,
+      "category_code": "L",
+      "category": "Music and Audio Synchronization",
+      "description": "Verify Openverse/local license metadata, attribution, and commercial rights.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-music-licence-validation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-word-level-captions",
+      "number": 121,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Generate exact word-level timestamps via WhisperX forced alignment.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-word-level-captions/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-animated-subtitles",
+      "number": 122,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Render legible kinetic karaoke/keyword-highlighted captions in Remotion.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-animated-subtitles/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-multilingual-subtitles",
+      "number": 123,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Export synchronized English, Hindi, and Hinglish SRT/VTT/JSON captions.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-multilingual-subtitles/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-speaker-diarization",
+      "number": 124,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Label distinct speakers anonymously (Speaker 1/2) without inventing names.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-speaker-diarization/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-caption-safe-zones",
+      "number": 125,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Position captions inside platform safe margins avoiding lower thirds and UI.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-caption-safe-zones/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-accessibility-captions",
+      "number": 126,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Include relevant [music] / [applause] sound cue annotations when helpful.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-accessibility-captions/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-automatic-chapter-markers",
+      "number": 127,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Generate YouTube/podcast chapter titles and timestamps automatically.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-automatic-chapter-markers/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-infographic-design",
+      "number": 128,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Design clear statistical and educational graphic callouts.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-infographic-design/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-brand-consistency",
+      "number": 129,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Enforce approved brand logos, typography, and hex palette across every card.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-brand-consistency/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-thumbnail-generation",
+      "number": 130,
+      "category_code": "M",
+      "category": "Captions, Graphics and Accessibility",
+      "description": "Extract and style sharp, representative high-contrast thumbnail frames.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-thumbnail-generation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-proxy-generation",
+      "number": 131,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Generate lightweight H.264 edit proxies in previews/ while keeping raw media untouched.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-proxy-generation/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-distributed-rendering",
+      "number": 132,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Parallelize independent scene/clip renders within RAM and VRAM limits.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-distributed-rendering/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-gpu-rendering",
+      "number": 133,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Detect and utilize NVIDIA NVENC / CUDA acceleration when supported.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-gpu-rendering/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-cpu-rendering",
+      "number": 134,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Provide reliable libx264/CPU fallback whenever GPU encoding is unavailable.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-cpu-rendering/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-chunk-based-rendering",
+      "number": 135,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Render 60-120 minute videos as independently normalized chapter chunks.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-chunk-based-rendering/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-checkpoint-recovery",
+      "number": 136,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Persist chapter checkpoints and resume interrupted renders without restarting.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-checkpoint-recovery/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-intermediate-caching",
+      "number": 137,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Reuse verified intermediate segments, proxies, and LUTs across revisions.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-intermediate-caching/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-memory-optimization",
+      "number": 138,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Stream media and bound worker concurrency to prevent OOM on laptops.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-memory-optimization/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-format-conversion",
+      "number": 139,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Transcode across MP4 H.264, H.265, WebM VP9, GIF, and PNG sequences.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-format-conversion/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-master-export",
+      "number": 140,
+      "category_code": "N",
+      "category": "Rendering and Infrastructure",
+      "description": "Assemble, faststart-mux, and package final delivery masters.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-master-export/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-autonomous-director",
+      "number": 141,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Coordinate full end-to-end autonomous production across all 10 modes.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-autonomous-director/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-dynamic-skill-router",
+      "number": 142,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Select only required skills and engines for each project brief.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-dynamic-skill-router/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-self-critique-editor",
+      "number": 143,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Audit timeline metrics and trigger targeted repairs before final approval.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-self-critique-editor/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-visual-quality-inspection",
+      "number": 144,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Run FFprobe, blackdetect, freezedetect, and OpenCV frame audits.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-visual-quality-inspection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-audio-quality-inspection",
+      "number": 145,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Audit EBU R128 loudness, true peak clipping, and audio-video sync.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-audio-quality-inspection/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-temporal-consistency",
+      "number": 146,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Check frame-to-frame transition stability and detect unintended flicker.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-temporal-consistency/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-editing-regression-tests",
+      "number": 147,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Run automated smoke and integration tests across presets, formats, and modes.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-editing-regression-tests/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-resource-budgeting",
+      "number": 148,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Estimate render duration, temp disk usage, and API cost prior to execution.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-resource-budgeting/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-final-delivery-package",
+      "number": 149,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Bundle master MP4, subtitles, attribution report, QA log, and .fcproj.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-final-delivery-package/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "filmcraft-production-memory",
+      "number": 150,
+      "category_code": "O",
+      "category": "Automation and Quality Assurance",
+      "description": "Persist approved local creative preferences and QA lessons safely on disk.",
+      "origin": "filmcraft-2.0",
+      "skill_path": ".agents/skills/filmcraft-production-memory/SKILL.md",
+      "entrypoint": "engine.orchestration.skill_exec:execute_skill",
+      "status": "functional"
+    },
+    {
+      "id": "reanimate",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/reanimate/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "motion-design",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/motion-design/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "huashu-art-motion",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/huashu-art-motion/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "anidoodle",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/anidoodle/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "cinetic",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/cinetic/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "motionmaxxing",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/motionmaxxing/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "remotion-best-practices",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/remotion-best-practices/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "youtube-clipper",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/youtube-clipper/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "lxgic-clipper",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/lxgic-clipper/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "openshorts",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/openshorts/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "clipsai",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/clipsai/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "filmcraft-youtube-livestream-clipper",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "filmcraft-2.0-addon",
+      "skill_path": ".agents/skills/filmcraft-youtube-livestream-clipper/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-addon-development",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-addon-development/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-animation",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-animation/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-asset-qa",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-asset-qa/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-character-rigging",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-character-rigging/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-clothing",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-clothing/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-core",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-core/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-environment-kits",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-environment-kits/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-export-pipelines",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-export-pipelines/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-facial-shapekeys",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-facial-shapekeys/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-game-optimization",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-game-optimization/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-geometry-nodes",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-geometry-nodes/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-hair-grooming",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-hair-grooming/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-hardsurface-modeling",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-hardsurface-modeling/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-lighting-lookdev",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-lighting-lookdev/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-pbr-materials",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-pbr-materials/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-pipeline-automation",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-pipeline-automation/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-rendering",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-rendering/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-retopology-uv",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-retopology-uv/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-scene-setup",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-scene-setup/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-sculpting",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-sculpting/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-simulation",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-simulation/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-stylized-npr",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-stylized-npr/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-texture-baking",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-texture-baking/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-texturing",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-texturing/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-time-of-day",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-time-of-day/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-video-editing",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-video-editing/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-weather-fx",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-weather-fx/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "blender-workflow-recipes",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "blender-skills",
+      "skill_path": ".agents/skills/blender-workflow-recipes/SKILL.md",
+      "status": "registered"
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "generated_at": "2026-11-27T20:18:52.654972+00:00",
+  "audio_policy": "Only CC0, PDM, CC-BY, CC-BY-SA, or user-owned assets allowed in commercial exports.",
+  "phase2_licenses": [
+    {
+      "name": "Reanimate",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Motion Design Skill",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "MG Styles 15",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Huashu Art Motion",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Anidoodle",
+      "license": "Apache-2.0",
+      "status": "installed"
+    },
+    {
+      "name": "Manim",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Blender Skills",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Three.Quarks",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "React Postprocessing",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Tweakpane",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "EffectCraft",
+      "license": "Apache-2.0",
+      "status": "installed"
+    },
+    {
+      "name": "Cinetic",
+      "license": "MIT",
+      "status": "installed"
+    },
+    {
+      "name": "Motionmaxxing",
+      "license": "Apache-2.0",
+      "status": "installed"
+    },
+    {
+      "name": "Openverse",
+      "license": "MIT",
+      "status": "api-integrated"
+    },
+    {
+      "name": "Librosa",
+      "license": "ISC",
+      "status": "installed"
+    },
+    {
+      "name": "WhisperX",
+      "license": "BSD-2-Clause",
+      "status": "installed"
+    },
+    {
+      "name": "Remotion Skills",
+      "license": "Remotion License / MIT skills",
+      "status": "installed"
+    },
+    {
+      "name": "FFmpeg",
+      "license": "LGPL-2.1+ / GPL-2+ (full build)",
+      "status": "installed"
+    }
+  ],
+  "voice_model_licenses": {
+    "kokoro": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0",
+      "commercial_ok": true
+    },
+    "piper": {
+      "code": "GPL-3.0",
+      "weights": "MIT / CC-BY (per voice model)",
+      "commercial_ok": true
+    },
+    "sherpa-onnx": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0 / VITS model-specific",
+      "commercial_ok": true
+    },
+    "chatterbox": {
+      "code": "MIT",
+      "weights": "MIT",
+      "commercial_ok": true
+    },
+    "f5-tts": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0 (verify model checkpoint)",
+      "commercial_ok": false
+    },
+    "qwen3-tts": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0 (model-dependent)",
+      "commercial_ok": true
+    },
+    "indic-parler-tts": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0",
+      "commercial_ok": true
+    },
+    "indicf5": {
+      "code": "MIT",
+      "weights": "CC-BY-NC-4.0 (verify commercial terms)",
+      "commercial_ok": false
+    },
+    "praxy": {
+      "code": "MIT",
+      "weights": "Apache-2.0 (Te/Ta LoRA Praxel/praxy-voice-r6; vanilla Chatterbox Config B recommended for Hindi)",
+      "commercial_ok": true
+    },
+    "syntts": {
+      "code": "Apache-2.0 / verify",
+      "weights": "Unavailable (HF repo harrrshall/syntts-webgpu disabled=True / 401)",
+      "commercial_ok": false
+    },
+    "indic-voice": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0 (base Kokoro-82M n_token=178 checkpoint; Indic 256-vocab un-trained)",
+      "commercial_ok": true
+    },
+    "jugnu-pocket-tts": {
+      "code": "MIT",
+      "weights": "CC-BY-4.0 (AltSlateLabs/Jugnu-Pocket-TTS, gated: auto 401)",
+      "commercial_ok": true
+    },
+    "indic-tts": {
+      "code": "MIT",
+      "weights": "MIT",
+      "commercial_ok": true
+    },
+    "hinglish-tts": {
+      "code": "MIT / verify",
+      "weights": "Depends on ai4bharat/IndicF5 (gated: auto 401)",
+      "commercial_ok": false
+    },
+    "maya2-native": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0",
+      "commercial_ok": true
+    },
+    "orpheus-3b-hindi": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0 / Llama Community",
+      "commercial_ok": true
+    },
+    "cosyvoice": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0",
+      "commercial_ok": true
+    },
+    "fish-speech": {
+      "code": "BSD-3-Clause",
+      "weights": "CC-BY-NC-SA-4.0",
+      "commercial_ok": false
+    },
+    "coqui-tts": {
+      "code": "MPL-2.0",
+      "weights": "CPML (XTTS non-commercial) / model-specific",
+      "commercial_ok": false
+    },
+    "parler-tts": {
+      "code": "Apache-2.0",
+      "weights": "Apache-2.0",
+      "commercial_ok": true
+    },
+    "melotts": {
+      "code": "MIT",
+      "weights": "MIT",
+      "commercial_ok": true
+    },
+    "openvoice": {
+      "code": "MIT",
+      "weights": "MIT",
+      "commercial_ok": true
+    },
+    "styletts2": {
+      "code": "MIT",
+      "weights": "MIT / dataset-dependent",
+      "commercial_ok": true
+    },
+    "windows-sapi-offline": {
+      "code": "OS Built-in",
+      "weights": "OS Built-in",
+      "commercial_ok": true
+    },
+    "elevenlabs": {
+      "code": null,
+      "weights": null,
+      "commercial_ok": true
+    },
+    "openai-tts": {
+      "code": null,
+      "weights": null,
+      "commercial_ok": true
+    },
+    "google-cloud-tts": {
+      "code": null,
+      "weights": null,
+      "commercial_ok": true
+    },
+    "azure-speech": {
+      "code": null,
+      "weights": null,
+      "commercial_ok": true
+    },
+    "cartesia": {
+      "code": null,
+      "weights": null,
+      "commercial_ok": true
+    },
+    "amazon-polly": {
+      "code": null,
+      "weights": null,
+      "commercial_ok": true
+    }
+  }
+}

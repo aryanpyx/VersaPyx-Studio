@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./studio/src/*"],
+      "@compositions/*": ["./compositions/*"],
+      "@integrations/*": ["./integrations/*"]
+    }
+  },
+  "include": [
+    "studio/src/**/*.ts",
+    "studio/src/**/*.tsx",
+    "compositions/**/*.ts",
+    "compositions/**/*.tsx",
+    "integrations/ts/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", "integrations/repos", ".venv", "tools"]
+}

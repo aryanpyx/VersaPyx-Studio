@@ -1,0 +1,61 @@
+# Python & Node Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+node_modules/
+dist/
+build/
+.remotion/
+
+# Secrets, Credentials & Sessions (Never Commit)
+.env
+.env.*
+!.env.example
+scripts/client_secret.json
+scripts/youtube_token.json
+scripts/instagram_session.json
+*token*.json
+*secret*.json
+*session*.json
+
+# Portable Toolchains & Large Binaries (>50MB GitHub limit)
+tools/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Cloned Upstream Repositories (Reproducible via registries)
+integrations/repos/
+
+# Downloaded Model Weights (Keep lightweight voice_registry.json metadata)
+models/*
+!models/registry/
+!models/registry/voice_registry.json
+
+# Raw User Media & Generated Workspace Outputs
+Raw Clips/
+Raw Images/
+inputs/
+outputs/
+projects/
+checkpoints/
+previews/
+proxies/
+renders/
+cache/
+logs/
+benchmarks/out/
+tests/fixtures/*.mp4
+tests/fixtures/*.wav
+tests/fixtures/*.png
+
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

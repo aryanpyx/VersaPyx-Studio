@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 116" fill="none">
+  <rect width="1200" height="116" rx="12" fill="#060212"/>
+
+  <!-- Card 1 -->
+  <g transform="translate(24, 18)">
+    <rect width="212" height="80" rx="10" fill="#120929" stroke="#a855f7" stroke-width="1"/>
+    <rect x="14" y="10" width="184" height="3" rx="1.5" fill="#a855f7" opacity="0.45"/>
+    <circle cx="14" cy="11.5" r="3" fill="#c084fc">
+      <animate attributeName="cx" values="14;198;14" dur="5s" repeatCount="indefinite"/>
+    </circle>
+    <text x="106" y="45" font-family="'Segoe UI', sans-serif" font-size="28" font-weight="900" fill="#c084fc" text-anchor="middle">204</text>
+    <text x="106" y="66" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#94a3b8" text-anchor="middle">AI SKILLS</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(259, 18)">
+    <rect width="212" height="80" rx="10" fill="#071a29" stroke="#38bdf8" stroke-width="1"/>
+    <rect x="14" y="10" width="184" height="3" rx="1.5" fill="#38bdf8" opacity="0.45"/>
+    <circle cx="14" cy="11.5" r="3" fill="#38bdf8">
+      <animate attributeName="cx" values="14;198;14" dur="5.6s" repeatCount="indefinite"/>
+    </circle>
+    <text x="106" y="45" font-family="'Segoe UI', sans-serif" font-size="28" font-weight="900" fill="#38bdf8" text-anchor="middle">50</text>
+    <text x="106" y="66" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#94a3b8" text-anchor="middle">PRESETS &amp; STYLES</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(494, 18)">
+    <rect width="212" height="80" rx="10" fill="#072119" stroke="#34d399" stroke-width="1"/>
+    <rect x="14" y="10" width="184" height="3" rx="1.5" fill="#34d399" opacity="0.45"/>
+    <circle cx="14" cy="11.5" r="3" fill="#34d399">
+      <animate attributeName="cx" values="14;198;14" dur="6.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="106" y="45" font-family="'Segoe UI', sans-serif" font-size="28" font-weight="900" fill="#34d399" text-anchor="middle">16+</text>
+    <text x="106" y="66" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#94a3b8" text-anchor="middle">LOCAL VOICE ENGINES</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(729, 18)">
+    <rect width="212" height="80" rx="10" fill="#241207" stroke="#ff5e1a" stroke-width="1"/>
+    <rect x="14" y="10" width="184" height="3" rx="1.5" fill="#ff5e1a" opacity="0.45"/>
+    <circle cx="14" cy="11.5" r="3" fill="#ff5e1a">
+      <animate attributeName="cx" values="14;198;14" dur="4.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="106" y="45" font-family="'Segoe UI', sans-serif" font-size="26" font-weight="900" fill="#fb923c" text-anchor="middle">254B/s</text>
+    <text x="106" y="66" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#94a3b8" text-anchor="middle">EXACT TICK PRECISION</text>
+  </g>
+
+  <!-- Card 5 -->
+  <g transform="translate(964, 18)">
+    <rect width="212" height="80" rx="10" fill="#241c06" stroke="#fbbf24" stroke-width="1"/>
+    <rect x="14" y="10" width="184" height="3" rx="1.5" fill="#fbbf24" opacity="0.45"/>
+    <circle cx="14" cy="11.5" r="3" fill="#fbbf24">
+      <animate attributeName="cx" values="14;198;14" dur="5.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="106" y="45" font-family="'Segoe UI', sans-serif" font-size="26" font-weight="900" fill="#fbbf24" text-anchor="middle">6-PASS</text>
+    <text x="106" y="66" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#94a3b8" text-anchor="middle">AUTOMATED QA GATE</text>
+  </g>
+</svg>

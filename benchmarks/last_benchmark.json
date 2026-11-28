@@ -1,0 +1,50 @@
+{
+  "hardware": {
+    "os_name": "Windows",
+    "os_version": "10.0.26300",
+    "arch": "AMD64",
+    "cpu_cores_physical": 6,
+    "cpu_cores_logical": 12,
+    "ram_total_gb": 15.73,
+    "ram_free_gb": 4.26,
+    "disk_free_gb": 21.38,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_total_mb": 4096,
+    "vram_free_mb": 3820,
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "nvenc_h264": true,
+    "nvenc_hevc": true,
+    "python_version": "3.11.9",
+    "node_version": "v22.20.0",
+    "ffmpeg_path": "C:\\ffmpeg\\bin\\ffmpeg.EXE",
+    "ffprobe_path": "C:\\ffmpeg\\bin\\ffprobe.EXE",
+    "blender_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\tools\\blender\\blender-5.3.0-windows-x64\\blender.exe",
+    "effectcraft_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\tools\\effectcraft\\effectcraft-0.25.1-windows-x64-portable\\effectcraft-cli.exe",
+    "filmcraft_bin_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\filmcraft.exe",
+    "filmcraft_cli_path": "C:\\Users\\aryan\\Downloads\\filmcraft---DaVinci-1\\target\\release\\filmcraft-cli.exe",
+    "node_available": true,
+    "hardware_mode": "balanced",
+    "low_memory_mode": true,
+    "recommended_concurrency": 2,
+    "whisper_device": "cuda",
+    "whisper_compute_type": "float16",
+    "whisper_model_tier": "small",
+    "voice_model_tier": "kokoro-local",
+    "preferred_video_encoder": "h264_nvenc"
+  },
+  "benchmarks": [
+    {
+      "encoder": "libx264",
+      "frames": 150,
+      "elapsed_sec": 2.53,
+      "fps_achieved": 59.3
+    },
+    {
+      "encoder": "h264_nvenc",
+      "frames": 150,
+      "elapsed_sec": 0.992,
+      "fps_achieved": 151.2
+    }
+  ]
+}

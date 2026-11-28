@@ -1,0 +1,16 @@
+{
+  "name": "autonomous_master_workflow",
+  "version": "2.0.0",
+  "stages": [
+    "hardware_detection_and_budgeting",
+    "media_ingestion_and_proxy_generation",
+    "media_intelligence_and_indexing",
+    "creative_brief_and_storyboard",
+    "sound_design_openverse_or_score_and_beats",
+    "voiceover_or_whisperx_captions",
+    "editorial_brain_and_timeline_assembly",
+    "motion_graphics_vfx_and_lut_grading",
+    "remotion_or_chunked_render",
+    "six_pass_quality_review_and_export"
+  ]
+}

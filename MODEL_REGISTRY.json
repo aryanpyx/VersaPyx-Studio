@@ -1,0 +1,653 @@
+{
+  "generated_at": "2026-11-27T20:18:52.648964+00:00",
+  "policy": "Weights downloaded lazily on demand; local models prioritized; paid cloud APIs gated by user credentials and explicit authorization.",
+  "speech_recognition": {
+    "whisperx": {
+      "installed": true,
+      "version": "3.8.6",
+      "device": "cuda",
+      "compute": "float16",
+      "license": "BSD-2-Clause"
+    },
+    "faster-whisper": {
+      "installed": true,
+      "version": "1.2.1",
+      "license": "MIT"
+    },
+    "silero-vad": {
+      "installed": true,
+      "version": "6.3",
+      "license": "MIT"
+    },
+    "pyannote-audio": {
+      "installed": true,
+      "version": "4.1.1",
+      "license": "MIT"
+    }
+  },
+  "voice_models": {
+    "kokoro": {
+      "name": "Kokoro TTS (82M)",
+      "kind": "local",
+      "source": "https://github.com/hexgrad/kokoro",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0",
+      "languages": [
+        "en",
+        "en-in",
+        "hi",
+        "ja",
+        "zh",
+        "es",
+        "fr"
+      ],
+      "vram_mb": 900,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "candidate-primary-lightweight",
+      "notes": "Lightweight 82M local narrator; ideal default for balanced/low-resource hardware.",
+      "package_installed": true,
+      "repo_cloned": false,
+      "weights_ready": true
+    },
+    "piper": {
+      "name": "Piper TTS (GPLv3)",
+      "kind": "local",
+      "source": "https://github.com/OHF-Voice/piper1-gpl",
+      "code_license": "GPL-3.0",
+      "weights_license": "MIT / CC-BY (per voice model)",
+      "languages": [
+        "en",
+        "hi",
+        "es",
+        "fr",
+        "de"
+      ],
+      "vram_mb": 0,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "candidate-cpu-fallback",
+      "notes": "Fast ONNX CPU speech generation fallback; GPL-3.0 binary boundary via subprocess.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "sherpa-onnx": {
+      "name": "Sherpa-ONNX TTS/ASR",
+      "kind": "local",
+      "source": "https://github.com/k2-fsa/sherpa-onnx",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0 / VITS model-specific",
+      "languages": [
+        "en",
+        "hi",
+        "zh",
+        "multilingual"
+      ],
+      "vram_mb": 0,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "candidate-offline-onnx",
+      "notes": "Zero-PyTorch offline ONNX synthesis & speech recognition.",
+      "package_installed": true,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "chatterbox": {
+      "name": "Chatterbox Multilingual TTS (V3)",
+      "kind": "local",
+      "source": "https://github.com/resemble-ai/chatterbox",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "languages": [
+        "hi",
+        "en",
+        "ar",
+        "da",
+        "de",
+        "el",
+        "es",
+        "fi",
+        "fr",
+        "he",
+        "it",
+        "ja",
+        "ko",
+        "ms",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "sv",
+        "sw",
+        "tr",
+        "zh"
+      ],
+      "vram_mb": 2300,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "local_weights_dir": "models/chatterbox_v3",
+      "status": "installed-hindi-hinglish-primary",
+      "notes": "ResembleAI Chatterbox Multilingual V3 (MIT code & weights); primary local Hindi/Hinglish narrator using Praxy Config B sampling and 4GB-VRAM module staging.",
+      "package_installed": true,
+      "repo_cloned": true,
+      "weights_ready": true
+    },
+    "f5-tts": {
+      "name": "F5-TTS",
+      "kind": "local",
+      "source": "https://github.com/SWivid/F5-TTS",
+      "code_license": "MIT",
+      "weights_license": "CC-BY-NC-4.0 (verify model checkpoint)",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "vram_mb": 3500,
+      "cpu_capable": false,
+      "voice_cloning": true,
+      "commercial_ok": false,
+      "status": "optional-noncommercial-weights",
+      "notes": "Reference-based speech; verify checkpoint CC-BY-NC restrictions before commercial export.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "qwen3-tts": {
+      "name": "Qwen3-TTS",
+      "kind": "local",
+      "source": "https://github.com/QwenLM/Qwen3-TTS",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0 (model-dependent)",
+      "languages": [
+        "en",
+        "zh",
+        "multilingual"
+      ],
+      "vram_mb": 4000,
+      "cpu_capable": false,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "optional-high-vram",
+      "notes": "Voice design and expressive speech; best on >=6GB VRAM.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "indic-parler-tts": {
+      "name": "Indic Parler-TTS (AI4Bharat)",
+      "kind": "local",
+      "source": "https://huggingface.co/ai4bharat/indic-parler-tts",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0",
+      "languages": [
+        "hi",
+        "en-in",
+        "hinglish",
+        "ta",
+        "te",
+        "bn",
+        "mr"
+      ],
+      "vram_mb": 3200,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "candidate-hindi-indian",
+      "notes": "Apache-2.0 Hindi, Indian English, and regional Indic language narration.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "indicf5": {
+      "name": "IndicF5 (AI4Bharat)",
+      "kind": "local",
+      "source": "https://github.com/AI4Bharat/IndicF5",
+      "code_license": "MIT",
+      "weights_license": "CC-BY-NC-4.0 (verify commercial terms)",
+      "languages": [
+        "hi",
+        "en-in",
+        "indic"
+      ],
+      "vram_mb": 3400,
+      "cpu_capable": false,
+      "voice_cloning": true,
+      "commercial_ok": false,
+      "requires_hf_auth": true,
+      "status": "gated-huggingface-auth-required",
+      "notes": "ai4bharat/IndicF5 requires gated HuggingFace license acceptance (401 without HF_TOKEN) and numpy<=1.26.4.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "praxy": {
+      "name": "Praxy Indic TTS Routing & Text Normalizer",
+      "kind": "local",
+      "source": "https://github.com/praxelhq/praxy",
+      "code_license": "MIT",
+      "weights_license": "Apache-2.0 (Te/Ta LoRA Praxel/praxy-voice-r6; vanilla Chatterbox Config B recommended for Hindi)",
+      "languages": [
+        "hi",
+        "hinglish",
+        "te",
+        "ta",
+        "en"
+      ],
+      "vram_mb": 2300,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "installed-routing-and-normalizer",
+      "notes": "Installed editable at integrations/repos/praxy; supplies Config B decoding (exaggeration=0.7, temp=0.6, min_p=0.1, rep_pen=2.0) and indic-num2words number expansion. Te/Ta R6 LoRA is not used for Hindi; commercial sarvam/cartesia ref clips excluded.",
+      "package_installed": true,
+      "repo_cloned": true,
+      "weights_ready": true
+    },
+    "syntts": {
+      "name": "SynTTS Hinglish (89M ONNX)",
+      "kind": "local",
+      "source": "https://github.com/harrrshall/syntts",
+      "code_license": "Apache-2.0 / verify",
+      "weights_license": "Unavailable (HF repo harrrshall/syntts-webgpu disabled=True / 401)",
+      "languages": [
+        "hi",
+        "hinglish",
+        "en"
+      ],
+      "vram_mb": 0,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": false,
+      "status": "repo-cloned-weights-disabled",
+      "notes": "Source cloned to integrations/repos/syntts; ONNX weights on HF return 401 (disabled=True).",
+      "package_installed": false,
+      "repo_cloned": true,
+      "weights_ready": false
+    },
+    "indic-voice": {
+      "name": "Indic Voice (Kokoro Architecture Fork)",
+      "kind": "local",
+      "source": "https://github.com/Bindkushal/indic-voice",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0 (base Kokoro-82M n_token=178 checkpoint; Indic 256-vocab un-trained)",
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "vram_mb": 900,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "installed-upstream-weights-incomplete",
+      "notes": "Installed in .venv and cloned to integrations/repos/indic-voice; upstream hf model still uses base n_token=178 Kokoro weights and broken LFS voice pointers.",
+      "package_installed": true,
+      "repo_cloned": true,
+      "weights_ready": false
+    },
+    "jugnu-pocket-tts": {
+      "name": "Jugnu Pocket TTS",
+      "kind": "local",
+      "source": "https://github.com/AltSlate-Labs/jugnu-pocket-tts",
+      "code_license": "MIT",
+      "weights_license": "CC-BY-4.0 (AltSlateLabs/Jugnu-Pocket-TTS, gated: auto 401)",
+      "languages": [
+        "hi",
+        "en",
+        "indic"
+      ],
+      "vram_mb": 1200,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "requires_hf_auth": true,
+      "status": "package-installed-weights-gated",
+      "notes": "Python package jugnu-tts==0.1.0 installed; HF weights require gated access token (401 without HF_TOKEN).",
+      "package_installed": true,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "indic-tts": {
+      "name": "Indic-TTS (AI4Bharat FastPitch + HiFiGAN)",
+      "kind": "local",
+      "source": "https://github.com/AI4Bharat/Indic-TTS",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "languages": [
+        "hi",
+        "en",
+        "indic"
+      ],
+      "vram_mb": 1800,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "repo-cloned-legacy-coqui-deps",
+      "notes": "Cloned at integrations/repos/indic-tts; upstream ML requirements pin legacy Coqui TTS / fairseq / numpy<1.24 incompatible with Python 3.11+torch 2.8.",
+      "package_installed": false,
+      "repo_cloned": true,
+      "weights_ready": false
+    },
+    "hinglish-tts": {
+      "name": "Hinglish-TTS",
+      "kind": "local",
+      "source": "https://github.com/harrrshall/hinglish-tts",
+      "code_license": "MIT / verify",
+      "weights_license": "Depends on ai4bharat/IndicF5 (gated: auto 401)",
+      "languages": [
+        "hi",
+        "hinglish"
+      ],
+      "vram_mb": 3400,
+      "cpu_capable": false,
+      "voice_cloning": true,
+      "commercial_ok": false,
+      "requires_hf_auth": true,
+      "status": "gated-upstream-dependency",
+      "notes": "Hinglish inference wrapper around IndicF5; blocked by upstream IndicF5 gated HF weights and numpy<=1.26.4.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "maya2-native": {
+      "name": "Maya2 Native TTS",
+      "kind": "local",
+      "source": "https://github.com/MayaResearch/maya2-native",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0",
+      "languages": [
+        "hi",
+        "en",
+        "multilingual"
+      ],
+      "vram_mb": 8192,
+      "cpu_capable": false,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "requires-linux-triton-8gb-vram",
+      "notes": "Requires Linux + Triton 3.4 + >=8 GB VRAM; exceeds 4 GB RTX 3050 Windows target.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "orpheus-3b-hindi": {
+      "name": "Orpheus 3B Hindi TTS",
+      "kind": "local",
+      "source": "https://github.com/coriolis/orpheus-3b-tts-hindi",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0 / Llama Community",
+      "languages": [
+        "hi"
+      ],
+      "vram_mb": 6500,
+      "cpu_capable": false,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "requires-3b-llm-high-vram",
+      "notes": "3B LLM + SNAC decoder via Unsloth/bitsandbytes; exceeds 4 GB RTX 3050 VRAM budget.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "cosyvoice": {
+      "name": "CosyVoice",
+      "kind": "local",
+      "source": "https://github.com/FunAudioLLM/CosyVoice",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0",
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko"
+      ],
+      "vram_mb": 4000,
+      "cpu_capable": false,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "optional-high-vram",
+      "notes": "Multilingual expressive TTS; heavy runtime footprint.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "fish-speech": {
+      "name": "Fish Speech",
+      "kind": "local",
+      "source": "https://github.com/fishaudio/fish-speech",
+      "code_license": "BSD-3-Clause",
+      "weights_license": "CC-BY-NC-SA-4.0",
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "multilingual"
+      ],
+      "vram_mb": 4000,
+      "cpu_capable": false,
+      "voice_cloning": true,
+      "commercial_ok": false,
+      "status": "optional-nc-weights",
+      "notes": "Emotion control TTS; weights carry NC restriction.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "coqui-tts": {
+      "name": "Coqui TTS (Idiap fork)",
+      "kind": "local",
+      "source": "https://github.com/idiap/coqui-ai-TTS",
+      "code_license": "MPL-2.0",
+      "weights_license": "CPML (XTTS non-commercial) / model-specific",
+      "languages": [
+        "en",
+        "hi",
+        "multilingual"
+      ],
+      "vram_mb": 2800,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": false,
+      "status": "optional-cpml-license",
+      "notes": "XTTS-v2 requires commercial license outside non-commercial evaluation.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "parler-tts": {
+      "name": "Parler-TTS",
+      "kind": "local",
+      "source": "https://github.com/huggingface/parler-tts",
+      "code_license": "Apache-2.0",
+      "weights_license": "Apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "vram_mb": 2600,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "optional-style-prompted",
+      "notes": "Prompt-controlled speaker tone, pace, and pitch.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "melotts": {
+      "name": "MeloTTS",
+      "kind": "local",
+      "source": "https://github.com/myshell-ai/MeloTTS",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "languages": [
+        "en",
+        "en-in",
+        "es",
+        "fr",
+        "zh",
+        "ja",
+        "ko"
+      ],
+      "vram_mb": 900,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "optional-cpu-friendly",
+      "notes": "Fast multilingual including Indian English accent.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "openvoice": {
+      "name": "OpenVoice",
+      "kind": "local",
+      "source": "https://github.com/myshell-ai/OpenVoice",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "zh",
+        "ja",
+        "ko"
+      ],
+      "vram_mb": 1400,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "optional-style-transfer",
+      "notes": "Authorized tone color cloning over base TTS.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "styletts2": {
+      "name": "StyleTTS2",
+      "kind": "local",
+      "source": "https://github.com/yl4579/StyleTTS2",
+      "code_license": "MIT",
+      "weights_license": "MIT / dataset-dependent",
+      "languages": [
+        "en"
+      ],
+      "vram_mb": 2200,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "optional-expressive",
+      "notes": "Diffusion-styled natural prosody.",
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "windows-sapi-offline": {
+      "name": "Windows SAPI Offline Neural/Local Fallback",
+      "kind": "local-os",
+      "source": "Microsoft Windows System.Speech",
+      "code_license": "OS Built-in",
+      "weights_license": "OS Built-in",
+      "languages": [
+        "en",
+        "en-in",
+        "hi"
+      ],
+      "vram_mb": 0,
+      "cpu_capable": true,
+      "voice_cloning": false,
+      "commercial_ok": true,
+      "status": "always-available",
+      "notes": "Guaranteed zero-download offline fallback on Windows.",
+      "package_installed": true,
+      "repo_cloned": false,
+      "weights_ready": true
+    },
+    "elevenlabs": {
+      "name": "ElevenLabs",
+      "kind": "cloud",
+      "requires_auth": true,
+      "env_key": "ELEVENLABS_API_KEY",
+      "commercial_ok": true,
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "openai-tts": {
+      "name": "OpenAI TTS",
+      "kind": "cloud",
+      "requires_auth": true,
+      "env_key": "OPENAI_API_KEY",
+      "commercial_ok": true,
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "google-cloud-tts": {
+      "name": "Google Cloud TTS",
+      "kind": "cloud",
+      "requires_auth": true,
+      "env_key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "commercial_ok": true,
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "azure-speech": {
+      "name": "Azure Speech",
+      "kind": "cloud",
+      "requires_auth": true,
+      "env_key": "AZURE_SPEECH_KEY",
+      "commercial_ok": true,
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "cartesia": {
+      "name": "Cartesia",
+      "kind": "cloud",
+      "requires_auth": true,
+      "env_key": "CARTESIA_API_KEY",
+      "commercial_ok": true,
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    },
+    "amazon-polly": {
+      "name": "Amazon Polly",
+      "kind": "cloud",
+      "requires_auth": true,
+      "env_key": "AWS_ACCESS_KEY_ID",
+      "commercial_ok": true,
+      "package_installed": false,
+      "repo_cloned": false,
+      "weights_ready": false
+    }
+  },
+  "multimodal_vision": {
+    "opencv": {
+      "installed": true,
+      "version": "4.14.0.94",
+      "license": "Apache-2.0"
+    },
+    "transformers": {
+      "installed": true,
+      "version": "4.57.6",
+      "license": "Apache-2.0"
+    },
+    "open_clip": {
+      "installed": false,
+      "version": null,
+      "license": "MIT"
+    },
+    "faiss": {
+      "installed": true,
+      "version": "1.16.0",
+      "license": "MIT"
+    }
+  }
+}

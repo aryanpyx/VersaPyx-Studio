@@ -1,0 +1,193 @@
+import React from "react";
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  OffthreadVideo,
+  Sequence,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { CaptionsOverlay } from "./CaptionsOverlay";
+import { MotionOverlays } from "./MotionOverlays";
+import { VfxParticles } from "./VfxParticles";
+import { TimelineClipSpec, TimelineProps, resolveMediaSrc } from "./types";
+
+const ClipVisual: React.FC<{
+  clip: TimelineClipSpec;
+  palette: Record<string, string>;
+  assetBaseUrl?: string;
+  durationFrames: number;
+  transitionFrames: number;
+  isFirst: boolean;
+}> = ({ clip, palette, assetBaseUrl, durationFrames, transitionFrames, isFirst }) => {
+  const frame = useCurrentFrame();
+  const src =
+    resolveMediaSrc(clip.preparedSegmentPath, assetBaseUrl) ||
+    resolveMediaSrc(clip.preview_url, assetBaseUrl) ||
+    resolveMediaSrc(clip.asset_path, assetBaseUrl);
+
+  // Smooth transition in/out without jarring jumps
+  const fadeIn = isFirst
+    ? interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" })
+    : interpolate(frame, [0, Math.max(4, transitionFrames)], [0, 1], { extrapolateRight: "clamp" });
+
+  // Whip / zoom / slide transition flavor
+  let transTransform = "";
+  if (!isFirst && frame < transitionFrames) {
+    const tNorm = interpolate(frame, [0, Math.max(4, transitionFrames)], [0, 1], { extrapolateRight: "clamp" });
+    if (clip.transition_in.includes("zoom")) {
+      transTransform = `scale(${interpolate(tNorm, [0, 1], [1.08, 1])})`;
+    } else if (clip.transition_in.includes("whip") || clip.transition_in.includes("slide")) {
+      transTransform = `translateX(${interpolate(tNorm, [0, 1], [48, 0])}px)`;
+    }
+  }
+
+  // Gentle deterministic camera motion on raw images when not pre-rendered
+  let motionTransform = "";
+  if (!clip.preparedSegmentPath && clip.asset_kind === "image") {
+    const p = interpolate(frame, [0, Math.max(1, durationFrames)], [0, 1], { extrapolateRight: "clamp" });
+    if (clip.camera_motion === "ken-burns-out") {
+      motionTransform = `scale(${interpolate(p, [0, 1], [1.12, 1.0])})`;
+    } else if (clip.camera_motion === "pan-left") {
+      motionTransform = `scale(1.1) translateX(${interpolate(p, [0, 1], [2, -2])}%)`;
+    } else if (clip.camera_motion === "pan-right") {
+      motionTransform = `scale(1.1) translateX(${interpolate(p, [0, 1], [-2, 2])}%)`;
+    } else {
+      motionTransform = `scale(${interpolate(p, [0, 1], [1.0, 1.12])})`;
+    }
+  }
+
+  const combinedTransform = [transTransform, motionTransform].filter(Boolean).join(" ") || "none";
+  const bg = palette.background || "#090D16";
+  const primary = palette.primary || "#FF5E1A";
+  const secondary = palette.secondary || "#38BDF8";
+
+  // Light-leak flash overlay on transition boundaries
+  const showLeak = clip.vfx?.postprocessing?.lightLeak && frame < 14;
+  const leakOpacity = showLeak ? interpolate(frame, [0, 5, 14], [0, 0.36, 0]) : 0;
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: bg, opacity: fadeIn, overflow: "hidden" }}>
+      {src && (clip.preparedSegmentPath || clip.asset_kind === "video") ? (
+        <OffthreadVideo
+          src={src}
+          muted
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: combinedTransform,
+          }}
+        />
+      ) : src && clip.asset_kind === "image" ? (
+        <Img
+          src={src}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: combinedTransform,
+          }}
+        />
+      ) : (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 30% 25%, ${primary}33 0%, transparent 55%), radial-gradient(circle at 75% 75%, ${secondary}2a 0%, ${bg} 70%)`,
+          }}
+        />
+      )}
+
+      {/* Subtle cinematic gradient vignette for typography legibility */}
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(6,8,14,0.34) 0%, rgba(6,8,14,0.06) 45%, rgba(6,8,14,0.52) 100%)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {leakOpacity > 0 && (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 85% 15%, ${primary}cc 0%, ${secondary}55 35%, transparent 72%)`,
+            mixBlendMode: "screen",
+            opacity: leakOpacity,
+            pointerEvents: "none",
+          }}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+export const FilmCraftMaster: React.FC<TimelineProps> = (props) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const nowSec = frame / fps;
+
+  const audioSrc =
+    resolveMediaSrc(props.preparedAudioPath, props.assetBaseUrl) ||
+    resolveMediaSrc(props.music_path, props.assetBaseUrl);
+
+  const activeClip = props.clips.find(
+    (c) => nowSec >= c.start_sec && nowSec <= c.start_sec + c.duration_sec
+  );
+  const hasLowerThird = Boolean(activeClip?.motion_overlay?.lowerThirdTitle);
+  const particleStyle = String(props.vfx_global?.particles || "embers");
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: props.palette?.background || "#090D16" }}>
+      {props.clips.map((clip, idx) => {
+        const from = Math.max(0, Math.round(clip.start_sec * fps));
+        const durFrames = Math.max(12, Math.round(clip.duration_sec * fps));
+        return (
+          <Sequence key={clip.clip_id} from={from} durationInFrames={durFrames}>
+            <ClipVisual
+              clip={clip}
+              palette={props.palette || {}}
+              assetBaseUrl={props.assetBaseUrl}
+              durationFrames={durFrames}
+              transitionFrames={clip.transition_frames || 10}
+              isFirst={idx === 0}
+            />
+            <MotionOverlays
+              overlay={clip.motion_overlay || {}}
+              palette={props.palette || {}}
+              typography={props.typography || {}}
+              durationFrames={durFrames}
+              brandName={props.brand_name || "FilmCraft"}
+              logoPath={props.logo_path}
+              assetBaseUrl={props.assetBaseUrl}
+              aspectRatio={props.aspect_ratio || "16:9"}
+            />
+          </Sequence>
+        );
+      })}
+
+      {/* Three.js + Three.Quarks + React Postprocessing VFX layer */}
+      {props.enable3DVfx !== false && (
+        <VfxParticles
+          width={width}
+          height={height}
+          accent={props.palette?.accent || "#FFD60A"}
+          primary={props.palette?.primary || "#FF5E1A"}
+          styleKind={particleStyle}
+          bloomIntensity={Number(props.vfx_global?.bloom ?? 0.28)}
+        />
+      )}
+
+      {/* Word-level synchronized captions */}
+      <CaptionsOverlay
+        captions={props.captions || []}
+        palette={props.palette || {}}
+        typography={props.typography || {}}
+        aspectRatio={props.aspect_ratio || "16:9"}
+        hasLowerThird={hasLowerThird}
+      />
+
+      {audioSrc && <Audio src={audioSrc} />}
+    </AbsoluteFill>
+  );
+};

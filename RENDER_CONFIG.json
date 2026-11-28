@@ -1,0 +1,34 @@
+{
+  "hardware_mode": "balanced",
+  "preferred_video_encoder": "h264_nvenc",
+  "cpu_fallback_encoder": "libx264",
+  "concurrency": 2,
+  "low_memory_mode": true,
+  "proxy_max_width": 960,
+  "ticks_per_second": 254016000000,
+  "supported_formats": [
+    "mp4-h264",
+    "mp4-h265",
+    "webm",
+    "gif",
+    "png-sequence"
+  ],
+  "supported_resolutions": [
+    "720p",
+    "1080p",
+    "1440p",
+    "4k"
+  ],
+  "supported_fps": [
+    24,
+    30,
+    60
+  ],
+  "audio_master": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "target_lufs_social": -14.0,
+    "target_lufs_docu": -16.0,
+    "true_peak_max_db": -1.5
+  }
+}

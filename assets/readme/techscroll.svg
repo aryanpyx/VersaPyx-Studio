@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 52" fill="none">
+  <rect width="1200" height="52" rx="8" fill="#060212"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0;-1540,0" dur="28s" repeatCount="indefinite"/>
+    <g font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="700">
+      <text x="20" y="31" fill="#c084fc">Python 3.11</text>
+      <text x="140" y="31" fill="#38bdf8">React 19</text>
+      <text x="240" y="31" fill="#f0abfc">Remotion 4</text>
+      <text x="355" y="31" fill="#fbbf24">Three.js</text>
+      <text x="455" y="31" fill="#ff5e1a">Blender 5.3</text>
+      <text x="580" y="31" fill="#34d399">FFmpeg NVENC</text>
+      <text x="715" y="31" fill="#38bdf8">WhisperX</text>
+      <text x="820" y="31" fill="#c084fc">Kokoro TTS</text>
+      <text x="940" y="31" fill="#fbbf24">Manim 0.22</text>
+      <text x="1060" y="31" fill="#818cf8">GSAP 3</text>
+      <text x="1145" y="31" fill="#34d399">PixiJS 8</text>
+      <text x="1245" y="31" fill="#f0abfc">Librosa</text>
+      <text x="1340" y="31" fill="#38bdf8">OpenCV</text>
+      <text x="1425" y="31" fill="#fbbf24">FastAPI</text>
+    </g>
+    <g transform="translate(1540, 0)" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="700">
+      <text x="20" y="31" fill="#c084fc">Python 3.11</text>
+      <text x="140" y="31" fill="#38bdf8">React 19</text>
+      <text x="240" y="31" fill="#f0abfc">Remotion 4</text>
+      <text x="355" y="31" fill="#fbbf24">Three.js</text>
+      <text x="455" y="31" fill="#ff5e1a">Blender 5.3</text>
+      <text x="580" y="31" fill="#34d399">FFmpeg NVENC</text>
+      <text x="715" y="31" fill="#38bdf8">WhisperX</text>
+      <text x="820" y="31" fill="#c084fc">Kokoro TTS</text>
+      <text x="940" y="31" fill="#fbbf24">Manim 0.22</text>
+      <text x="1060" y="31" fill="#818cf8">GSAP 3</text>
+      <text x="1145" y="31" fill="#34d399">PixiJS 8</text>
+      <text x="1245" y="31" fill="#f0abfc">Librosa</text>
+      <text x="1340" y="31" fill="#38bdf8">OpenCV</text>
+      <text x="1425" y="31" fill="#fbbf24">FastAPI</text>
+    </g>
+  </g>
+</svg>
