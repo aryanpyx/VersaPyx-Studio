@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from engine.models import CreativeBriefPlan, MediaAssetReport, StoryboardScene
+from integrations.py.unslop_bridge import is_product_site_promo, sanitize_promo_copy, select_unslop_tokens
 from presets import get_preset, load_all_presets
 
 
@@ -129,6 +130,20 @@ def _extract_narrative_beats(prompt: str, preset: dict[str, Any], target_dur: fl
             {"role": "winners", "title": "WINNERS CROWNED", "subtitle": "Applause & Celebration", "lt_title": "CHAMPIONS", "lt_sub": "Celebrating Top Teams"},
             {"role": "outro", "title": "", "subtitle": "Powered by Innovation", "lt_title": "", "lt_sub": ""},
         ]
+    elif is_product_site_promo(prompt, preset["id"]):
+        words = [sanitize_promo_copy(w.strip(",.!?\"'")) for w in prompt.split() if len(w) > 3]
+        clean_words = [w for w in words if w][:4]
+        headline = " ".join(clean_words) if clean_words else preset["name"]
+        beats = [
+            {"role": "hook", "title": headline, "subtitle": preset["name"], "lt_title": "Overview", "lt_sub": "Product context"},
+            {"role": "context", "title": "How it works", "subtitle": "Real workflow in view", "lt_title": "Interface walkthrough", "lt_sub": "Core navigation and structure"},
+            {"role": "action", "title": "Built for clarity", "subtitle": "Focused execution", "lt_title": "Key capability", "lt_sub": "Measured output and precision"},
+            {"role": "climax", "title": "Ready to ship", "subtitle": "Verified in production", "lt_title": "Production result", "lt_sub": "Consistent speed and craft"},
+            {"role": "outro", "title": "", "subtitle": preset["name"], "lt_title": "", "lt_sub": ""},
+        ]
+        for b in beats:
+            for k in ("title", "subtitle", "lt_title", "lt_sub"):
+                b[k] = sanitize_promo_copy(b[k], is_short_label=(k != "subtitle"))
     else:
         # Generic 5-part narrative arc tailored to prompt keywords
         words = [w.strip(",.!?\"'") for w in prompt.split() if len(w) > 3][:6]
@@ -149,7 +164,7 @@ def _extract_narrative_beats(prompt: str, preset: dict[str, Any], target_dur: fl
         extra = dict(beats[2])
         extra["role"] = "broll_showcase"
         extra["title"] = ""
-        extra["lt_title"] = "BEHIND THE SCENES"
+        extra["lt_title"] = "Product walkthrough" if is_product_site_promo(prompt, preset["id"]) else "BEHIND THE SCENES"
         beats.insert(3, extra)
     return beats
 
@@ -179,7 +194,16 @@ def create_creative_plan(
         final_fps = 30
     final_lang = language or parsed["language"] or "en"
     final_color = color_preset or preset["colorGrading"]["presetId"]
-    brand_name = parsed["brand_name"]
+    brand_name = sanitize_promo_copy(parsed["brand_name"]) or "FilmCraft"
+    is_promo = is_product_site_promo(prompt, preset["id"])
+    unslop_cfg = select_unslop_tokens(prompt, preset["id"], brand_name, existing_palette=dict(preset["palette"])) if is_promo else None
+    out_palette = dict(unslop_cfg["palette"]) if unslop_cfg else dict(preset["palette"])
+    out_typography = {**dict(preset["typography"]), **unslop_cfg["typography"]} if unslop_cfg else dict(preset["typography"])
+    visual_dir = (
+        f"Unslop UI Craft ({unslop_cfg['ramp']}/{unslop_cfg['theme']}): {unslop_cfg['direction']['character']} — {preset['name']}"
+        if unslop_cfg
+        else f"{preset['name']} — {preset['description']}"
+    )
 
     # Find logo asset if uploaded
     logos = [a for a in assets if a.kind == "logo"]
@@ -250,13 +274,14 @@ def create_creative_plan(
 
     # Outro brand/logo reveal scene
     outro_beat = beats[-1]
+    outro_title = brand_name if is_promo else brand_name.upper()
     scenes.append(
         StoryboardScene(
             scene_id=f"scene_{len(scenes) + 1:02d}_outro",
             index=len(scenes),
             role="outro",
-            title_text=brand_name.upper(),
-            subtitle_text=outro_beat.get("subtitle") or "Created with FilmCraft",
+            title_text=outro_title,
+            subtitle_text=outro_beat.get("subtitle") or "Created with VersaPyx Studio",
             start_sec=round(cur_t, 3),
             duration_sec=round(max(1.2, final_dur - cur_t), 3),
             asset_id=logos[0].asset_id if logos else None,
@@ -264,7 +289,7 @@ def create_creative_plan(
             asset_kind="logo" if logo_path else "brand-card",
             camera_motion="ken-burns-out",
             motion_template="brand-sting-lockup",
-            transition_in="luma-flash-dissolve",
+            transition_in="cross-dissolve" if is_promo else "luma-flash-dissolve",
             vfx_profile=preset["motionStyle"]["vfxProfile"],
             sfx_cue="impact",
             use_blender=("3d" in prompt.lower() and "logo" in prompt.lower()),
@@ -277,7 +302,7 @@ def create_creative_plan(
         prompt=prompt,
         preset_id=preset["id"],
         target_audience="Creators, technical builders, and social/event audiences",
-        visual_direction=f"{preset['name']} — {preset['description']}",
+        visual_direction=visual_dir,
         narrative_arc=[s.role for s in scenes],
         target_duration_sec=round(sum(s.duration_sec for s in scenes), 3),
         aspect_ratio=final_ar,  # type: ignore[arg-type]
@@ -287,7 +312,7 @@ def create_creative_plan(
         color_preset=final_color,
         brand_name=brand_name,
         logo_path=logo_path,
-        palette=dict(preset["palette"]),
-        typography=dict(preset["typography"]),
+        palette=out_palette,
+        typography=out_typography,
         scenes=scenes,
     )

@@ -2,4 +2,8 @@
 setlocal
 set ROOT=%~dp0
 cd /d "%ROOT%"
-"%ROOT%.venv\Scripts\python.exe" -m engine.desktop_app %*
+if exist "%ROOT%VersaPyxStudio.exe" (
+  start "" "%ROOT%VersaPyxStudio.exe" %*
+) else (
+  "%ROOT%.venv\Scripts\pythonw.exe" -m engine.desktop_app %*
+)

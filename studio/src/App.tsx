@@ -38,6 +38,7 @@ import {
   fetchProjects,
   fetchSixPassReview,
   fetchStudioActive,
+  importFramecapSrt,
   importVideoToTimeline,
   openInDesktop,
   previewPlan,
@@ -74,7 +75,9 @@ export default function App() {
   const [colorPresets, setColorPresets] = useState<ColorPreset[]>([]);
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [leftTab, setLeftTab] = useState<"media" | "projects">("media");
+  const [mediaFilter, setMediaFilter] = useState<"all" | "video" | "image" | "audio">("all");
   const [mediaQuery, setMediaQuery] = useState("");
+  const [isPlaying, setIsPlaying] = useState(false);
   const [projects, setProjects] = useState<any[]>([]);
 
   // Generation brief settings
@@ -122,16 +125,20 @@ export default function App() {
   const [statusBanner, setStatusBanner] = useState<string>("");
   const [copilotInput, setCopilotInput] = useState("");
   const [antigravityOpen, setAntigravityOpen] = useState(false);
+  const [antigravityTab, setAntigravityTab] = useState<"connect" | "copilot" | "skills">("connect");
   const [wsConnected, setWsConnected] = useState(false);
-  const [mcpMeta, setMcpMeta] = useState<{ mcp_config: any; mcp_command: string; recent_events: any[] }>({
+  const [mcpMeta, setMcpMeta] = useState<{ mcp_config: any; mcp_command: string; mcp_tools?: string[]; total_skills?: number; recent_events: any[] }>({
     mcp_config: {},
     mcp_command: "",
+    mcp_tools: [],
+    total_skills: 212,
     recent_events: [],
   });
 
   const playerRef = useRef<PlayerRef | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const importVideoInputRef = useRef<HTMLInputElement | null>(null);
+  const srtInputRef = useRef<HTMLInputElement | null>(null);
   const trimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refreshAll = async () => {
@@ -152,6 +159,8 @@ export default function App() {
           setMcpMeta({
             mcp_config: st.mcp_config || {},
             mcp_command: st.mcp_command || "",
+            mcp_tools: st.mcp_tools || [],
+            total_skills: st.total_skills || 212,
             recent_events: st.recent_events || [],
           });
           if (st.timeline) {
@@ -253,7 +262,9 @@ export default function App() {
         setJobState(j);
         if (["completed", "failed", "cancelled"].includes(j.status)) {
           clearInterval(iv);
-          if (j.status === "completed") {
+          if (j.status === "failed") {
+            setStatusBanner(`Job failed: ${j.error || j.message || "Unknown error"}`);
+          } else if (j.status === "completed") {
             fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
             if (j.result?.project_id) {
               const tl = await fetchProjectTimeline(j.result.project_id);
@@ -287,6 +298,8 @@ export default function App() {
           bloom: visualAdj.bloom,
           grain: visualAdj.grain,
           vignette: visualAdj.vignette,
+          exposureBoost: visualAdj.exposureBoost,
+          captionScale: visualAdj.captionScale,
         },
       };
     }
@@ -315,7 +328,14 @@ export default function App() {
       brand_name: plan?.brand_name || "VersaPyx Studio",
       logo_path: assets.find((a) => a.kind === "logo")?.preview_url || null,
       enable3DVfx: visualAdj.enable3DVfx,
-      vfx_global: { particles: "embers", bloom: visualAdj.bloom, grain: visualAdj.grain, vignette: visualAdj.vignette },
+      vfx_global: {
+        particles: "embers",
+        bloom: visualAdj.bloom,
+        grain: visualAdj.grain,
+        vignette: visualAdj.vignette,
+        exposureBoost: visualAdj.exposureBoost,
+        captionScale: visualAdj.captionScale,
+      },
       captions: [],
       clips: scenes.map((s: any, i: number) => {
         const matched = assetLookup.get(s.asset_id);
@@ -357,69 +377,164 @@ export default function App() {
     () => previewProps.clips.find((c) => c.clip_id === selectedClipId) || previewProps.clips[0] || null,
     [previewProps.clips, selectedClipId]
   );
+  const filteredAssets = useMemo(
+    () => (mediaFilter === "all" ? assets : assets.filter((a) => a.kind === mediaFilter)),
+    [assets, mediaFilter]
+  );
+
+  // Sync Timeline playhead & playback button live with Remotion Player
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    const safeFps = Math.max(1, previewProps.fps || 30);
+    const onFrame = (e: { detail: { frame: number } }) => {
+      setCurrentSec(Number((e.detail.frame / safeFps).toFixed(2)));
+    };
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    player.addEventListener("frameupdate", onFrame);
+    player.addEventListener("seeked", onFrame);
+    player.addEventListener("play", onPlay);
+    player.addEventListener("pause", onPause);
+    player.addEventListener("ended", onPause);
+    return () => {
+      player.removeEventListener("frameupdate", onFrame);
+      player.removeEventListener("seeked", onFrame);
+      player.removeEventListener("play", onPlay);
+      player.removeEventListener("pause", onPause);
+      player.removeEventListener("ended", onPause);
+    };
+  }, [activeProjectId, previewProps.fps, workspace, previewMode]);
+
+  // NLE Keyboard Shortcuts (Space play/pause, arrows scrub, Ctrl+Z/Y undo/redo)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) {
+        return;
+      }
+      if (e.code === "Space" && (workspace === "edit" || workspace === "color")) {
+        e.preventDefault();
+        playerRef.current?.toggle();
+      } else if (e.key === "ArrowLeft" && (workspace === "edit" || workspace === "color")) {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.1 : 0.5;
+        const nextSec = Math.max(0, currentSec - step);
+        setCurrentSec(nextSec);
+        playerRef.current?.seekTo(Math.round(nextSec * previewProps.fps));
+      } else if (e.key === "ArrowRight" && (workspace === "edit" || workspace === "color")) {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.1 : 0.5;
+        const nextSec = Math.min(previewProps.duration_sec, currentSec + step);
+        setCurrentSec(nextSec);
+        playerRef.current?.seekTo(Math.round(nextSec * previewProps.fps));
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && activeProjectId) {
+        e.preventDefault();
+        const fn = e.shiftKey ? redoTimeline : undoTimeline;
+        fn(activeProjectId).then((r) => r.timeline && setActiveTimeline(r.timeline)).catch(() => {});
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && activeProjectId) {
+        e.preventDefault();
+        redoTimeline(activeProjectId).then((r) => r.timeline && setActiveTimeline(r.timeline)).catch(() => {});
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [workspace, currentSec, previewProps.fps, previewProps.duration_sec, activeProjectId]);
 
   const handleUpload = async (files: FileList | null, category = "auto", openInNle = false) => {
     if (!files || files.length === 0) return;
     setStatusBanner("Uploading media...");
-    const res = await uploadFiles(files, category);
-    const m = await fetchMedia();
-    setAssets(m.assets);
-    if (openInNle && res.uploaded?.[0]?.path) {
-      await handleImportFullVideo(res.uploaded[0].path);
-    } else {
-      setStatusBanner(`Uploaded ${res.uploaded?.length || 0} asset(s) to Media Bin.`);
+    try {
+      const res = await uploadFiles(files, category);
+      const m = await fetchMedia();
+      setAssets(m.assets);
+      if (openInNle && res.uploaded?.[0]?.path) {
+        await handleImportFullVideo(res.uploaded[0].path);
+      } else {
+        setStatusBanner(`Uploaded ${res.uploaded?.length || 0} asset(s) to Media Bin.`);
+      }
+    } catch (err) {
+      setStatusBanner(`Upload failed: ${String(err)}`);
     }
   };
 
   const handleImportFullVideo = async (videoPath: string) => {
     setStatusBanner("Importing full video & detecting scene cuts into NLE timeline...");
-    const res = await importVideoToTimeline(videoPath, true, colorPreset);
-    if (res.timeline) {
-      setActiveTimeline(res.timeline);
-      setSelectedClipId(res.timeline.clips?.[0]?.clip_id || null);
-      setAspectRatio(res.timeline.aspect_ratio || "16:9");
-      setFps(res.timeline.fps || 30);
-      setDurationSec(res.timeline.duration_sec || 30);
-      setWorkspace("edit");
-      setStatusBanner(`Loaded '${res.project_id}' (${res.timeline.clips?.length || 0} editable scene clips).`);
-      fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
+    try {
+      const res = await importVideoToTimeline(videoPath, true, colorPreset);
+      if (res.timeline) {
+        setActiveTimeline(res.timeline);
+        setSelectedClipId(res.timeline.clips?.[0]?.clip_id || null);
+        setAspectRatio(res.timeline.aspect_ratio || "16:9");
+        setFps(res.timeline.fps || 30);
+        setDurationSec(res.timeline.duration_sec || 30);
+        setWorkspace("edit");
+        setStatusBanner(`Loaded '${res.project_id}' (${res.timeline.clips?.length || 0} editable scene clips).`);
+        fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
+      }
+    } catch (err) {
+      setStatusBanner(`Video import failed: ${String(err)}`);
     }
   };
 
   const handleGenerateFullVideo = async () => {
-    setActiveTimeline(null);
-    const { job_id } = await startRenderJob({
-      prompt,
-      preset_id: selectedPreset,
-      aspect_ratio: aspectRatio,
-      resolution,
-      fps,
-      duration_sec: durationSec,
-      language,
-      color_preset: colorPreset,
-      music_path: musicPath,
-      voiceover_path: voiceoverPath,
-      script_text: scriptText || null,
-      export_format: exportFormat,
-      use_remotion: true,
-      use_openverse: true,
-      use_blender: useBlender,
-    });
-    setActiveJobId(job_id);
-    setJobState({ job_id, status: "queued", progress: 2, message: "Starting VersaPyx Studio Autonomous Generation..." });
+    try {
+      setActiveTimeline(null);
+      const { job_id } = await startRenderJob({
+        prompt,
+        preset_id: selectedPreset,
+        aspect_ratio: aspectRatio,
+        resolution,
+        fps,
+        duration_sec: durationSec,
+        language,
+        color_preset: colorPreset,
+        music_path: musicPath,
+        voiceover_path: voiceoverPath,
+        script_text: scriptText || null,
+        export_format: exportFormat,
+        use_remotion: true,
+        use_openverse: true,
+        use_blender: useBlender,
+      });
+      setActiveJobId(job_id);
+      setJobState({ job_id, status: "queued", progress: 2, message: "Starting VersaPyx Studio Autonomous Generation..." });
+    } catch (err) {
+      setStatusBanner(`Render start failed: ${String(err)}`);
+    }
   };
 
   const handleExportEditedTimeline = async () => {
     if (!activeProjectId) return handleGenerateFullVideo();
-    const { job_id } = await renderEditedTimeline(activeProjectId, {
-      export_format: exportFormat,
-      resolution,
-      fps,
-      use_remotion: true,
-      generate_fcproj: true,
-    });
-    setActiveJobId(job_id);
-    setJobState({ job_id, status: "queued", progress: 4, message: `Exporting edited timeline (${activeProjectId})...` });
+    try {
+      const { job_id } = await renderEditedTimeline(activeProjectId, {
+        export_format: exportFormat,
+        resolution,
+        fps,
+        use_remotion: true,
+        generate_fcproj: true,
+      });
+      setActiveJobId(job_id);
+      setJobState({ job_id, status: "queued", progress: 4, message: `Exporting edited timeline (${activeProjectId})...` });
+    } catch (err) {
+      setStatusBanner(`Export failed: ${String(err)}`);
+    }
+  };
+
+  const handleRunCopilot = async (instruction: string) => {
+    if (!instruction.trim()) return;
+    if (!activeProjectId) {
+      setStatusBanner("Load, import, or generate a project first to run live timeline edits.");
+      return;
+    }
+    try {
+      const res = await copilotTimelineEdit(activeProjectId, instruction, currentSec, selectedClipId);
+      if (res.timeline) setActiveTimeline(res.timeline);
+      setStatusBanner(res.summary || "Applied AI timeline command.");
+      setCopilotInput("");
+    } catch (err) {
+      setStatusBanner(`Copilot error: ${String(err)}`);
+    }
   };
 
   const handleLoadProject = async (proj: any) => {
@@ -469,18 +584,6 @@ export default function App() {
     }, 180);
   };
 
-  const handleRunCopilot = async (instruction: string) => {
-    if (!instruction.trim()) return;
-    if (!activeProjectId) {
-      setStatusBanner("Load, import, or generate a project first to run live timeline edits.");
-      return;
-    }
-    const res = await copilotTimelineEdit(activeProjectId, instruction, currentSec, selectedClipId);
-    if (res.timeline) setActiveTimeline(res.timeline);
-    setStatusBanner(res.summary || "Applied AI timeline command.");
-    setCopilotInput("");
-  };
-
   const firstVisual = assets.find((a) => a.kind === "image" || a.kind === "video");
   const showTimelineWorkspace = workspace === "edit" || workspace === "color";
 
@@ -497,14 +600,15 @@ export default function App() {
               width: 32,
               height: 32,
               borderRadius: 9,
-              background: "linear-gradient(135deg, #8b5cf6, #38bdf8, #ff5e1a)",
+              background: "#19191b",
+              border: "1px solid rgba(56,189,248,0.35)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 0 18px rgba(139,92,246,0.35)",
+              overflow: "hidden",
             }}
           >
-            <Clapperboard size={17} color="#fff" />
+            <img src="/versapyx.png" alt="VersaPyx Studio" style={{ width: 28, height: 28, objectFit: "contain" }} />
           </div>
           <div>
             <div style={{ fontWeight: 900, fontSize: 13.5, letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 7 }}>
@@ -542,11 +646,25 @@ export default function App() {
         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
           <button
             className="btn"
-            onClick={() => setAntigravityOpen(true)}
-            style={{ borderColor: wsConnected ? "rgba(16,185,129,0.5)" : "rgba(139,92,246,0.45)" }}
+            onClick={() => {
+              setAntigravityTab("connect");
+              setAntigravityOpen(true);
+            }}
+            style={{ borderColor: wsConnected ? "rgba(76,195,138,0.45)" : "rgba(56,189,248,0.35)" }}
           >
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: wsConnected ? "#10b981" : "#fbbf24" }} />
-            <Bot size={13} color="#c084fc" /> Antigravity MCP
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: wsConnected ? "#4cc38a" : "#fbbf24" }} />
+            <Bot size={13} color="#38bdf8" /> Antigravity MCP
+          </button>
+
+          <button
+            className="btn"
+            onClick={() => {
+              setAntigravityTab("skills");
+              setAntigravityOpen(true);
+            }}
+            title="Browse 212 AI Skills and Desktop Software Engine Capabilities"
+          >
+            <Sparkles size={13} color="#4cc38a" /> Skills ({mcpMeta.total_skills || 212})
           </button>
 
           <button className="btn" onClick={() => importVideoInputRef.current?.click()} title="Upload & open any full video directly inside the NLE Editor">
@@ -775,7 +893,20 @@ export default function App() {
                     </button>
                   </div>
 
-                  {assets.map((a) => (
+                  <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+                    {(["all", "video", "image", "audio"] as const).map((k) => (
+                      <button
+                        key={k}
+                        className={`btn btn-icon ${mediaFilter === k ? "btn-primary" : ""}`}
+                        style={{ flex: 1, fontSize: 10 }}
+                        onClick={() => setMediaFilter(k)}
+                      >
+                        {k === "all" ? "All" : k === "video" ? "Video" : k === "image" ? "Img" : "Audio"}
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredAssets.map((a) => (
                     <div key={a.asset_id} className="card" style={{ padding: 8 }}>
                       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                         <div style={{ width: 46, height: 34, borderRadius: 6, overflow: "hidden", background: "#070910", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -820,9 +951,24 @@ export default function App() {
                   ))}
                 </>
               ) : projects.length === 0 ? (
-                <div style={{ fontSize: 12, color: "#94a3b8" }}>No saved projects yet. Generate or import a video!</div>
+                <div style={{ fontSize: 12, color: "#94a3b8" }}>No saved projects yet. Generate or import a video.</div>
               ) : (
-                projects.map((p) => (
+                <>
+                  {activeProjectId && (
+                    <button
+                      className="btn"
+                      style={{ width: "100%", marginBottom: 8 }}
+                      onClick={() => {
+                        setActiveTimeline(null);
+                        setSelectedClipId(null);
+                        setWorkspace("create");
+                        setStatusBanner("Started clean draft sequence.");
+                      }}
+                    >
+                      + Start New Draft Video
+                    </button>
+                  )}
+                  {projects.map((p) => (
                   <div key={p.project_id} className="card">
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700 }}>
                       <span>{p.preset_id}</span>
@@ -833,7 +979,8 @@ export default function App() {
                       <History size={12} /> Open in NLE Editor
                     </button>
                   </div>
-                ))
+                ))}
+                </>
               )}
             </div>
           </aside>
@@ -1112,17 +1259,81 @@ export default function App() {
                       )}
 
                       <div className="card">
-                        <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", marginBottom: 6 }}>
-                          WORD-SYNCED CAPTIONS ({previewProps.captions?.length || 0})
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8" }}>
+                            WORD-SYNCED CAPTIONS ({previewProps.captions?.length || 0})
+                          </div>
+                          <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                            {activeProjectId && (
+                              <>
+                                <a
+                                  className="btn btn-icon"
+                                  href={`/api/framecap/export-srt/${encodeURIComponent(activeProjectId)}`}
+                                  style={{ textDecoration: "none" }}
+                                >
+                                  Export .srt
+                                </a>
+                                <button className="btn btn-icon" onClick={() => srtInputRef.current?.click()}>
+                                  Import .srt
+                                </button>
+                                <input
+                                  ref={srtInputRef}
+                                  type="file"
+                                  accept=".srt,.vtt,.txt"
+                                  hidden
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file || !activeProjectId) return;
+                                    try {
+                                      const text = await file.text();
+                                      await importFramecapSrt(activeProjectId, text);
+                                      const tl = await fetchProjectTimeline(activeProjectId);
+                                      setActiveTimeline(tl);
+                                      setStatusBanner(`Synced captions from ${file.name}`);
+                                    } catch (err) {
+                                      setStatusBanner(`SRT import failed: ${String(err)}`);
+                                    } finally {
+                                      e.target.value = "";
+                                    }
+                                  }}
+                                />
+                              </>
+                            )}
+                            <a
+                              className="btn btn-icon"
+                              href="/framecap"
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ textDecoration: "none" }}
+                            >
+                              Framecap Studio
+                            </a>
+                          </div>
                         </div>
                         {(previewProps.captions || []).length === 0 ? (
                           <div style={{ fontSize: 11, color: "#94a3b8" }}>No caption segments on this timeline yet.</div>
                         ) : (
-                          previewProps.captions.slice(0, 12).map((cap, idx) => (
+                          previewProps.captions.map((cap, idx) => (
                             <div key={idx} style={{ marginBottom: 6 }}>
-                              <div style={{ fontSize: 9.5, fontFamily: "JetBrains Mono, monospace", color: "#38bdf8" }}>
-                                {cap.start_sec.toFixed(2)}s → {cap.end_sec.toFixed(2)}s
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCurrentSec(cap.start_sec);
+                                  playerRef.current?.seekTo(Math.round(cap.start_sec * previewProps.fps));
+                                }}
+                                style={{
+                                  fontSize: 9.5,
+                                  fontFamily: "JetBrains Mono, monospace",
+                                  color: "#38bdf8",
+                                  background: "transparent",
+                                  border: "none",
+                                  padding: 0,
+                                  cursor: "pointer",
+                                }}
+                                title="Jump playhead to caption"
+                              >
+                                {cap.start_sec.toFixed(2)}s → {cap.end_sec.toFixed(2)}s {cap.speaker ? `· ${cap.speaker}` : ""}
+                              </button>
                               <input
                                 className="input"
                                 value={cap.text}
@@ -1156,9 +1367,12 @@ export default function App() {
         <TimelineDock
           projectId={activeProjectId}
           clips={previewProps.clips}
+          captions={previewProps.captions}
           durationSec={previewProps.duration_sec}
           currentSec={currentSec}
           fps={previewProps.fps}
+          isPlaying={isPlaying}
+          onTogglePlay={() => playerRef.current?.toggle()}
           selectedClipId={selectedClipId}
           onSelectClip={setSelectedClipId}
           onSeek={(sec) => {
@@ -1207,8 +1421,11 @@ export default function App() {
         wsConnected={wsConnected}
         mcpConfig={mcpMeta.mcp_config}
         mcpCommand={mcpMeta.mcp_command}
+        mcpTools={mcpMeta.mcp_tools}
+        totalSkills={mcpMeta.total_skills}
         recentEvents={mcpMeta.recent_events}
         onRunPrompt={handleRunCopilot}
+        initialTab={antigravityTab}
       />
     </div>
   );

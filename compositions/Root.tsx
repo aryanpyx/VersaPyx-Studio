@@ -2,6 +2,9 @@ import React from "react";
 import { Composition } from "remotion";
 import { CraftoraExplainer, CraftoraExplainerProps } from "./CraftoraExplainer";
 import { CraftoraHindiFilm, CraftoraHindiFilmProps } from "./CraftoraHindiFilm";
+import { CloneConquer2026, CloneConquer2026Props } from "./CloneConquer2026";
+import { CloneConquerReel2, CloneConquerReel2Props } from "./CloneConquerReel2";
+import { CloneConquerVideo3, CloneConquerVideo3Props } from "./CloneConquerVideo3";
 import { FilmCraftMaster } from "./FilmCraftMaster";
 import { GamingShortVertical, GamingShortVerticalProps } from "./GamingShortVertical";
 import { VersaPyxShowcase } from "./VersaPyxShowcase";
@@ -195,6 +198,134 @@ export const RemotionRoot: React.FC = () => {
         width={960}
         height={540}
         defaultProps={{ width: 960, height: 540 }}
+      />
+      <Composition
+        id="CloneConquer2026"
+        component={CloneConquer2026}
+        durationInFrames={3540}
+        fps={60}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          project_id: "clone_conquer_2026",
+          width: 1080,
+          height: 1920,
+          fps: 60,
+          intro_dur_sec: 3.5,
+          interviews_dur_sec: 51.0,
+          outro_dur_sec: 4.6,
+          duration_sec: 59.1,
+          interviews_video_path: "",
+          audio_mix_path: "",
+          poster_original_path: "",
+          poster_layers: {
+            frame: "",
+            osen_craftora: "",
+            damru_presents: "",
+            title: "",
+            prize: "",
+            date_venue: "",
+            sponsors: "",
+          },
+          segments: [],
+          captions: [],
+          tool_pills: [],
+        } as CloneConquer2026Props}
+        calculateMetadata={({ props }) => {
+          const fps = Number(props.fps || 60);
+          const dur = Number(props.duration_sec || 59.1);
+          return {
+            durationInFrames: Math.max(60, Math.round(dur * fps)),
+            fps,
+            width: Number(props.width || 1080),
+            height: Number(props.height || 1920),
+          };
+        }}
+      />
+      <Composition
+        id="CloneConquerReel2"
+        component={CloneConquerReel2}
+        durationInFrames={Math.round(72.13 * 60)}
+        fps={60}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          project_id: "clone_conquer_reel2",
+          width: 1080,
+          height: 1920,
+          fps: 60,
+          content_dur_sec: 67.53,
+          outro_dur_sec: 4.6,
+          duration_sec: 72.13,
+          video_path: "",
+          audio_mix_path: "",
+          poster_original_path: "",
+          poster_layers: {
+            frame: "",
+            osen_craftora: "",
+            damru_presents: "",
+            title: "",
+            prize: "",
+            date_venue: "",
+            sponsors: "",
+          },
+          segments: [],
+          captions: [],
+          triggers: {},
+        } as CloneConquerReel2Props}
+        calculateMetadata={({ props }) => {
+          const fps = Number(props.fps || 60);
+          const dur = Number(props.duration_sec || 72.13);
+          return {
+            durationInFrames: Math.max(60, Math.round(dur * fps)),
+            fps,
+            width: Number(props.width || 1080),
+            height: Number(props.height || 1920),
+          };
+        }}
+      />
+      <Composition
+        id="CloneConquerVideo3"
+        component={CloneConquerVideo3}
+        durationInFrames={Math.round(55.5 * 60)}
+        fps={60}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          project_id: "clone_conquer_video3",
+          width: 1080,
+          height: 1920,
+          fps: 60,
+          intro_dur_sec: 3.3,
+          interviews_dur_sec: 47.6,
+          outro_dur_sec: 4.6,
+          duration_sec: 55.5,
+          video_path: "",
+          audio_mix_path: "",
+          poster_original_path: "",
+          poster_layers: {
+            frame: "",
+            osen_craftora: "",
+            damru_presents: "",
+            title: "",
+            prize: "",
+            date_venue: "",
+            sponsors: "",
+          },
+          segments: [],
+          captions: [],
+          triggers: {},
+        } as CloneConquerVideo3Props}
+        calculateMetadata={({ props }) => {
+          const fps = Number(props.fps || 60);
+          const dur = Number(props.duration_sec || 55.5);
+          return {
+            durationInFrames: Math.max(60, Math.round(dur * fps)),
+            fps,
+            width: Number(props.width || 1080),
+            height: Number(props.height || 1920),
+          };
+        }}
       />
     </>
   );

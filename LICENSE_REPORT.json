@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T20:18:52.654972+00:00",
+  "generated_at": "2026-12-04T21:29:20.906398+00:00",
   "audio_policy": "Only CC0, PDM, CC-BY, CC-BY-SA, or user-owned assets allowed in commercial exports.",
   "phase2_licenses": [
     {
@@ -90,6 +90,43 @@
     {
       "name": "FFmpeg",
       "license": "LGPL-2.1+ / GPL-2+ (full build)",
+      "status": "installed"
+    }
+  ],
+  "extended_repo_licenses": [
+    {
+      "name": "Zyphra ZONOS3-Mini",
+      "license": "MIT (code & weights; third-party notices incl. FuseAlign Apache-2.0, NeMo Apache-2.0, CLDR Unicode-3.0)",
+      "status": "installed-py312-isolated-lazy-weights"
+    },
+    {
+      "name": "Lemo-Opuscar",
+      "license": "MIT (code) / CC-BY-NC-4.0 + commercial client film permission (docs & prompts) / CC-BY-4.0 (demos)",
+      "status": "installed"
+    },
+    {
+      "name": "Unslop (HeyDamir)",
+      "license": "CC-BY-4.0 (attribution: Damir Sokolovsky / @heydamir)",
+      "status": "installed"
+    },
+    {
+      "name": "Framecap (Caption Studio)",
+      "license": "MIT (Copyright (c) 2026 Abhay Pratap Singh)",
+      "status": "installed"
+    },
+    {
+      "name": "yt-dlp",
+      "license": "Unlicense",
+      "status": "installed"
+    },
+    {
+      "name": "AutoClip",
+      "license": "MIT (Copyright (c) 2024 AutoClip Team)",
+      "status": "installed"
+    },
+    {
+      "name": "Postiz (gitroomhq/postiz-app)",
+      "license": "AGPL-3.0 (HTTP REST client boundary + self-host compose)",
       "status": "installed"
     }
   ],
@@ -207,6 +244,11 @@
     "styletts2": {
       "code": "MIT",
       "weights": "MIT / dataset-dependent",
+      "commercial_ok": true
+    },
+    "zonos3-mini": {
+      "code": "MIT",
+      "weights": "MIT",
       "commercial_ok": true
     },
     "windows-sapi-offline": {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T20:18:52.648964+00:00",
+  "generated_at": "2026-12-04T21:29:20.902523+00:00",
   "policy": "Weights downloaded lazily on demand; local models prioritized; paid cloud APIs gated by user credentials and explicit authorization.",
   "speech_recognition": {
     "whisperx": {
@@ -544,6 +544,36 @@
       "notes": "Diffusion-styled natural prosody.",
       "package_installed": false,
       "repo_cloned": false,
+      "weights_ready": false
+    },
+    "zonos3-mini": {
+      "name": "Zyphra ZONOS3-Mini",
+      "kind": "local",
+      "source": "https://github.com/Zyphra/ZONOS3-Mini",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "languages": [
+        "en",
+        "en-gb",
+        "hi",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "ja",
+        "zh",
+        "ko",
+        "multilingual"
+      ],
+      "vram_mb": 3400,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "isolated-py312-runtime-lazy-weights",
+      "notes": "Cloned at integrations/repos/ZONOS3-Mini with isolated Python 3.12 runtime (zyphra-textnorm, fusealign-hub, zonos3); supports live HTTP v2 (/v2/generate), optional GGML CLI, or lazy HF weights (hf://Zyphra/ZONOS3-Mini).",
+      "package_installed": true,
+      "repo_cloned": true,
       "weights_ready": false
     },
     "windows-sapi-offline": {

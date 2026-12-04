@@ -3,6 +3,8 @@ import {
   Flag,
   Magnet,
   MousePointer2,
+  Pause,
+  Play,
   Plus,
   Redo2,
   Scissors,
@@ -12,14 +14,17 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { TimelineClipSpec } from "@compositions/types";
+import { CaptionSegmentSpec, TimelineClipSpec } from "@compositions/types";
 
 interface TimelineDockProps {
   projectId: string | null;
   clips: TimelineClipSpec[];
+  captions?: CaptionSegmentSpec[];
   durationSec: number;
   currentSec: number;
   fps: number;
+  isPlaying?: boolean;
+  onTogglePlay?: () => void;
   selectedClipId: string | null;
   onSelectClip: (clipId: string) => void;
   onSeek: (sec: number) => void;
@@ -45,9 +50,12 @@ function formatTimecode(sec: number, fps: number): string {
 export const TimelineDock: React.FC<TimelineDockProps> = ({
   projectId,
   clips,
+  captions = [],
   durationSec,
   currentSec,
   fps,
+  isPlaying = false,
+  onTogglePlay,
   selectedClipId,
   onSelectClip,
   onSeek,
@@ -222,6 +230,11 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
       >
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <strong style={{ color: "#f8fafc", letterSpacing: "0.04em", marginRight: 4 }}>NLE TIMELINE</strong>
+          {onTogglePlay && (
+            <button className="btn btn-icon btn-primary" onClick={onTogglePlay} title="Play / Pause (Space)">
+              {isPlaying ? <Pause size={12} /> : <Play size={12} />}
+            </button>
+          )}
           <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#38bdf8", fontWeight: 700, marginRight: 8 }}>
             {formatTimecode(currentSec, fps)} / {formatTimecode(safeDur, fps)}
           </span>
@@ -332,9 +345,47 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
           </TrackRow>
 
           <TrackRow label="T1 Captions" color="#fbbf24">
-            <div style={{ position: "absolute", inset: "3px 8px", display: "flex", alignItems: "center", fontSize: 10, color: hasCaptions ? "#fde68a" : "#64748b", pointerEvents: "none" }}>
-              {hasCaptions ? "Word-Level Synchronized Captions (Click Edit Spec -> Captions to inspect)" : "Auto-generated subtitles when speech present"}
-            </div>
+            {captions.length > 0 ? (
+              captions.map((cap, idx) => {
+                const left = (cap.start_sec / safeDur) * 100;
+                const width = Math.max(1.2, ((cap.end_sec - cap.start_sec) / safeDur) * 100);
+                return (
+                  <div
+                    key={`${cap.index}-${idx}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSeek(cap.start_sec);
+                    }}
+                    title={`${cap.start_sec.toFixed(2)}s: ${cap.text}`}
+                    style={{
+                      position: "absolute",
+                      left: `${left}%`,
+                      width: `${width}%`,
+                      top: 3,
+                      bottom: 3,
+                      borderRadius: 4,
+                      background: "rgba(251, 191, 36, 0.22)",
+                      border: "1px solid rgba(251, 191, 36, 0.45)",
+                      color: "#fde68a",
+                      fontSize: 9.5,
+                      padding: "0 4px",
+                      display: "flex",
+                      alignItems: "center",
+                      overflow: "hidden",
+                      whiteSpace: "nowrap",
+                      textOverflow: "ellipsis",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {cap.text}
+                  </div>
+                );
+              })
+            ) : (
+              <div style={{ position: "absolute", inset: "3px 8px", display: "flex", alignItems: "center", fontSize: 10, color: hasCaptions ? "#fde68a" : "#64748b", pointerEvents: "none" }}>
+                {hasCaptions ? "Word-Level Synchronized Captions (Click Edit Spec -> Captions to inspect)" : "Auto-generated subtitles when speech present"}
+              </div>
+            )}
           </TrackRow>
 
           <TrackRow label="A1 / A2 Audio" color="#34d399">

@@ -51,7 +51,7 @@
     </polygon>
     <circle cx="88" cy="24" r="3" fill="#f0abfc"/>
     <text x="88" y="56" font-family="'Segoe UI', sans-serif" font-size="13" font-weight="800" fill="#f8fafc" text-anchor="middle">03. ORCHESTRATE</text>
-    <text x="88" y="73" font-family="'Segoe UI', sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">205-Skill Dynamic Router</text>
+    <text x="88" y="73" font-family="'Segoe UI', sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">212-Skill Dynamic Router</text>
   </g>
 
   <!-- Connector 3 -->

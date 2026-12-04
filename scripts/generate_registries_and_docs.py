@@ -13,6 +13,13 @@ from engine.hardware import ROOT_DIR, detect_hardware
 from engine.orchestration.skill_router import load_skill_registry
 from engine.voice.engine import _chatterbox_weights_ready
 from engine.voice.registry import VOICE_MODEL_CATALOG, load_voice_registry
+from integrations.py.autoclip_bridge import probe_autoclip
+from integrations.py.framecap_bridge import probe_framecap
+from integrations.py.lemo_opuscar import probe_lemo_opuscar
+from integrations.py.postiz_bridge import probe_postiz
+from integrations.py.unslop_bridge import probe_unslop
+from integrations.py.ytdlp_bridge import probe_ytdlp
+from integrations.py.zonos3_client import probe_zonos3
 
 
 def _installed_python_packages() -> dict[str, str]:
@@ -70,6 +77,13 @@ def main() -> None:
     skill_reg = load_skill_registry()
     load_voice_registry(refresh=True)
     cb_weights = _chatterbox_weights_ready()
+    zonos3_probe = probe_zonos3()
+    lemo_probe = probe_lemo_opuscar()
+    unslop_probe = probe_unslop()
+    framecap_probe = probe_framecap()
+    ytdlp_probe = probe_ytdlp()
+    autoclip_probe = probe_autoclip()
+    postiz_probe = probe_postiz(check_live=False)
 
     audit_2_0_path = ROOT_DIR / "logs" / "repo_audit_2_0.json"
     audit_2_0 = json.loads(audit_2_0_path.read_text(encoding="utf-8")) if audit_2_0_path.exists() else {}
@@ -94,6 +108,61 @@ def main() -> None:
             "webvtt_py": {"installed": "webvtt-py" in py_pkgs, "version": py_pkgs.get("webvtt-py")},
             "ultralytics": {"installed": "ultralytics" in py_pkgs, "version": py_pkgs.get("ultralytics")},
             "yunet_face_onnx": {"installed": (ROOT_DIR / "models" / "yunet" / "face_detection_yunet_2023mar.onnx").exists(), "path": "models/yunet/face_detection_yunet_2023mar.onnx"},
+            "lemo_opuscar": {
+                "installed": bool(lemo_probe["repo_cloned"] and lemo_probe["node_modules_installed"]),
+                "style_count": lemo_probe["style_count"],
+                "venv_python": lemo_probe["venv_python"],
+                "playwright_chrome": lemo_probe["playwright_chrome"],
+            },
+            "zonos3_mini": {
+                "installed": bool(zonos3_probe["repo_cloned"] and zonos3_probe["venv_ready"]),
+                "venv_python": zonos3_probe["venv_python"],
+                "server_healthy": zonos3_probe["server_healthy"],
+                "weights_ready": zonos3_probe["weights_ready"],
+                "ggml_cli_path": zonos3_probe["ggml_cli_path"],
+            },
+            "unslop": {
+                "installed": bool(unslop_probe["repo_cloned"] and unslop_probe["skill_installed"] and unslop_probe["playwright_present"]),
+                "snapshot_script": unslop_probe["snapshot_script"],
+                "story_script": unslop_probe["story_script"],
+                "chrome_executable": unslop_probe["chrome_executable"],
+            },
+            "framecap": {
+                "installed": bool(framecap_probe["repo_cloned"] and framecap_probe["html_exists"]),
+                "html_path": framecap_probe["html_path"],
+                "studio_route": framecap_probe["studio_route"],
+                "skill_installed": framecap_probe["skill_installed"],
+            },
+            "yt_dlp": {
+                "installed": bool(ytdlp_probe["repo_cloned"] and ytdlp_probe["python_package_version"]),
+                "version": ytdlp_probe["python_package_version"],
+                "binary_path": ytdlp_probe["binary_path"],
+                "ejs_installed": ytdlp_probe["ejs_installed"],
+                "skill_installed": ytdlp_probe["skill_installed"],
+            },
+            "autoclip": {
+                "installed": bool(autoclip_probe["repo_cloned"] and autoclip_probe["version"]),
+                "version": autoclip_probe["version"],
+                "templates": autoclip_probe["templates"],
+                "platforms": autoclip_probe["platforms"],
+                "skill_installed": autoclip_probe["skill_installed"],
+            },
+            "postiz": {
+                "installed": bool(postiz_probe["repo_cloned"] and postiz_probe["skill_installed"]),
+                "base_url": postiz_probe["base_url"],
+                "api_key_configured": postiz_probe["api_key_configured"],
+                "docker_compose_path": postiz_probe["docker_compose_path"],
+                "skill_installed": postiz_probe["skill_installed"],
+            },
+            "versapyx_desktop_app": {
+                "installed": (ROOT_DIR / "VersaPyxStudio.exe").is_file(),
+                "executable": str(ROOT_DIR / "VersaPyxStudio.exe") if (ROOT_DIR / "VersaPyxStudio.exe").is_file() else None,
+                "installer": str(ROOT_DIR / "outputs" / "installer" / "VersaPyxStudio-LauncherSetup.exe")
+                if (ROOT_DIR / "outputs" / "installer" / "VersaPyxStudio-LauncherSetup.exe").is_file()
+                else None,
+                "icon": str(ROOT_DIR / "assets" / "brand" / "versapyx.ico") if (ROOT_DIR / "assets" / "brand" / "versapyx.ico").is_file() else None,
+                "pywebview_installed": "pywebview" in py_pkgs,
+            },
         },
     }
     (ROOT_DIR / "TOOL_REGISTRY.json").write_text(json.dumps(tool_registry, indent=2), encoding="utf-8")
@@ -118,12 +187,13 @@ def main() -> None:
                     or (k == "jugnu-pocket-tts" and "jugnu-tts" in py_pkgs)
                     or (k == "sherpa-onnx" and "sherpa-onnx" in py_pkgs)
                     or (k in {"parler-tts", "indic-parler-tts"} and "parler-tts" in py_pkgs)
+                    or (k == "zonos3-mini" and bool(zonos3_probe["venv_ready"]))
                     or (k == "windows-sapi-offline")
                 ),
-                "repo_cloned": k in cloned,
+                "repo_cloned": (zonos3_probe["repo_cloned"] if k == "zonos3-mini" else any(rc.lower() == k.lower() for rc in cloned)),
                 "weights_ready": (
                     True if k in {"kokoro", "praxy", "windows-sapi-offline"}
-                    else (cb_weights if k == "chatterbox" else False)
+                    else (cb_weights if k == "chatterbox" else (bool(zonos3_probe["weights_ready"] or zonos3_probe["server_healthy"]) if k == "zonos3-mini" else False))
                 ),
             }
             for k, v in VOICE_MODEL_CATALOG.items()
@@ -217,9 +287,77 @@ def main() -> None:
             row["integration_status"] = "verified-optional-candidate"
         part2_enriched.append(row)
 
+    extended_repos = [
+        {
+            "name": "Zyphra ZONOS3-Mini",
+            "url": "https://github.com/Zyphra/ZONOS3-Mini",
+            "license": "MIT (code & weights; third-party notices incl. FuseAlign Apache-2.0, NeMo Apache-2.0, CLDR Unicode-3.0)",
+            "status": "installed-py312-isolated-lazy-weights" if zonos3_probe["venv_ready"] else ("cloned" if zonos3_probe["repo_cloned"] else "missing"),
+            "venv_python": zonos3_probe["venv_python"],
+            "weights_ready": zonos3_probe["weights_ready"],
+            **cloned.get("ZONOS3-Mini", {}),
+        },
+        {
+            "name": "Lemo-Opuscar",
+            "url": "https://github.com/lemomo-ai/lemo-opuscar",
+            "license": "MIT (code) / CC-BY-NC-4.0 + commercial client film permission (docs & prompts) / CC-BY-4.0 (demos)",
+            "status": "installed" if (lemo_probe["repo_cloned"] and lemo_probe["node_modules_installed"] and lemo_probe["venv_python"]) else "missing",
+            "style_count": lemo_probe["style_count"],
+            "venv_python": lemo_probe["venv_python"],
+            "playwright_chrome": lemo_probe["playwright_chrome"],
+            **cloned.get("lemo-opuscar", {}),
+        },
+        {
+            "name": "Unslop (HeyDamir)",
+            "url": "https://github.com/heydamir/unslop",
+            "license": "CC-BY-4.0 (attribution: Damir Sokolovsky / @heydamir)",
+            "status": "installed" if (unslop_probe["repo_cloned"] and unslop_probe["skill_installed"]) else "missing",
+            "playwright_present": unslop_probe["playwright_present"],
+            "chrome_executable": unslop_probe["chrome_executable"],
+            **cloned.get("unslop", {}),
+        },
+        {
+            "name": "Framecap (Caption Studio)",
+            "url": "https://github.com/Dare-Devil02/Framecap",
+            "license": "MIT (Copyright (c) 2026 Abhay Pratap Singh)",
+            "status": "installed" if (framecap_probe["repo_cloned"] and framecap_probe["html_exists"]) else "missing",
+            "studio_route": framecap_probe["studio_route"],
+            "html_exists": framecap_probe["html_exists"],
+            **cloned.get("Framecap", {}),
+        },
+        {
+            "name": "yt-dlp",
+            "url": "https://github.com/yt-dlp/yt-dlp",
+            "license": "Unlicense",
+            "status": "installed" if (ytdlp_probe["repo_cloned"] and ytdlp_probe["python_package_version"]) else "missing",
+            "version": ytdlp_probe["python_package_version"],
+            "binary_path": ytdlp_probe["binary_path"],
+            **cloned.get("yt-dlp", {}),
+        },
+        {
+            "name": "AutoClip",
+            "url": "https://github.com/zhouxiaoka/autoclip",
+            "license": "MIT (Copyright (c) 2024 AutoClip Team)",
+            "status": "installed" if (autoclip_probe["repo_cloned"] and autoclip_probe["version"]) else "missing",
+            "version": autoclip_probe["version"],
+            "templates": autoclip_probe["templates"],
+            **cloned.get("autoclip", {}),
+        },
+        {
+            "name": "Postiz (gitroomhq/postiz-app)",
+            "url": "https://github.com/gitroomhq/postiz-app",
+            "license": "AGPL-3.0 (HTTP REST client boundary + self-host compose)",
+            "status": "installed" if (postiz_probe["repo_cloned"] and postiz_probe["skill_installed"]) else "missing",
+            "base_url": postiz_probe["base_url"],
+            "sdk_path": postiz_probe["sdk_path"],
+            **cloned.get("postiz-app", {}),
+        },
+    ]
+
     manifest = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "phase_2_repositories_18": phase2_18,
+        "extended_repositories": extended_repos,
         "part_2_candidate_audit": part2_enriched,
         "python_packages_installed": py_pkgs,
         "node_packages_installed": node_pkgs,
@@ -231,6 +369,7 @@ def main() -> None:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "audio_policy": "Only CC0, PDM, CC-BY, CC-BY-SA, or user-owned assets allowed in commercial exports.",
         "phase2_licenses": [{"name": r["name"], "license": r["license"], "status": r["status"]} for r in phase2_18],
+        "extended_repo_licenses": [{"name": r["name"], "license": r["license"], "status": r["status"]} for r in extended_repos],
         "voice_model_licenses": {k: {"code": v.get("code_license"), "weights": v.get("weights_license"), "commercial_ok": v.get("commercial_ok")} for k, v in VOICE_MODEL_CATALOG.items()},
     }
     (ROOT_DIR / "LICENSE_REPORT.json").write_text(json.dumps(lic_report, indent=2), encoding="utf-8")
@@ -262,13 +401,23 @@ def main() -> None:
 
     lines.extend([
         "",
+        "## Extended Integrated Repositories (ZONOS3-Mini, Lemo-Opuscar, Unslop, Framecap, yt-dlp, AutoClip & Postiz)",
+        "| Repository | Status | License Summary | Version / Commit |",
+        "|---|---|---|---|",
+    ])
+    for r in extended_repos:
+        ver = r.get("commit", "")[:10] if r.get("commit") else "-"
+        lines.append(f"| {r['name']} | {r['status']} | {r['license']} | `{ver}` |")
+
+    lines.extend([
+        "",
         "## Part 2 Candidate Repositories (50 Evaluated)",
         f"- GitHub repos verified via `git ls-remote`: **49 / 50** (`microsoft/onnxruntime` GitHub repo returned HTTP 404; installed via official PyPI `onnxruntime=={py_pkgs.get('onnxruntime', 'N/A')}` / `onnxruntime.ai`).",
         f"- Directly installed into active environment: **{p2_inst}** compatible tools/libraries (`scenedetect`, `auto-editor`, `opentimelineio`, `av`, `opencv-python`, `open-clip-torch`, `silero-vad`, `faster-whisper`, `pyannote-audio`, `pydub`, `pedalboard`, `onnxruntime`, `transformers`, `faiss-cpu`, `lottie-web`, `gsap`, `pixi.js`, `motion`, `Blender 5.3.0`).",
         "- Heavy overlapping/unneeded GPU frameworks (`ComfyUI`, `SAM2`, `BasicSR`, `Real-ESRGAN`, `CodeFormer`, `ProPainter`, `RAFT`, `Temporal`, `Celery`, `Ray`, `Chroma`) kept as optional non-mandatory candidates to preserve 4 GB VRAM & laptop disk headroom.",
         "",
         "## Registered Skills",
-        f"- Total skills in `SKILL_REGISTRY.json`: **{skill_reg.get('total_skills', 0)}** (14 Core 1.0 + 150 Specialized 2.0 + 35 Upstream Repo Skills)",
+        f"- Total skills in `SKILL_REGISTRY.json`: **{skill_reg.get('total_skills', 0)}** ({skill_reg.get('core_1_0_count', 14)} Core 1.0 + {skill_reg.get('specialized_2_0_count', 150)} Specialized 2.0 + {skill_reg.get('upstream_count', 41)} Upstream Repo Skills)",
     ])
     (ROOT_DIR / "INSTALLATION_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Generated live-verified registries and INSTALLATION_REPORT.md")

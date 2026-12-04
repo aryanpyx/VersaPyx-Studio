@@ -451,6 +451,33 @@
       "status": "optional-expressive",
       "notes": "Diffusion-styled natural prosody."
     },
+    "zonos3-mini": {
+      "name": "Zyphra ZONOS3-Mini",
+      "kind": "local",
+      "source": "https://github.com/Zyphra/ZONOS3-Mini",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "languages": [
+        "en",
+        "en-gb",
+        "hi",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "ja",
+        "zh",
+        "ko",
+        "multilingual"
+      ],
+      "vram_mb": 3400,
+      "cpu_capable": true,
+      "voice_cloning": true,
+      "commercial_ok": true,
+      "status": "isolated-py312-runtime-lazy-weights",
+      "notes": "Cloned at integrations/repos/ZONOS3-Mini with isolated Python 3.12 runtime (zyphra-textnorm, fusealign-hub, zonos3); supports live HTTP v2 (/v2/generate), optional GGML CLI, or lazy HF weights (hf://Zyphra/ZONOS3-Mini)."
+    },
     "windows-sapi-offline": {
       "name": "Windows SAPI Offline Neural/Local Fallback",
       "kind": "local-os",

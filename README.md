@@ -6,9 +6,10 @@
 <br/><br/>
 
 <!-- Status & Tech Badges -->
-[![Version](https://img.shields.io/badge/VersaPyx%20Studio-v2.0.0-a855f7?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://github.com/aryanpyx/VersaPyx-Studio)
-[![AI Skills](https://img.shields.io/badge/AI%20Skills-205%20Registered-38bdf8?style=for-the-badge&logo=openai&logoColor=white)](./SKILL_REGISTRY.json)
-[![Antigravity MCP](https://img.shields.io/badge/Antigravity%20MCP-16%20Live%20Tools-10b981?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](./.mcp.json)
+[![Version](https://img.shields.io/badge/VersaPyx%20Studio-v2.0.0-18181b?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://github.com/aryanpyx/VersaPyx-Studio)
+[![Desktop App](https://img.shields.io/badge/Windows%20App-EdgeWebView2%20EXE-2563eb?style=for-the-badge&logo=windows&logoColor=white)](./desktop_launcher/VersaPyxStudio.cs)
+[![AI Skills](https://img.shields.io/badge/AI%20Skills-212%20Registered-38bdf8?style=for-the-badge&logo=openai&logoColor=white)](./SKILL_REGISTRY.json)
+[![Antigravity MCP](https://img.shields.io/badge/Antigravity%20MCP-19%20Live%20Tools-10b981?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](./.mcp.json)
 [![Presets](https://img.shields.io/badge/Presets%20%26%20Styles-50%20Built--in-ff5e1a?style=for-the-badge&logo=ffmpeg&logoColor=white)](./presets/styles_30.json)
 [![Render Engine](https://img.shields.io/badge/Remotion%204%20%2B%20Blender%205.3-Three.Quarks-34d399?style=for-the-badge&logo=blender&logoColor=white)](./compositions/Root.tsx)
 [![Audio](https://img.shields.io/badge/EBU%20R128--14%20LUFS-Audio%20Master-fbbf24?style=for-the-badge&logo=audacity&logoColor=white)](./QUALITY_STANDARDS.md)
@@ -16,17 +17,17 @@
 
 <br/>
 
-**An autonomous, hardware-aware AI video editing, motion design, 3D VFX, voice synthesis, and multi-platform delivery studio.**  
+**A complete native Windows desktop NLE software, multi-engine AI video creation studio, and live Antigravity MCP workstation.**  
 *Scale seamlessly from 20-second viral 9:16 Reels & YouTube Shorts to 120-minute frame-accurate documentaries.*
 
 <p>
+  <a href="#-desktop-software--live-antigravity-control"><b>Desktop App + Antigravity</b></a> •
   <a href="#-live-studio--rendered-showcases"><b>Visual Showcases</b></a> •
-  <a href="#-antigravity-mcp--built-in-nle-editor"><b>Antigravity + NLE</b></a> •
+  <a href="#-integrated-ecosystems"><b>Integrated Tools</b></a> •
   <a href="#-how-versapyx-studio-works"><b>Architecture</b></a> •
-  <a href="#-205-skill-taxonomy"><b>205 AI Skills</b></a> •
+  <a href="#-complete-platform-matrix"><b>212 AI Skills</b></a> •
   <a href="#-quick-start"><b>Quick Start</b></a> •
-  <a href="#-cli--rest-api"><b>CLI & API</b></a> •
-  <a href="#-quality--voice-standards"><b>Quality & Voice</b></a>
+  <a href="#-cli--rest-api"><b>CLI & API</b></a>
 </p>
 
 <!-- Real Blender 5.3 3D Studio Render -->
@@ -39,16 +40,49 @@
 <br/>
 
 <!-- Animated KPI Strip -->
-<img src="./assets/readme/stats.svg" alt="VersaPyx Studio Telemetry: 205 AI Skills, 50 Presets & Styles, 16+ Local Voices, 254B Ticks/s, 6-Pass Automated QA" width="100%" />
+<img src="./assets/readme/stats.svg" alt="VersaPyx Studio Telemetry: 212 AI Skills, 50 Presets & Styles, 16+ Local Voices, 254B Ticks/s, 6-Pass Automated QA" width="100%" />
 
 <br/>
 
 > [!TIP]
-> **Every animated visual on this page was generated directly by VersaPyx Studio's own engines:**  
-> **Blender 5.3** (`blender-studio-3d.gif`) • **Remotion 4 + Three.Quarks + React Postprocessing** (`remotion-motion-reel.gif`) • **Manim v0.22.1** (`manim-engine-viz.gif`) • **Playwright + React Studio UI** (`studio-ui-demo.gif`) • **Pure-Vector SMIL Diagrams** (`assets/readme/*.svg`).
+> **Every animated visual and screenshot on this page comes straight from VersaPyx Studio's own engines:**  
+> **EdgeWebView2 Studio UI & Antigravity Control Center** (`studio-screenshot.png`, `antigravity-mcp.png`) • **Blender 5.3** (`blender-studio-3d.gif`) • **Remotion 4 + Three.Quarks + React Postprocessing** (`remotion-motion-reel.gif`) • **Manim v0.22.1** (`manim-engine-viz.gif`) • **Pure-Vector SMIL Diagrams** (`assets/readme/*.svg`).
 
 <br/>
 <img src="./assets/readme/divider.svg" alt="" width="100%" />
+<br/>
+
+## 🖥️ Desktop Software & Live Antigravity Control
+
+VersaPyx Studio ships as a standalone **Windows desktop application** (`VersaPyxStudio.exe` + Inno Setup installer `VersaPyxStudio-LauncherSetup.exe`) backed by an embedded FastAPI/WebSocket server (`:8420`), **Unslop graphite 5-workspace React NLE**, and a real-time **Antigravity MCP Control Center** ([`.mcp.json`](./.mcp.json)).
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <h3>🎛️ Native Desktop NLE Studio</h3>
+      <img src="./assets/readme/studio-screenshot.png" alt="VersaPyx Studio Unslop Graphite 5-Workspace NLE Interface" width="100%" />
+      <br/>
+      <sub>Embedded EdgeWebView2 window • 5 Workspaces (AI Create, Shorts & Clip, Edit NLE, Color & Scopes, Audio & Deliver) • Topbar Skills (212) + Antigravity MCP</sub>
+    </td>
+    <td width="50%" align="center">
+      <h3>🔌 Antigravity IDE & Software Control Center</h3>
+      <img src="./assets/readme/antigravity-mcp.png" alt="Antigravity MCP Live Self-Test, 19 Tools & 212 Skills Control Center" width="100%" />
+      <br/>
+      <sub>3-Tab Control Center: Live MCP Handshake Self-Test (<code>19 Tools</code>) • Agent Copilot & Timeline Macros • Interactive Browser across all <code>212</code> Skills</sub>
+    </td>
+  </tr>
+</table>
+
+| Layer | Built-In Capabilities |
+| :--- | :--- |
+| **🖥️ Windows Desktop Shell** | [`engine/desktop_app.py`](./engine/desktop_app.py) + [`desktop_launcher/VersaPyxStudio.cs`](./desktop_launcher/VersaPyxStudio.cs) + [`installer/VersaPyxStudio.iss`](./installer/VersaPyxStudio.iss) (`versapyx.ico`). Boots embedded Uvicorn `:8420` inside **EdgeWebView2 (`pywebview`)** with zero terminal flash, automatic server teardown on close, and `--browser` / `--check` CLI flags. |
+| **✨ AI Create Hub** | 8 ready workflows (SaaS Explainer, Hackathon Aftermovie, Documentary, 9:16 Reel, 3D Keynote, Educational Essay, Podcast Highlight, Beat Montage) + local **ZONOS3-Mini / Kokoro / Chatterbox / Piper / Indic** voice synthesis + **Unslop** before/after site promos + **Lemo-Opuscar** styles + Openverse CC audio search. |
+| **✂️ Shorts & Clip Lab** | **yt-dlp** URL probing, heatmaps, subtitles & selective downloads · **AutoClip** highlight generation (`cinema`, `editorial`, `news`, `street`) · **YouTube Livestream → 9:16 Vertical Shorts** (`YuNet` facecam split + karaoke captions) · Smart 16:9 ↔ 9:16 ↔ 1:1 Reframing · Conservative Restoration (`hqdn3d`, `deflicker`, `yadif`). |
+| **🎬 Edit NLE & Framecap** | Edit right after full generation or import any existing MP4 · Select (`V`) & **Razor (`C`)** split · Drag trim handles · **5-track timeline (`V1`, `V2`, `T1`, `A1/A2`)** · Rate Stretch (`0.25x–3x`) · Transform (`Scale`, `Rotate`, `Opacity`) · **Framecap Caption Studio** (`/framecap` SRT roundtrip) · **Undo / Redo** · **In-App AI Copilot Bar**. |
+| **🎨 Color & Scopes** | **Live Luma Waveform, RGB Parade & Vectorscope `<canvas>`** · 8 `.cube` 3D LUT Looks · Temperature, Tint, Exposure, Contrast, Highlights, Shadows, Saturation, Film Fade sliders · Before/After split wipe. |
+| **🎛️ Audio, Deliver & Postiz** | A1/A2/A3 Track Console Mixer (`Gain`, `Mute`, `85Hz High-Pass`, `DeNoise`, `-14 / -16 / -23 LUFS`) · **6-Pass QA Gate** · Export to MP4 NVENC / HEVC / WebM / GIF / PNG + `.fcproj` (`filmcraft.exe`) · **Postiz Multi-Platform Publisher** (YouTube, Instagram, TikTok, X, LinkedIn, Threads, Bluesky). |
+| **🤖 Antigravity MCP (`19 Tools`)** | [`.mcp.json`](./.mcp.json) + [`engine/mcp_server.py`](./engine/mcp_server.py) exposes **19 live MCP tools** (`studio_status`, `list_projects_and_media`, `list_presets_and_skills`, `run_skill`, `generate_full_video`, `clip_youtube_shorts`, `ytdlp_media_tool`, `autoclip_video_tool`, `postiz_social_publish`, `import_video_to_nle`, `timeline_inspect`, `timeline_split_clip`, `timeline_trim_clip`, `timeline_update_clip`, `timeline_add_clip`, `timeline_delete_clip`, `timeline_natural_edit`, `timeline_undo_redo`, `render_edited_video`) synced over `/ws/studio` + verified by `POST /api/antigravity/test-mcp`. |
+
 <br/>
 
 ## 🎬 Live Studio & Rendered Showcases
@@ -56,8 +90,8 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <h3>🖥️ Interactive React + Remotion Workspace</h3>
-      <img src="./assets/readme/studio-ui-demo.gif" alt="VersaPyx Studio Live Interactive Web UI Walkthrough" width="100%" />
+      <h3>🖥️ Interactive Workspace Flow</h3>
+      <img src="./assets/readme/studio-ui-demo.gif" alt="VersaPyx Studio Interactive Web UI Walkthrough" width="100%" />
       <br/>
       <sub>Media Bin • Semantic Search • Prompt Director • Live Remotion Player • Before/After LUT Wipe • Tweakpane 3D VFX Inspector • Multi-Track Timeline</sub>
     </td>
@@ -76,10 +110,10 @@
       <sub><b>254,016,000,000 ticks/sec</b> zero-drift long-form timing • Project → Acts → Chapters → Scenes → Frames • <b>-14.0 LUFS</b> audio mastering</sub>
     </td>
     <td width="50%" align="center">
-      <h3>🎛️ Full Production Control Room</h3>
-      <img src="./assets/readme/studio-screenshot.png" alt="VersaPyx Studio Full Workspace Control Room Screenshot" width="100%" />
+      <h3>🎨 Deterministic Multi-Engine VFX &amp; Color</h3>
+      <img src="./assets/readme/features.svg" alt="Six Core Engine Capabilities: Video Editing, Motion Design, 3D & VFX, Audio Engine, Voice & Captions, Color Grading" width="100%" />
       <br/>
-      <sub>Real-time FastAPI WebSocket queue (<code>:8420</code>) + Vite React 19 UI (<code>:5173</code>) + GPU NVENC hardware telemetry + <code>.fcproj</code> desktop NLE bridge</sub>
+      <sub>Hardware-aware routing across Remotion 4, Blender 5.3 EEVEE Next, Manim 0.22, EffectCraft, WhisperX, Librosa &amp; NVENC</sub>
     </td>
   </tr>
 </table>
@@ -88,18 +122,19 @@
 <img src="./assets/readme/divider.svg" alt="" width="100%" />
 <br/>
 
-## 🤖 Antigravity MCP & Built-In NLE Editor
+## 🔗 Integrated Ecosystems
 
-VersaPyx Studio combines **autonomous AI generation** with a **complete post-generation non-linear editor** (inspired by `filmcraft.exe`) and a live **Antigravity Model Context Protocol (MCP) server** (`.mcp.json`):
+VersaPyx Studio integrates modular open-source tools behind typed Python bridges (`integrations/py/`), registered skills (`.agents/skills/`), REST endpoints (`engine/server.py`), and Antigravity MCP tools:
 
-| Studio Workspace | Built-In Capabilities |
-| :--- | :--- |
-| **✨ AI Create Hub** | 8 ready workflows (SaaS Explainer, Hackathon Aftermovie, Documentary, 9:16 Reel, 3D Keynote, Educational Essay, Podcast Highlight, Beat Montage) + local English/Hindi/Hinglish voice synthesis + Openverse CC music search |
-| **✂️ Shorts & Clip Lab** | YouTube Livestream → 9:16 Vertical Shorts extractor (YuNet corner facecam + karaoke captions) + Smart 16:9 ↔ 9:16 ↔ 1:1 Reframing + Conservative Restoration (`hqdn3d`, `deflicker`, `yadif`, Lanczos) |
-| **🎬 Edit NLE** | **Edit right after full video generation or import any existing MP4** (auto scene-split) · Select (`V`) & **Razor (`C`)** split · Drag trim handles · **5-track timeline (`V1`, `V2`, `T1`, `A1/A2`)** · Rate Stretch (`0.25x–3x`) · Transform (`Scale`, `Rotate`, `Opacity`) · **Live Captions & Lower-Thirds editor** · **Undo / Redo** · **In-App AI Copilot Bar** |
-| **🎨 Color & Scopes** | **Live Luma Waveform, RGB Parade & Vectorscope `<canvas>`** · 8 `.cube` 3D LUT Looks · Temperature, Tint, Exposure, Contrast, Highlights, Shadows, Saturation, Film Fade sliders · Before/After split wipe |
-| **🎛️ Audio & Deliver** | A1/A2/A3 Track Console Mixer (`Gain`, `Mute`, `85Hz High-Pass`, `DeNoise`, Target `-14 / -16 / -23 LUFS`) · **6-Pass QA Gate breakdown** · Direct Export of **post-edit timelines** to MP4 NVENC / HEVC / WebM / GIF / PNG + `.fcproj` (`filmcraft.exe` launch) |
-| **🔌 Antigravity MCP** | Included [`.mcp.json`](./.mcp.json) + [`engine/mcp_server.py`](./engine/mcp_server.py) exposes **16 live MCP tools** (`studio_status`, `generate_full_video`, `clip_youtube_shorts`, `import_video_to_nle`, `timeline_split_clip`, `timeline_trim_clip`, `timeline_update_clip`, `timeline_delete_clip`, `timeline_undo_redo`, `timeline_natural_edit`, `render_edited_video`, `run_skill`). Real-time `/ws/studio` WebSocket pushes Antigravity edits straight into the open Studio window. |
+| Integration | Bridge & Skill | Capabilities Inside Studio |
+| :--- | :--- | :--- |
+| **🎙️ Zyphra ZONOS3-Mini** | [`zonos3_client.py`](./integrations/py/zonos3_client.py) · [`.agents/skills/zonos3-mini`](./.agents/skills/zonos3-mini/SKILL.md) | 44-language neural TTS, isolated Python 3.12 runtime, Rust text normalization, speech-edit infill, and consent-gated zero-shot voice cloning fallback. |
+| **🎞️ Lemo-Opuscar** | [`lemo_opuscar.py`](./integrations/py/lemo_opuscar.py) · [`.agents/skills/lemo-opuscar`](./.agents/skills/lemo-opuscar/SKILL.md) | 100 curated editorial motion-design styles & automated still/animation rendering via Playwright Chromium. |
+| **🧼 Unslop (`@heydamir`)** | [`unslop_bridge.py`](./integrations/py/unslop_bridge.py) · [`.agents/skills/unslop`](./.agents/skills/unslop/SKILL.md) | Live DOM/visual quality audits (`POST /api/unslop/audit`), Playwright UI snapshots (`/api/unslop/snapshot`), SaaS before/after promo story generation (`/api/unslop/story`), and clean graphite UI tokens in `studio/`. |
+| **💬 Framecap Studio** | [`framecap_bridge.py`](./integrations/py/framecap_bridge.py) · [`.agents/skills/framecap`](./.agents/skills/framecap/SKILL.md) | Interactive browser SRT & caption timeline editor mounted at `/framecap`, with two-way project SRT export/import sync (`/api/framecap/*`). |
+| **📥 yt-dlp** | [`ytdlp_bridge.py`](./integrations/py/ytdlp_bridge.py) · [`.agents/skills/yt-dlp`](./.agents/skills/yt-dlp/SKILL.md) | Probe metadata/chapters/heatmaps/subtitles and selectively fetch video/audio segments (`POST /api/ytdlp/*` & `ytdlp_media_tool` MCP). |
+| **✂️ AutoClip** | [`autoclip_bridge.py`](./integrations/py/autoclip_bridge.py) · [`.agents/skills/autoclip`](./.agents/skills/autoclip/SKILL.md) | Topic segmentation and highlight clip prep/render with `cinema`, `editorial`, `news`, `street` templates (`POST /api/autoclip/*` & `autoclip_video_tool` MCP). |
+| **📣 Postiz (`postiz-app`)** | [`postiz_bridge.py`](./integrations/py/postiz_bridge.py) · [`.agents/skills/postiz`](./.agents/skills/postiz/SKILL.md) | Multi-platform post drafts & scheduled publishing to YouTube, Instagram, TikTok, X, LinkedIn, Threads & Bluesky (`GET/POST /api/postiz/*` & `postiz_social_publish` MCP). |
 
 <br/>
 
@@ -109,32 +144,28 @@ VersaPyx Studio combines **autonomous AI generation** with a **complete post-gen
 
 <br/>
 
-<img src="./assets/readme/features.svg" alt="Six Core Engine Capabilities: Video Editing, Motion Design, 3D & VFX, Audio Engine, Voice & Captions, Color Grading" width="100%" />
-
-<br/>
-
 ## 🧠 How VersaPyx Studio Works
 
 <img src="./assets/readme/architecture.svg" alt="VersaPyx Neural Orchestrator Architecture" width="100%" />
 
 ```mermaid
 flowchart LR
-    U["📝 Natural Language Brief\n+ Raw Clips / Images / URL"] --> MI["🔍 Media Intelligence Agent\nOpenCV · YuNet ONNX · WhisperX · dHash"]
+    U["📝 Natural Language Brief / Antigravity MCP\n+ Raw Clips / Images / URL"] --> MI["🔍 Media Intelligence Agent\nOpenCV · YuNet ONNX · WhisperX · yt-dlp"]
     MI --> BR["🧠 Editorial Brain\n10-Factor Shot Ranking + Anti-Slop"]
-    BR --> SR["🔀 Dynamic Skill Router\nSelects from 205 Skills & 50 Styles"]
+    BR --> SR["🔀 Dynamic Skill Router\nSelects from 212 Skills & 50 Styles"]
 
-    SR --> VE["✂️ Timeline Builder\n254B Ticks/s · J/L Cuts · Chapters"]
-    SR --> VO["🎙️ Local AI Voice Engine\nKokoro · Chatterbox V3 · Piper · Indic"]
+    SR --> VE["✂️ Timeline Builder\n254B Ticks/s · AutoClip · NLE Cuts"]
+    SR --> VO["🎙️ Local AI Voice Engine\nZONOS3 · Kokoro · Chatterbox · Piper"]
     SR --> AU["🔊 Audio Master\nLibrosa BPM · Sidechain Duck · -14 LUFS"]
 
     VE & VO & AU --> ENG{"🎨 Multi-Engine Renderer"}
-    ENG -->|"Motion & UI"| REM["Remotion 4 + Three.Quarks\nGSAP · PixiJS · Lottie"]
+    ENG -->|"Motion & UI"| REM["Remotion 4 + Three.Quarks\nUnslop · Lemo · GSAP · PixiJS"]
     ENG -->|"3D & Volumetric"| BL["Blender 5.3 + Manim\nEffectCraft · LUT 3D"]
     ENG -->|"Encode & Mux"| FF["FFmpeg GPU NVENC\nh264 / hevc / libx264 fallback"]
 
     REM & BL & FF --> QA["✅ 6-Pass Quality Review\nFFprobe · blackdetect · Peak Repair"]
     QA -->|"Auto-Repair Loop"| FF
-    QA --> OUT["📦 Delivery Master\n16:9 · 9:16 Shorts · 1:1 · SRT/VTT · .fcproj"]
+    QA --> OUT["📦 Desktop Preview & Delivery\n16:9 · 9:16 Shorts · Framecap SRT · Postiz · .fcproj"]
 ```
 
 <br/>
@@ -143,11 +174,12 @@ flowchart LR
 
 | Capability | Traditional Editors | VersaPyx Studio |
 | :--- | :--- | :--- |
-| **Skill Orchestration** | Single hardcoded script | **205 modular skills** dynamically selected per brief & GPU profile (`engine/orchestration/skill_router.py`) |
-| **Motion & 3D Stack** | Static CSS/FFmpeg text boxes | **Remotion 4 + Three.js + Three.Quarks + React Postprocessing + GSAP + PixiJS + Blender 5.3 + Manim + EffectCraft** |
+| **Desktop Software + Antigravity Sync** | Siloed web scripts or closed proprietary GUIs | **Native Windows `.exe` (`pywebview` EdgeWebView2)** + **19 live Antigravity MCP tools** pushing edits directly into the open NLE over WebSockets |
+| **Skill Orchestration** | Single hardcoded script | **212 modular skills** dynamically selected per brief & GPU profile (`engine/orchestration/skill_router.py`) |
+| **Motion, UI Promo & 3D Stack** | Static CSS/FFmpeg text boxes | **Remotion 4 + Three.js + Three.Quarks + Unslop + Lemo-Opuscar + GSAP + PixiJS + Blender 5.3 + Manim + EffectCraft** |
 | **Long-Form Reliability** | Floating-point drift & OOM crashes | **Exact integer tick math (`254,016,000,000` ticks/s)**, 960px proxies, normalized chapter chunks & **crash-safe checkpoint resume** |
-| **Shorts & Stream Clipping** | Dumb center-crop cutting heads off | **`yt-dlp` sections + YuNet ONNX corner facecam split + neon seam + VTT word-level karaoke captions** (`engine/clipper/youtube_clipper.py`) |
-| **Local-First Voice & Dubs** | Paid API lock-in | **Kokoro 82M, Chatterbox Multilingual V3 (Hindi/Hinglish/En), Piper, Sherpa-ONNX, Indic Parler-TTS, Windows SAPI** — `$0` API cost by default |
+| **Shorts & Stream Clipping** | Dumb center-crop cutting heads off | **`yt-dlp` sections + AutoClip highlights + YuNet ONNX corner facecam split + VTT/SRT karaoke captions + Postiz publishing** |
+| **Local-First Voice & Dubs** | Paid API lock-in | **ZONOS3-Mini (44 languages), Kokoro 82M, Chatterbox Multilingual V3 (Hindi/Hinglish/En), Piper, Sherpa-ONNX, Windows SAPI** — `$0` API cost by default |
 | **Quality Assurance** | Hope the export looks right | **Automated 6-Pass Review** (FFprobe, `blackdetect`, `freezedetect`, anti-slop rules, safe-zone audit, EBU R128 loudness & peak repair) |
 
 <br/>
@@ -157,7 +189,7 @@ flowchart LR
 ## 📚 Complete Platform Matrix
 
 <details open>
-<summary><b>🧩 205-Skill Taxonomy — 14 Core + 150 Domain (A–O) + 41 Upstream, MCP &amp; Blender Skills</b></summary>
+<summary><b>🧩 212-Skill Taxonomy — 14 Core + 150 Domain (A–O) + 48 Upstream, MCP &amp; Blender Skills</b></summary>
 <br/>
 
 | Tier / Code | Domain | Count | Highlights & Engine Bindings |
@@ -178,7 +210,7 @@ flowchart LR
 | **M** | **Captions & Accessibility** | `10` | WhisperX forced word alignment, karaoke kinetic captions, anonymous diarization (`Speaker 1/2`), safe-zone bounds, SRT/VTT/JSON exports |
 | **N** | **Rendering & Infrastructure** | `10` | 960px H.264 proxies, bounded-RAM worker concurrency, CUDA/NVENC H.264/HEVC, `libx264` CPU fallback, MP4/WebM/GIF/PNG export |
 | **O** | **Automation & Quality Assurance** | `10` | Autonomous director, dynamic skill router, self-critique auto-repair, budget estimator, `.fcproj` desktop NLE bundle packaging |
-| **EXT** | **Upstream & Blender 5.3 Suite** | `40` | **28 Blender 5.3 skills** (`geometry-nodes`, `weather-fx`, `character-rigging`, etc.) + `reanimate`, `anidoodle`, `cinetic`, `motionmaxxing`, `huashu-art-motion`, `openshorts`, `clipsai`, `youtube-clipper`, `lxgic-clipper`, `remotion-best-practices` |
+| **EXT** | **Upstream, MCP & Blender 5.3 Suite** | `48` | **28 Blender 5.3 skills** + `zonos3-mini`, `lemo-opuscar`, `unslop`, `framecap`, `yt-dlp`, `autoclip`, `postiz`, `versapyx-mcp-bridge`, `reanimate`, `anidoodle`, `cinetic`, `motionmaxxing`, `huashu-art-motion`, `openshorts`, `clipsai`, `youtube-clipper`, `lxgic-clipper`, `remotion-best-practices` |
 
 </details>
 
@@ -203,14 +235,14 @@ Located in `./assets/luts/` and applied with skin-tone vector protection (`Rec.7
 </details>
 
 <details>
-<summary><b>✂️ YouTube Livestream → 9:16 Vertical Shorts & Scheduling Toolkit</b></summary>
+<summary><b>✂️ YouTube Livestream → 9:16 Vertical Shorts & Postiz Scheduling Toolkit</b></summary>
 <br/>
 
-Built inside `engine/clipper/youtube_clipper.py`, `compositions/GamingShortVertical.tsx`, and `scripts/`:
+Built inside `engine/clipper/youtube_clipper.py`, `integrations/py/ytdlp_bridge.py`, `autoclip_bridge.py`, `postiz_bridge.py`, and `compositions/GamingShortVertical.tsx`:
 - **Smart Stream Slicing:** Downloads targeted 1080p60 highlight sections via `yt-dlp` without bloating disk with multi-hour full MP4s.
 - **Corner Facecam Split:** Uses OpenCV **YuNet ONNX** + Haar cascade face detection to locate streamer webcams, cropping `facecam` (`1080x620`) over `gameplay` (`1080x1294`) separated by an animated neon seam divider.
-- **Dual-Path Captions:** Parses YouTube progressive `<c>` `.vtt` word-level timestamps with cross-correlation offset alignment (or local **Faster-Whisper**) + Hinglish/English glossary normalization.
-- **Automated Posting Helpers:** Ready-to-run staggered IST schedule scripts in `scripts/upload_youtube_shorts.py` and `scripts/upload_instagram_reels.py`.
+- **Dual-Path Captions + Framecap:** Parses YouTube progressive `<c>` `.vtt` word-level timestamps with cross-correlation offset alignment (or local **Faster-Whisper**) and syncs cleanly with `/framecap` SRT timeline editing.
+- **Social Publishing:** Built-in Postiz API client + `scripts/upload_youtube_shorts.py` and `scripts/upload_instagram_reels.py`.
 
 </details>
 
@@ -223,20 +255,21 @@ Built inside `engine/clipper/youtube_clipper.py`, `compositions/GamingShortVerti
 ### 1. Prerequisites & Setup
 
 > [!IMPORTANT]
-> Large model weights, Python `.venv/`, `node_modules/`, portable binaries (`tools/`), and raw media folders are excluded from Git tracking so this repository clones in seconds.
+> Large model weights, compiled `.exe` installers, Python `.venv/`, `node_modules/`, portable binaries (`tools/`), cloned upstream repos (`integrations/repos/`), and raw media folders are excluded from Git tracking so this repository clones in seconds.
 
 ```powershell
 # 1. Clone VersaPyx Studio
 git clone https://github.com/aryanpyx/VersaPyx-Studio.git
 cd VersaPyx-Studio
 
-# 2. Install Python backend dependencies (Python 3.11+ recommended)
+# 2. Install Python backend & EdgeWebView2 desktop dependencies (Python 3.11+ recommended)
 python -m venv .venv
 .\.venv\Scripts\activate
-pip install fastapi uvicorn pydantic numpy pillow soundfile opencv-python librosa openai-whisper faster-whisper manim yt-dlp ultralytics google-api-python-client google-auth-oauthlib instagrapi pytest
+pip install fastapi uvicorn pydantic numpy pillow soundfile opencv-python librosa openai-whisper faster-whisper manim yt-dlp ultralytics pywebview google-api-python-client google-auth-oauthlib instagrapi pytest
 
 # 3. Install frontend & Remotion/Three.js motion stack (Node.js 20+)
 npm install
+npm run build
 
 # 4. Run hardware & tool diagnostics
 .\versapyx.cmd doctor
@@ -254,9 +287,22 @@ npm install
 
 </details>
 
-### 2. Launch VersaPyx Studio App (Desktop Window or Browser)
+### 2. Build & Launch Native Desktop App (or Dev Mode)
 
-**One-Click Desktop App Mode** (builds `dist/`, starts unified FastAPI + WebSocket engine on `:8420`, and launches standalone window):
+**Build the native Windows GUI `.exe` & setup installer (optional after `npm run build`):**
+
+```powershell
+# Verify Python WebView2 + frontend dist readiness
+.\.venv\Scripts\python.exe -m engine.desktop_app --check
+
+# Compile native zero-console VersaPyxStudio.exe (Windows .NET Framework C# compiler)
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /win32icon:assets\brand\versapyx.ico /out:VersaPyxStudio.exe desktop_launcher\VersaPyxStudio.cs
+
+# Optional: Build Windows installer via Inno Setup 6 (outputs/installer/VersaPyxStudio-LauncherSetup.exe)
+ISCC.exe installer\VersaPyxStudio.iss
+```
+
+**One-Click Launch** (launches `VersaPyxStudio.exe` EdgeWebView2 app or `pythonw -m engine.desktop_app`):
 
 ```powershell
 .\versapyx-app.cmd
@@ -272,7 +318,7 @@ Or run development mode with live Vite HMR:
 npm run dev
 ```
 
-To **connect Antigravity**, point your Antigravity MCP config to workspace [`.mcp.json`](./.mcp.json) (`python -m engine.mcp_server`) and click **Antigravity MCP** in the Studio header to monitor live tool sync.
+To **connect Antigravity**, point your Antigravity MCP config to workspace [`.mcp.json`](./.mcp.json) (`python -m engine.mcp_server`), then open **Antigravity MCP** in the Studio top bar and click **Run Live MCP Self-Test** to verify all `19` tools and `/ws/studio` live sync.
 
 ---
 
@@ -300,7 +346,7 @@ To **connect Antigravity**, point your Antigravity MCP config to workspace [`.mc
 # Checkpoint resume for interrupted 60-120 minute long-form renders
 .\versapyx.cmd resume --project my_longform_doc
 
-# Direct execution of any of the 205 registered skills
+# Direct execution of any of the 212 registered skills
 .\versapyx.cmd skill filmcraft-resource-budgeting --params "{\"duration_sec\": 3600, \"resolution\": \"1080p\"}"
 ```
 
@@ -309,14 +355,15 @@ To **connect Antigravity**, point your Antigravity MCP config to workspace [`.mc
 
 | Method &amp; Path | Purpose |
 | :--- | :--- |
-| `GET /api/health` | Live hardware profile, GPU/VRAM, NVENC flags & engine version |
-| `GET /api/presets` | Returns all 20 base presets, 30 style profiles & 8 color LUT specs |
-| `GET /api/skills` &amp; `POST /api/skills/{skill_id}/run` | Lists all 205 skills or invokes any skill synchronously |
-| `GET /api/media` &amp; `GET /api/search?q=...` | Scans & groups workspace media; runs semantic index search |
-| `POST /api/upload` &amp; `POST /api/plan` | Uploads raw assets & generates instant storyboard + skill/budget estimate |
-| `POST /api/voice/synthesize` | Synthesizes chunked `-16 LUFS` narration via local TTS catalog |
-| `POST /api/render` &amp; `WS /ws/jobs/{job_id}` | Queues autonomous video renders & streams live percentage progress |
-| `GET /api/projects/{id}/review` &amp; `POST /api/repurpose` | Inspects 6-pass QA diagnostics or smart-reframes exports to 9:16 / 1:1 |
+| `GET /api/health` &amp; `GET /api/system/capabilities` | Live hardware profile, GPU/VRAM, NVENC flags, tool registry & desktop software readiness |
+| `GET /api/antigravity/status` &amp; `POST /api/antigravity/test-mcp` | Live `.mcp.json` config, connected WebSocket count & live 19-tool MCP handshake self-test |
+| `GET /api/presets` &amp; `GET /api/skills` &amp; `POST /api/skills/{id}/run` | Lists all 50 presets/styles, all 212 skills, or invokes any skill synchronously |
+| `GET /api/media`, `GET /api/search?q=...` &amp; `POST /api/upload` | Scans & groups workspace media, semantic search, and raw asset upload |
+| `POST /api/plan`, `POST /api/render` &amp; `WS /ws/jobs/{job_id}` | Storyboard/budget planning, async render queuing & real-time progress streaming |
+| `POST /api/timeline/*` &amp; `WS /ws/studio` | Full post-gen NLE operations (import, split, trim, clip add/delete, undo/redo, AI copilot, render) synced with Antigravity |
+| `POST /api/ytdlp/*`, `POST /api/autoclip/*`, `POST /api/unslop/*` | URL probing/downloads, AI clip templates, UI quality audits & SaaS story video generation |
+| `GET /framecap`, `/api/framecap/*` &amp; `/api/postiz/*` | Interactive browser SRT studio sync and multi-platform Postiz social scheduling/publishing |
+| `POST /api/voice/synthesize`, `GET /api/projects/{id}/review`, `POST /api/repurpose` | Chunked local narration, 6-pass QA inspection & 9:16 / 1:1 saliency reframing |
 
 </details>
 
@@ -344,32 +391,36 @@ To **connect Antigravity**, point your Antigravity MCP config to workspace [`.mc
 
 ```text
 VersaPyx-Studio/
-├── .agents/skills/        # 205 modular skill definitions (SKILL.md + triggers + Antigravity MCP)
-├── .mcp.json              # Antigravity Studio MCP server bridge config (16 live NLE tools)
+├── .agents/skills/        # 212 modular skill definitions (SKILL.md + Antigravity MCP bridges)
+├── .mcp.json              # Antigravity Studio MCP bridge config (19 live NLE/automation tools)
 ├── agents/                # 10 autonomous domain agents (director, editor, vfx, qa...)
 ├── assets/
+│   ├── brand/             # Custom multi-res desktop app icon (versapyx.ico / versapyx_256.png)
 │   ├── luts/              # 8 deterministic Rec.709 .cube 3D LUT files
 │   ├── sfx/               # Synthesized impact, riser, and whoosh transitions
-│   └── readme/            # Multi-engine animated SVG, Blender 3D, Remotion & Manim showcases
+│   └── readme/            # Studio captures, Antigravity Control Center, SVG, Blender 3D, Remotion & Manim visuals
 ├── compositions/          # Remotion 4 + Three.Quarks + React Three Fiber video timelines
+├── desktop_launcher/      # Native Win32 GUI C# launcher source (VersaPyxStudio.cs -> VersaPyxStudio.exe)
 ├── engine/
 │   ├── clipper/           # YouTube livestream 9:16 vertical split-facecam & VTT caption engine
-│   ├── desktop_app.py     # Standalone desktop NLE launcher (FastAPI :8420 + App window)
+│   ├── desktop_app.py     # Embedded FastAPI :8420 + pywebview EdgeWebView2 desktop host
 │   ├── editorial/         # 10-factor Editorial Brain & anti-slop guardrails
-│   ├── mcp_server.py      # Two-way Antigravity stdio MCP server + live WebSocket UI sync
+│   ├── mcp_server.py      # Two-way Antigravity stdio MCP server (19 tools) + live WebSocket UI sync
 │   ├── media-intelligence/# Device metadata, multi-cam audio sync, FAISS/semantic index
-│   ├── orchestration/     # Dynamic 205-skill router, executor & 10 autonomous modes
+│   ├── orchestration/     # Dynamic 212-skill router, executor & 10 autonomous modes
 │   ├── quality/           # 6-pass automated technical & creative quality review
 │   ├── timeline/          # NLE editor (editor.py) + 254B tick/s longform checkpoint engine
-│   └── voice/             # Local-first EN/HI/Hinglish voice catalog & chunked synthesis
-├── integrations/py/       # FFmpeg NVENC, Blender 5.3, Manim, EffectCraft, Openverse, .fcproj bridge
+│   └── voice/             # Local-first ZONOS3 / Kokoro / Chatterbox / Piper EN/HI/Hinglish voice catalog
+├── installer/             # Inno Setup 6 Windows installer script (VersaPyxStudio.iss)
+├── integrations/py/       # FFmpeg, Blender 5.3, Manim, EffectCraft, ZONOS3, Lemo, Unslop, Framecap, yt-dlp, AutoClip, Postiz
 ├── presets/               # 20 production presets + 30 editorial style profiles
-├── scripts/               # Batch builders, registry generators & social upload schedulers
-├── studio/src/            # 5-Workspace React 19 + Remotion 4 Studio UI (Create, Clipper, Edit, Color, Deliver)
-├── tests/                 # Pytest end-to-end, MCP & NLE roundtrip suite + Node Playwright checks
-├── versapyx-app.cmd       # One-click desktop app launcher
+├── public/                # Web/Desktop favicon & emblem (versapyx.png)
+├── scripts/               # Icon generator, batch builders, registry generators & upload schedulers
+├── studio/src/            # 5-Workspace React 19 + Remotion 4 Studio UI + 3-Tab Antigravity Control Center
+├── tests/                 # Pytest end-to-end, desktop EXE, Playwright UI, integration & MCP test suites
+├── versapyx-app.cmd       # One-click desktop app launcher (VersaPyxStudio.exe + pythonw fallback)
 ├── versapyx.cmd           # Primary CLI entrypoint (with filmcraft.cmd alias)
-└── SKILL_REGISTRY.json    # Live registry of all 205 capabilities
+└── SKILL_REGISTRY.json    # Live registry of all 212 capabilities
 ```
 
 <br/>
@@ -381,11 +432,11 @@ VersaPyx-Studio/
 npm run typecheck
 npm run build
 
-# Node.js Multi-Engine Smoke Tests (Three.js, Three.Quarks, GSAP, PixiJS, Tweakpane, Playwright)
+# Node.js Multi-Engine Smoke Tests (Three.js, Three.Quarks, GSAP, Tweakpane, Remotion, Playwright Chromium)
 npm run test:node
 
-# Python End-to-End Pipeline, NLE & Antigravity MCP Tests
-.\.venv\Scripts\python.exe -m pytest tests\test_studio_nle_mcp.py tests\test_filmcraft2_suite.py -k "mcp or import_split or skills or multicam"
+# Full Python Desktop Software, Playwright UI, Antigravity MCP & Ecosystem Integration Suite
+.\.venv\Scripts\python.exe -m pytest tests/test_studio_e2e_polish.py tests/test_ytdlp_autoclip_postiz.py tests/test_framecap_integration.py tests/test_unslop_integration.py tests/test_zonos3_lemo_integration.py tests/test_studio_nle_mcp.py tests/test_filmcraft2_suite.py -k "not slow"
 ```
 
 <br/>

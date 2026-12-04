@@ -43,11 +43,15 @@ def enrich_motion_graphics(timeline: TimelineSpec, work_dir: Path, allow_manim: 
     """Attach concrete motion curves, staggered typography timings, and optional Manim assets."""
     moments = load_motionmaxxing_moments()
     for clip in timeline.clips:
-        easing_name = str(clip.motion_overlay.get("easing") or "snapSettle")
+        ui_craft = bool(clip.motion_overlay.get("uiCraft") or clip.motion_overlay.get("unslopMode"))
+        easing_name = str(clip.motion_overlay.get("easing") or ("editorialEase" if ui_craft else "snapSettle"))
+        if ui_craft and easing_name == "overshootPunch":
+            easing_name = "editorialEase"
+            clip.motion_overlay["easing"] = easing_name
         curve = MOTION_EASING_LIBRARY.get(easing_name, MOTION_EASING_LIBRARY["snapSettle"])
         clip.motion_overlay["curve"] = curve
         clip.motion_overlay["referenceCurvesLoaded"] = len(moments)
-        clip.motion_overlay["staggerFrames"] = 3
+        clip.motion_overlay["staggerFrames"] = 2 if ui_craft else 3
         clip.motion_overlay["safeMarginPct"] = timeline.typography.get("safeMarginPct", 7)
 
         # Optionally generate a Manim animated chart/diagram card for educational/pitch scenes

@@ -515,17 +515,68 @@ def apply_natural_edit_command(project_id: str, instruction: str, playhead_sec: 
         tl = update_timeline_global(project_id, {"aspect_ratio": "16:9"})
         return {"action": "aspect_ratio", "aspect_ratio": "16:9", "timeline": tl, "summary": "Converted active timeline canvas to 16:9 widescreen."}
 
-    # Add lower third / title
+    # Add new title card or update lower third / title
     m_title = re.search(
         r"(?:title|lower\s*third|text)\s*[:=]?\s*[\"']([^\"']+)[\"']|(?:title|lower\s*third|text)\s*[:=]\s*([^\n]+)",
         instruction,
         re.I,
     )
-    if m_title and target_clip:
+    if m_title:
         txt = (m_title.group(1) or m_title.group(2) or "").strip()
-        key = "lowerThirdTitle" if "lower" in low else "title"
-        tl = update_clip(project_id, target_clip["clip_id"], {"motion_overlay": {key: txt}})
-        return {"action": "overlay", "text": txt, "timeline": tl, "summary": f"Updated {target_clip['clip_id']} {key} to '{txt}'."}
+        if "add title" in low and txt:
+            tl = add_clip(
+                project_id,
+                asset_path=None,
+                track="V2",
+                start_sec=playhead_sec,
+                duration_sec=3.5,
+                asset_kind="synthetic",
+                overlay={"title": txt, "subtitle": "VERSAPYX STUDIO", "opacity": 1.0, "scale": 1.0},
+            )
+            return {"action": "add_title", "text": txt, "timeline": tl, "summary": f"Added title overlay '{txt}' at {playhead_sec:.2f}s."}
+        if target_clip:
+            key = "lowerThirdTitle" if "lower" in low else "title"
+            tl = update_clip(project_id, target_clip["clip_id"], {"motion_overlay": {key: txt}})
+            return {"action": "overlay", "text": txt, "timeline": tl, "summary": f"Updated {target_clip['clip_id']} {key} to '{txt}'."}
+
+    # Transition changes
+    for t_kw, t_val in (
+        ("whip", "whip-pan"),
+        ("zoom punch", "zoom-punch"),
+        ("slide", "slide-wipe"),
+        ("fade", "fade-in"),
+        ("dissolve", "cross-dissolve"),
+        ("hard cut", "hard-cut"),
+    ):
+        if t_kw in low and target_clip:
+            tl = update_clip(project_id, target_clip["clip_id"], {"transition_in": t_val})
+            return {"action": "transition", "transition": t_val, "timeline": tl, "summary": f"Applied '{t_val}' transition to {target_clip['clip_id']}."}
+
+    # Audio controls (mute / unmute / volume)
+    if "unmute" in low and target_clip:
+        tl = update_clip(project_id, target_clip["clip_id"], {"vfx": {"muted": False}})
+        return {"action": "unmute", "timeline": tl, "summary": f"Unmuted {target_clip['clip_id']} audio."}
+    if "mute" in low and target_clip:
+        tl = update_clip(project_id, target_clip["clip_id"], {"vfx": {"muted": True}})
+        return {"action": "mute", "timeline": tl, "summary": f"Muted {target_clip['clip_id']} audio."}
+    m_vol = re.search(r"volume\s*(?:to)?\s*(\d+(?:\.\d+)?)\s*(%)?", low)
+    if m_vol and target_clip:
+        val = float(m_vol.group(1))
+        vol = round(max(0.0, min(2.0, val / 100.0 if m_vol.group(2) or val > 2.0 else val)), 2)
+        tl = update_clip(project_id, target_clip["clip_id"], {"vfx": {"volume": vol}})
+        return {"action": "volume", "volume": vol, "timeline": tl, "summary": f"Set {target_clip['clip_id']} volume to {int(vol * 100)}%."}
+
+    # Quick exposure / contrast / saturation tweaks
+    if ("bright" in low or "darker" in low or "saturation" in low) and target_clip:
+        cg = dict(target_clip.get("color_grade") or {})
+        if "bright" in low:
+            cg["exposure"] = round(min(1.0, float(cg.get("exposure", 0.0)) + 0.18), 2)
+        elif "darker" in low:
+            cg["exposure"] = round(max(-1.0, float(cg.get("exposure", 0.0)) - 0.18), 2)
+        if "saturation" in low:
+            cg["saturation"] = round(min(2.0, float(cg.get("saturation", 1.0)) + 0.18), 2)
+        tl = update_clip(project_id, target_clip["clip_id"], {"color_grade": cg})
+        return {"action": "color_adjust", "timeline": tl, "summary": f"Adjusted lighting/saturation on {target_clip['clip_id']}."}
 
     if ("delete" in low or "remove" in low) and target_clip:
         tl = delete_clip(project_id, target_clip["clip_id"], ripple=("ripple" in low))

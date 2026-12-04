@@ -215,6 +215,15 @@ class VoiceEngine:
                     row["installed"] = True
                 except Exception:
                     pass
+            elif pid == "zonos3-mini":
+                from integrations.py.zonos3_client import probe_zonos3
+
+                probe = probe_zonos3()
+                row["package_installed"] = bool(probe["venv_ready"])
+                row["repo_cloned"] = bool(probe["repo_cloned"])
+                row["weights_present"] = bool(probe["weights_ready"] or probe["server_healthy"])
+                row["server_healthy"] = bool(probe["server_healthy"])
+                row["installed"] = bool(probe["venv_ready"] or probe["server_healthy"] or probe["ggml_cli_path"])
             out.append(row)
         return out
 
@@ -280,6 +289,26 @@ class VoiceEngine:
                 used_provider = "kokoro" if lang == "hi" else "windows-sapi-offline"
         elif chosen_provider == "chatterbox":
             used_provider = "kokoro" if lang in {"en", "hi"} else "windows-sapi-offline"
+
+        # 0b. Try Zyphra ZONOS3-Mini (HTTP v2 server, GGML CLI, or isolated Python 3.12 runtime)
+        if used_provider == "zonos3-mini" and not raw_wav.exists():
+            try:
+                from integrations.py.zonos3_client import synthesize_segment_zonos3
+
+                synthesize_segment_zonos3(
+                    text=spoken_text,
+                    out_wav=raw_wav,
+                    language=lang,
+                    speaker_ref_wav=speaker_ref_wav,
+                    consent_verified=consent_verified,
+                )
+                if abs(spd - 1.0) > 0.02:
+                    tempo_mult = max(0.85, min(1.25, spd))
+            except Exception as exc:
+                import warnings
+
+                warnings.warn(f"ZONOS3-Mini synthesis unavailable/failed, falling back: {exc!r}", RuntimeWarning)
+                used_provider = "kokoro" if lang in {"en", "hi"} else "windows-sapi-offline"
 
         # 1. Try Kokoro local neural TTS if chosen and available
         if used_provider == "kokoro" and not raw_wav.exists():

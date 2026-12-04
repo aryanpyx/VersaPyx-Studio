@@ -177,3 +177,10 @@ class AutonomousEditorialBrain:
             prev_motion = m
             prev_asset = ap
         return warnings
+
+    @staticmethod
+    def validate_promo_unslop_rules(timeline_dict: dict[str, Any]) -> dict[str, Any]:
+        """Run HeyDamir Unslop UI/copy/palette audit against product/site promo timelines."""
+        from integrations.py.unslop_bridge import audit_promo_timeline
+
+        return audit_promo_timeline(timeline_dict)

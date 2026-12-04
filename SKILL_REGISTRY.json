@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
-  "total_skills": 205,
+  "total_skills": 212,
   "core_1_0_count": 14,
   "specialized_2_0_count": 150,
-  "upstream_count": 41,
+  "upstream_count": 48,
   "skills": [
     {
       "id": "filmcraft-master-director",
@@ -1856,6 +1856,55 @@
       "category": "EXTERNAL-UPSTREAM",
       "origin": "versapyx-studio",
       "skill_path": ".agents/skills/versapyx-mcp-bridge/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "lemo-opuscar",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/lemo-opuscar/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "zonos3-mini",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/zonos3-mini/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "unslop",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/unslop/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "framecap",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/framecap/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "yt-dlp",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/yt-dlp/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "autoclip",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/autoclip/SKILL.md",
+      "status": "registered"
+    },
+    {
+      "id": "postiz",
+      "category": "EXTERNAL-UPSTREAM",
+      "origin": "upstream-repo",
+      "skill_path": ".agents/skills/postiz/SKILL.md",
       "status": "registered"
     },
     {

@@ -21,7 +21,10 @@ const ClipVisual: React.FC<{
   durationFrames: number;
   transitionFrames: number;
   isFirst: boolean;
-}> = ({ clip, palette, assetBaseUrl, durationFrames, transitionFrames, isFirst }) => {
+  exposureBoost?: number;
+  muteVideoAudio?: boolean;
+  voGain?: number;
+}> = ({ clip, palette, assetBaseUrl, durationFrames, transitionFrames, isFirst, exposureBoost = 0, muteVideoAudio = true, voGain = 1 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const src =
@@ -74,7 +77,7 @@ const ClipVisual: React.FC<{
 
   // Live color preview approximation in Player so NLE color panel sliders respond immediately
   const cg = clip.color_grade || {};
-  const exp = Number(cg.exposure ?? 0);
+  const exp = Number(cg.exposure ?? 0) + exposureBoost;
   const con = Number(cg.contrast ?? 1);
   const sat = Number(cg.saturation ?? 1);
   const temp = Number(cg.temperature ?? 0);
@@ -102,7 +105,8 @@ const ClipVisual: React.FC<{
           src={src}
           startFrom={Math.max(0, Math.round((clip.source_in_sec || 0) * fps))}
           playbackRate={Math.max(0.25, Math.min(4, Number(clip.speed || 1)))}
-          muted
+          muted={muteVideoAudio || Boolean((clip.vfx as Record<string, unknown> | undefined)?.muted)}
+          volume={Math.max(0, Math.min(1, Number((clip.vfx as Record<string, unknown> | undefined)?.volume ?? 1) * voGain))}
           style={{
             width: "100%",
             height: "100%",
@@ -156,9 +160,13 @@ export const FilmCraftMaster: React.FC<TimelineProps> = (props) => {
   const { fps, width, height } = useVideoConfig();
   const nowSec = frame / fps;
 
-  const audioSrc =
-    resolveMediaSrc(props.preparedAudioPath, props.assetBaseUrl) ||
-    resolveMediaSrc(props.music_path, props.assetBaseUrl);
+  const preparedAudioSrc = resolveMediaSrc(props.prepared_audio_url || props.preparedAudioPath, props.assetBaseUrl);
+  const musicSrc = resolveMediaSrc(props.music_url || props.music_path, props.assetBaseUrl);
+  const voiceoverSrc = resolveMediaSrc(props.voiceover_url || props.voiceover_path, props.assetBaseUrl);
+  const exposureBoost = Number(props.vfx_global?.exposureBoost ?? 0);
+  const captionScale = Number(props.vfx_global?.captionScale ?? 1);
+  const voGain = Number(props.audio_mix?.voGain ?? 1);
+  const musicGain = Number(props.audio_mix?.musicGain ?? 0.55);
 
   const activeClip = props.clips.find(
     (c) => nowSec >= c.start_sec && nowSec <= c.start_sec + c.duration_sec
@@ -180,6 +188,9 @@ export const FilmCraftMaster: React.FC<TimelineProps> = (props) => {
               durationFrames={durFrames}
               transitionFrames={clip.transition_frames || 10}
               isFirst={idx === 0}
+              exposureBoost={exposureBoost}
+              muteVideoAudio={Boolean(preparedAudioSrc || voiceoverSrc)}
+              voGain={voGain}
             />
             <MotionOverlays
               overlay={clip.motion_overlay || {}}
@@ -187,7 +198,7 @@ export const FilmCraftMaster: React.FC<TimelineProps> = (props) => {
               typography={props.typography || {}}
               durationFrames={durFrames}
               brandName={props.brand_name || "FilmCraft"}
-              logoPath={props.logo_path}
+              logoPath={props.logo_url || props.logo_path}
               assetBaseUrl={props.assetBaseUrl}
               aspectRatio={props.aspect_ratio || "16:9"}
             />
@@ -214,9 +225,17 @@ export const FilmCraftMaster: React.FC<TimelineProps> = (props) => {
         typography={props.typography || {}}
         aspectRatio={props.aspect_ratio || "16:9"}
         hasLowerThird={hasLowerThird}
+        captionScale={captionScale}
       />
 
-      {audioSrc && <Audio src={audioSrc} />}
+      {preparedAudioSrc ? (
+        <Audio src={preparedAudioSrc} />
+      ) : (
+        <>
+          {musicSrc && <Audio src={musicSrc} volume={Math.max(0, Math.min(1, musicGain))} />}
+          {voiceoverSrc && <Audio src={voiceoverSrc} volume={Math.max(0, Math.min(1, voGain))} />}
+        </>
+      )}
     </AbsoluteFill>
   );
 };

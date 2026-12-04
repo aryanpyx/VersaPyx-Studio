@@ -1,5 +1,12 @@
-import React, { useState } from "react";
-import { CheckCircle2, Download, MonitorPlay, ShieldCheck, Sliders, Sparkles, Volume2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Calendar, CheckCircle2, Download, MonitorPlay, Send, Settings, ShieldCheck, Sliders, Sparkles, Volume2 } from "lucide-react";
+import {
+  fetchPostizIntegrations,
+  fetchPostizPosts,
+  fetchPostizStatus,
+  publishPostizPost,
+  savePostizConfig,
+} from "../api";
 
 interface AudioDeliverPanelProps {
   projectId: string | null;
@@ -36,6 +43,37 @@ export const AudioDeliverPanel: React.FC<AudioDeliverPanelProps> = ({
 }) => {
   const [voMute, setVoMute] = useState(false);
   const [musicMute, setMusicMute] = useState(false);
+  const [postizStatus, setPostizStatus] = useState<any | null>(null);
+  const [postizChannels, setPostizChannels] = useState<any[]>([]);
+  const [selectedProviders, setSelectedProviders] = useState<string[]>(["youtube", "instagram"]);
+  const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>([]);
+  const [postizUrl, setPostizUrl] = useState("https://api.postiz.com");
+  const [postizKey, setPostizKey] = useState("");
+  const [showPostizConfig, setShowPostizConfig] = useState(false);
+  const [postCaption, setPostCaption] = useState("Edited inside VersaPyx Studio.");
+  const [postType, setPostType] = useState<"draft" | "schedule" | "now">("draft");
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [postMsg, setPostMsg] = useState("");
+  const [recentBundles, setRecentBundles] = useState<any[]>([]);
+
+  const reloadPostiz = () => {
+    fetchPostizStatus(false)
+      .then((s) => {
+        setPostizStatus(s);
+        if (s?.base_url) setPostizUrl(s.base_url);
+      })
+      .catch(() => {});
+    fetchPostizIntegrations()
+      .then((res) => setPostizChannels(res.integrations || []))
+      .catch(() => {});
+    fetchPostizPosts()
+      .then((res) => setRecentBundles(res.local_bundles || []))
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    reloadPostiz();
+  }, []);
 
   const voGain = Number(audioMix?.voGain ?? 1.0);
   const musicGain = Number(audioMix?.musicGain ?? 0.58);
@@ -236,6 +274,142 @@ export const AudioDeliverPanel: React.FC<AudioDeliverPanelProps> = ({
               <CheckCircle2 size={13} /> Last Master: <code>{outputPath.split(/[\\/]/).pop()}</code>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Postiz Multi-Channel Social Publishing & Scheduler */}
+      <div className="card" style={{ marginBottom: 0, gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+          <strong style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
+            <Send size={14} color="#38bdf8" /> POSTIZ SOCIAL PUBLISH &amp; SCHEDULER
+          </strong>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 11, color: postizStatus?.api_key_configured ? "#4cc38a" : "#94a3b8" }}>
+              {postizStatus?.api_key_configured ? `Connected (${postizStatus.base_url})` : "Offline Bundle Mode (or connect Postiz API Key)"}
+            </span>
+            <button className="btn btn-icon" onClick={() => setShowPostizConfig((v) => !v)}>
+              <Settings size={12} /> Configure Postiz
+            </button>
+          </div>
+        </div>
+
+        {showPostizConfig && (
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, padding: 10, borderRadius: 8, background: "#141415", border: "1px solid rgba(237,237,237,0.08)" }}>
+            <input className="input" value={postizUrl} onChange={(e) => setPostizUrl(e.target.value)} placeholder="https://api.postiz.com or http://localhost:4007/api" />
+            <input className="input" type="password" value={postizKey} onChange={(e) => setPostizKey(e.target.value)} placeholder="Postiz API key (POSTIZ_API_KEY)" />
+            <button
+              className="btn btn-primary"
+              onClick={async () => {
+                const updated = await savePostizConfig(postizUrl, postizKey);
+                setPostizStatus(updated);
+                setPostMsg(`Saved Postiz endpoint (${updated.base_url})`);
+                setShowPostizConfig(false);
+                reloadPostiz();
+              }}
+            >
+              Save Connection
+            </button>
+          </div>
+        )}
+
+        <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 12 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <textarea
+              className="input"
+              rows={2}
+              value={postCaption}
+              onChange={(e) => setPostCaption(e.target.value)}
+              placeholder="Write social caption & hashtags for YouTube / Instagram / TikTok / X..."
+              style={{ resize: "vertical" }}
+            />
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              {postizChannels.length > 0
+                ? postizChannels.map((ch: any) => {
+                    const active = selectedChannelIds.includes(ch.id);
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        className={`btn btn-icon ${active ? "btn-primary" : ""}`}
+                        onClick={() =>
+                          setSelectedChannelIds((prev) =>
+                            prev.includes(ch.id) ? prev.filter((x) => x !== ch.id) : [...prev, ch.id]
+                          )
+                        }
+                      >
+                        {ch.name} ({ch.identifier})
+                      </button>
+                    );
+                  })
+                : ["youtube", "instagram", "tiktok", "x", "linkedin", "threads", "bluesky"].map((prov) => {
+                    const active = selectedProviders.includes(prov);
+                    return (
+                      <button
+                        key={prov}
+                        type="button"
+                        className={`btn btn-icon ${active ? "btn-primary" : ""}`}
+                        onClick={() =>
+                          setSelectedProviders((prev) =>
+                            prev.includes(prov) ? (prev.length > 1 ? prev.filter((p) => p !== prov) : prev) : [...prev, prov]
+                          )
+                        }
+                      >
+                        {prov}
+                      </button>
+                    );
+                  })}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "130px 1fr", gap: 8 }}>
+              <select className="select" value={postType} onChange={(e) => setPostType(e.target.value as "draft" | "schedule" | "now")}>
+                <option value="draft">Save Draft</option>
+                <option value="schedule">Schedule Slot</option>
+                <option value="now">Publish Now</option>
+              </select>
+              <input
+                className="input"
+                type="datetime-local"
+                disabled={postType !== "schedule"}
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+              />
+            </div>
+            <button
+              className="btn btn-primary"
+              disabled={!postCaption.trim()}
+              onClick={async () => {
+                try {
+                  const res = await publishPostizPost({
+                    content: postCaption,
+                    media_paths: outputPath ? [outputPath] : [],
+                    integration_ids: selectedChannelIds.length > 0 ? selectedChannelIds : undefined,
+                    provider_types: selectedProviders,
+                    publish_type: postType,
+                    scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
+                    title: projectId || "VersaPyx Video",
+                  });
+                  setPostMsg(
+                    res.mode === "live"
+                      ? `Published via Postiz API (${postType})`
+                      : `Saved offline Postiz DTO bundle (${res.bundle_path?.split(/[\\/]/).pop() || "ready"})`
+                  );
+                  reloadPostiz();
+                } catch (err) {
+                  setPostMsg(`Postiz publish failed: ${String(err)}`);
+                }
+              }}
+            >
+              <Calendar size={13} /> {outputPath ? "Send Master Video to Postiz" : "Create Postiz Social Bundle"}
+            </button>
+            {postMsg && <div style={{ fontSize: 11, color: "#4cc38a" }}>{postMsg}</div>}
+            {recentBundles.length > 0 && (
+              <div style={{ fontSize: 10.5, color: "#94a3b8" }}>
+                Queued offline bundles: {recentBundles.length} (outputs/postiz_drafts)
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

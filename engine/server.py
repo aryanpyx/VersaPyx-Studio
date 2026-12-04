@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import shutil
 import threading
@@ -11,7 +12,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -49,23 +50,25 @@ from integrations.py.fcproj_bridge import launch_in_filmcraft_desktop
 from integrations.py.openverse_client import OpenverseClient
 from presets import load_all_presets, load_style_profiles_30
 
-app = FastAPI(title="VersaPyx Studio Autonomous API", version="2.0.0")
+STUDIO_CLIENTS: set[WebSocket] = set()
+STUDIO_EVENTS: list[dict[str, Any]] = []
+EVENT_LOOP: asyncio.AbstractEventLoop | None = None
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    global EVENT_LOOP
+    EVENT_LOOP = asyncio.get_running_loop()
+    yield
+
+
+app = FastAPI(title="VersaPyx Studio Autonomous API", version="2.0.0", lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-STUDIO_CLIENTS: set[WebSocket] = set()
-STUDIO_EVENTS: list[dict[str, Any]] = []
-EVENT_LOOP: asyncio.AbstractEventLoop | None = None
-
-
-@app.on_event("startup")
-async def _capture_loop() -> None:
-    global EVENT_LOOP
-    EVENT_LOOP = asyncio.get_running_loop()
 
 
 def _broadcast_studio_event(payload: dict[str, Any]) -> None:
@@ -390,7 +393,7 @@ def stream_media_file(path: str) -> FileResponse:
     if not p.is_absolute():
         p = ROOT_DIR / path
     p = p.resolve()
-    if not p.exists() or not str(p).startswith(str(ROOT_DIR.resolve())):
+    if not p.exists() or not p.is_relative_to(ROOT_DIR.resolve()):
         raise HTTPException(status_code=404, detail="Media file not found")
     return FileResponse(str(p))
 
@@ -401,6 +404,8 @@ def get_project_review(project_id: str) -> dict[str, Any]:
     rev_path = proj_dir / "six_pass_review.json"
     if rev_path.exists():
         return json.loads(rev_path.read_text(encoding="utf-8"))
+    if not (proj_dir / "project.json").exists() or not (proj_dir / "timeline.json").exists():
+        raise HTTPException(status_code=404, detail=f"Project '{project_id}' master or timeline not rendered yet")
     pjson = json.loads((proj_dir / "project.json").read_text(encoding="utf-8"))
     from engine.models import TimelineSpec
     tl = TimelineSpec(**json.loads((proj_dir / "timeline.json").read_text(encoding="utf-8")))
@@ -415,7 +420,7 @@ def open_desktop(project_id: str) -> dict[str, Any]:
 @app.get("/api/download")
 def download_output(path: str) -> FileResponse:
     p = Path(path).resolve()
-    if not p.exists() or not str(p).startswith(str(ROOT_DIR.resolve())):
+    if not p.exists() or not p.is_relative_to(ROOT_DIR.resolve()):
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(str(p), filename=p.name)
 
@@ -456,15 +461,36 @@ def _to_preview_url(p: Path) -> str | None:
     return f"/api/media/file?path={rel}"
 
 
+def _resolve_preview_field(raw: Any) -> str | None:
+    if not raw:
+        return None
+    raw_str = str(raw).strip()
+    if raw_str.startswith(("http://", "https://", "/files/", "/api/")):
+        return raw_str
+    p = Path(raw_str)
+    if not p.is_absolute():
+        p = ROOT_DIR / raw_str
+    return _to_preview_url(p) or f"/api/media/file?path={p.as_posix()}"
+
+
 def _enrich_timeline_urls(tl: dict[str, Any]) -> dict[str, Any]:
     out = dict(tl)
     out["assetBaseUrl"] = "/api/media"
+    for src_key, url_key in (
+        ("music_path", "music_url"),
+        ("voiceover_path", "voiceover_url"),
+        ("logo_path", "logo_url"),
+        ("preparedAudioPath", "prepared_audio_url"),
+    ):
+        resolved = _resolve_preview_field(out.get(src_key))
+        if resolved:
+            out[url_key] = resolved
     enriched_clips = []
     for c in list(out.get("clips") or []):
         cc = dict(c)
         raw = cc.get("preparedSegmentPath") or cc.get("asset_path")
         if raw and not cc.get("preview_url"):
-            cc["preview_url"] = _to_preview_url(Path(str(raw))) or f"/api/media/file?path={Path(str(raw)).as_posix()}"
+            cc["preview_url"] = _resolve_preview_field(raw)
         enriched_clips.append(cc)
     out["clips"] = enriched_clips
     return out
@@ -559,12 +585,44 @@ def get_studio_active() -> dict[str, Any]:
                 pass
     mcp_cfg_path = ROOT_DIR / ".mcp.json"
     mcp_cfg = json.loads(mcp_cfg_path.read_text(encoding="utf-8")) if mcp_cfg_path.exists() else {}
+    try:
+        from engine.mcp_server import mcp as mcp_instance
+
+        mcp_tools = [t.name for t in getattr(mcp_instance, "_tool_manager", None).list_tools()] if hasattr(mcp_instance, "_tool_manager") else []
+    except Exception:
+        mcp_tools = []
+    if not mcp_tools:
+        mcp_tools = [
+            "studio_status",
+            "list_projects_and_media",
+            "list_presets_and_skills",
+            "run_skill",
+            "generate_full_video",
+            "clip_youtube_shorts",
+            "ytdlp_media_tool",
+            "autoclip_video_tool",
+            "postiz_social_publish",
+            "import_video_to_nle",
+            "timeline_inspect",
+            "timeline_split_clip",
+            "timeline_trim_clip",
+            "timeline_update_clip",
+            "timeline_add_clip",
+            "timeline_delete_clip",
+            "timeline_natural_edit",
+            "timeline_undo_redo",
+            "render_edited_video",
+        ]
+    skill_reg = load_skill_registry()
     return {
         "active_project_id": pid,
         "timeline": tl,
         "project": proj,
         "mcp_config": mcp_cfg,
         "mcp_command": f'"{(ROOT_DIR / ".venv" / "Scripts" / "python.exe").as_posix()}" -m engine.mcp_server',
+        "mcp_tools": mcp_tools,
+        "mcp_tool_count": len(mcp_tools),
+        "total_skills": skill_reg.get("total_skills", 212),
         "recent_events": STUDIO_EVENTS[-12:],
     }
 
@@ -596,14 +654,19 @@ def api_import_video_timeline(req: ImportVideoRequest) -> dict[str, Any]:
     src = Path(req.video_path)
     if not src.is_absolute():
         src = ROOT_DIR / req.video_path
-    tl = _enrich_timeline_urls(
-        import_video_to_timeline(
-            video_path=src,
-            project_id=req.project_id,
-            auto_split_scenes=req.auto_split_scenes,
-            preset_id=req.preset_id,
+    try:
+        tl = _enrich_timeline_urls(
+            import_video_to_timeline(
+                video_path=src,
+                project_id=req.project_id,
+                auto_split_scenes=req.auto_split_scenes,
+                preset_id=req.preset_id,
+            )
         )
-    )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     _broadcast_studio_event({"type": "timeline_updated", "project_id": tl["project_id"], "timeline": tl, "source": "studio"})
     return {"project_id": tl["project_id"], "timeline": tl}
 
@@ -796,6 +859,410 @@ def api_restore_video(req: RestoreRequest) -> dict[str, Any]:
     res = restore_footage_conservative(req.input_path, upscale_to_1080p=req.upscale_to_1080p, deinterlace=req.deinterlace)
     res["output_url"] = _to_preview_url(Path(res["output_path"]))
     return res
+
+
+@app.post("/api/unslop/audit")
+def api_unslop_audit(payload: dict[str, Any]) -> dict[str, Any]:
+    return execute_skill("unslop", {"action": "audit", **payload})
+
+
+@app.post("/api/unslop/snapshot")
+def api_unslop_snapshot(payload: dict[str, Any]) -> dict[str, Any]:
+    return execute_skill("unslop", {"action": "snapshot", **payload})
+
+
+@app.post("/api/unslop/story")
+def api_unslop_story(payload: dict[str, Any]) -> dict[str, Any]:
+    return execute_skill("unslop", {"action": "story", **payload})
+
+
+@app.get("/framecap")
+def serve_framecap_studio() -> FileResponse:
+    from integrations.py.framecap_bridge import FRAMECAP_HTML
+
+    if not FRAMECAP_HTML.exists():
+        raise HTTPException(status_code=404, detail="Framecap_Caption_Studio.html not installed")
+    return FileResponse(str(FRAMECAP_HTML), media_type="text/html")
+
+
+@app.get("/api/framecap/status")
+def api_framecap_status() -> dict[str, Any]:
+    from integrations.py.framecap_bridge import probe_framecap
+
+    return probe_framecap()
+
+
+@app.get("/api/framecap/export-srt/{project_id}")
+def api_framecap_export_srt(project_id: str) -> Response:
+    from integrations.py.framecap_bridge import export_project_srt_for_framecap
+
+    try:
+        res = export_project_srt_for_framecap(project_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return Response(
+        content=res["srt_text"],
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{project_id}_captions.srt"'},
+    )
+
+
+@app.post("/api/framecap/import-srt")
+def api_framecap_import_srt(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.framecap_bridge import import_framecap_srt_to_project
+
+    project_id = str(payload.get("project_id") or "").strip()
+    srt_src = payload.get("srt_text") or payload.get("srt_path") or ""
+    if not project_id or not srt_src:
+        raise HTTPException(status_code=422, detail="project_id and srt_text or srt_path are required")
+    res = import_framecap_srt_to_project(project_id, srt_src)
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "source": "framecap"})
+    return res
+
+
+# ── yt-dlp, AutoClip, and Postiz Integration Endpoints ───────────────────────
+
+@app.get("/api/ytdlp/status")
+def api_ytdlp_status() -> dict[str, Any]:
+    from integrations.py.ytdlp_bridge import probe_ytdlp
+
+    return probe_ytdlp()
+
+
+@app.post("/api/ytdlp/probe-url")
+def api_ytdlp_probe_url(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.ytdlp_bridge import extract_media_info
+
+    url = str(payload.get("url") or "").strip()
+    if not url:
+        raise HTTPException(status_code=422, detail="url is required")
+    try:
+        return extract_media_info(
+            url,
+            include_formats=bool(payload.get("include_formats", True)),
+            cookies_from_browser=payload.get("cookies_from_browser"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"yt-dlp probe failed: {exc}") from exc
+
+
+@app.post("/api/ytdlp/download")
+def api_ytdlp_download(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.ytdlp_bridge import download_media
+
+    url = str(payload.get("url") or "").strip()
+    if not url:
+        raise HTTPException(status_code=422, detail="url is required")
+
+    if payload.get("async_job"):
+        job_id = f"ytdl_{uuid.uuid4().hex[:8]}"
+        with JOBS_LOCK:
+            JOBS[job_id] = {
+                "job_id": job_id,
+                "status": "queued",
+                "progress": 5,
+                "message": "Queued yt-dlp media download",
+                "cancelled": False,
+                "request": payload,
+                "result": None,
+                "error": None,
+            }
+
+        def worker() -> None:
+            try:
+                with JOBS_LOCK:
+                    JOBS[job_id]["status"] = "running"
+                    JOBS[job_id]["progress"] = 25
+                    JOBS[job_id]["message"] = "Downloading media & subtitles via yt-dlp..."
+                res = download_media(
+                    url,
+                    output_dir=payload.get("output_dir"),
+                    format_spec=payload.get("format_spec"),
+                    audio_only=bool(payload.get("audio_only", False)),
+                    write_subtitles=bool(payload.get("write_subtitles", True)),
+                    subtitle_langs=payload.get("subtitle_langs"),
+                    cookies_from_browser=payload.get("cookies_from_browser"),
+                    max_height=int(payload.get("max_height", 1080)),
+                )
+                if res.get("output_path"):
+                    res["preview_url"] = _to_preview_url(Path(res["output_path"]))
+                _broadcast_studio_event({"type": "media_downloaded", "result": res, "source": "yt-dlp"})
+                with JOBS_LOCK:
+                    JOBS[job_id]["status"] = "completed"
+                    JOBS[job_id]["progress"] = 100
+                    JOBS[job_id]["message"] = f"Downloaded {Path(res['output_path']).name}"
+                    JOBS[job_id]["result"] = res
+            except Exception as exc:
+                with JOBS_LOCK:
+                    JOBS[job_id]["status"] = "failed"
+                    JOBS[job_id]["error"] = str(exc)
+                    JOBS[job_id]["message"] = f"Error: {exc}"
+
+        threading.Thread(target=worker, daemon=True).start()
+        return {"job_id": job_id}
+
+    try:
+        res = download_media(
+            url,
+            output_dir=payload.get("output_dir"),
+            format_spec=payload.get("format_spec"),
+            audio_only=bool(payload.get("audio_only", False)),
+            write_subtitles=bool(payload.get("write_subtitles", True)),
+            subtitle_langs=payload.get("subtitle_langs"),
+            cookies_from_browser=payload.get("cookies_from_browser"),
+            max_height=int(payload.get("max_height", 1080)),
+        )
+        if res.get("output_path"):
+            res["preview_url"] = _to_preview_url(Path(res["output_path"]))
+        return res
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"yt-dlp download failed: {exc}") from exc
+
+
+@app.get("/api/autoclip/status")
+def api_autoclip_status() -> dict[str, Any]:
+    from integrations.py.autoclip_bridge import list_autoclip_catalog, probe_autoclip
+
+    return {**probe_autoclip(), **list_autoclip_catalog()}
+
+
+@app.post("/api/autoclip/prepare")
+def api_autoclip_prepare(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.autoclip_bridge import prepare_autoclip_media
+
+    source = str(payload.get("source") or "").strip()
+    if not source:
+        raise HTTPException(status_code=422, detail="source is required")
+    try:
+        return prepare_autoclip_media(
+            source,
+            name=payload.get("name"),
+            srt_path=payload.get("srt_path"),
+            browser=payload.get("browser"),
+            transcribe=bool(payload.get("transcribe", False)),
+            extract_keyframes=bool(payload.get("extract_keyframes", False)),
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/autoclip/render")
+def api_autoclip_render(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.autoclip_bridge import autoclip_local_produce, render_autoclip_plan
+
+    def _enrich(res: dict[str, Any]) -> dict[str, Any]:
+        for item in res.get("outputs", []):
+            if item.get("video_path"):
+                item["preview_url"] = _to_preview_url(Path(item["video_path"]))
+            if item.get("cover_path"):
+                item["cover_url"] = _to_preview_url(Path(item["cover_path"]))
+        _broadcast_studio_event({"type": "autoclip_rendered", "result": res, "source": "autoclip"})
+        return res
+
+    if payload.get("project_id") and payload.get("clips"):
+        try:
+            res = render_autoclip_plan(
+                str(payload["project_id"]),
+                list(payload["clips"]),
+                platforms=payload.get("platforms"),
+                template=payload.get("template"),
+                subtitles=bool(payload.get("subtitles", True)),
+                brand_outro=bool(payload.get("brand_outro", False)),
+                export_kits=bool(payload.get("export_kits", True)),
+            )
+            return _enrich(res)
+        except (ValueError, FileNotFoundError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    source = str(payload.get("source") or "").strip()
+    if not source:
+        raise HTTPException(status_code=422, detail="source or (project_id + clips) is required")
+    try:
+        res = autoclip_local_produce(
+            source,
+            platforms=payload.get("platforms"),
+            template=payload.get("template"),
+            srt_path=payload.get("srt_path"),
+            clips=payload.get("clips"),
+            clip_count=int(payload.get("clip_count", 2)),
+            subtitles=bool(payload.get("subtitles", True)),
+            brand_outro=bool(payload.get("brand_outro", False)),
+            export_kits=bool(payload.get("export_kits", True)),
+            name=payload.get("name"),
+            transcribe=bool(payload.get("transcribe", False)),
+        )
+        return _enrich(res)
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/postiz/status")
+def api_postiz_status(check_live: bool = False) -> dict[str, Any]:
+    from integrations.py.postiz_bridge import probe_postiz
+
+    return probe_postiz(check_live=check_live)
+
+
+@app.post("/api/postiz/config")
+def api_postiz_config(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.postiz_bridge import save_postiz_config
+
+    return save_postiz_config(payload.get("base_url"), payload.get("api_key"))
+
+
+@app.get("/api/postiz/integrations")
+def api_postiz_integrations(group: str | None = None) -> dict[str, Any]:
+    from integrations.py.postiz_bridge import list_postiz_integrations
+
+    try:
+        return list_postiz_integrations(group=group)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Postiz integrations fetch failed: {exc}") from exc
+
+
+@app.get("/api/postiz/posts")
+def api_postiz_posts(start_date: str | None = None, end_date: str | None = None) -> dict[str, Any]:
+    from integrations.py.postiz_bridge import list_postiz_posts
+
+    return list_postiz_posts(start_date=start_date, end_date=end_date)
+
+
+@app.post("/api/postiz/publish")
+def api_postiz_publish(payload: dict[str, Any]) -> dict[str, Any]:
+    from integrations.py.postiz_bridge import publish_or_schedule_post
+
+    content = str(payload.get("content") or "").strip()
+    if not content:
+        raise HTTPException(status_code=422, detail="content is required")
+    try:
+        res = publish_or_schedule_post(
+            content,
+            media_paths=payload.get("media_paths"),
+            integration_ids=payload.get("integration_ids"),
+            provider_types=payload.get("provider_types"),
+            publish_type=str(payload.get("publish_type") or "draft"),
+            scheduled_at=payload.get("scheduled_at"),
+            short_link=bool(payload.get("short_link", False)),
+            title=payload.get("title"),
+            tags=payload.get("tags"),
+        )
+        _broadcast_studio_event({"type": "postiz_published", "result": res, "source": "postiz"})
+        return res
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Postiz publish failed: {exc}") from exc
+
+
+@app.delete("/api/postiz/posts/{post_id}")
+def api_postiz_delete(post_id: str) -> dict[str, Any]:
+    from integrations.py.postiz_bridge import delete_postiz_post
+
+    try:
+        return delete_postiz_post(post_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Postiz delete failed: {exc}") from exc
+
+
+# ── Live Antigravity Connection Diagnostics & Software Capabilities ──────────
+
+@app.get("/api/antigravity/status")
+def api_antigravity_status() -> dict[str, Any]:
+    mcp_cfg_path = ROOT_DIR / ".mcp.json"
+    mcp_cfg = json.loads(mcp_cfg_path.read_text(encoding="utf-8")) if mcp_cfg_path.exists() else {}
+    from engine.mcp_server import mcp as mcp_instance
+
+    tool_names = [t.name for t in getattr(mcp_instance, "_tool_manager", None).list_tools()] if hasattr(mcp_instance, "_tool_manager") else []
+    skill_reg = load_skill_registry()
+    py_exe = (ROOT_DIR / ".venv" / "Scripts" / "python.exe").as_posix()
+    global_cfg = {
+        "mcpServers": {
+            "versapyx-studio": {
+                "command": py_exe,
+                "args": ["-m", "engine.mcp_server"],
+                "env": {"PYTHONPATH": ROOT_DIR.as_posix()},
+            }
+        }
+    }
+    return {
+        "connected_clients": len(STUDIO_CLIENTS),
+        "mcp_config_path": str(mcp_cfg_path),
+        "mcp_config_exists": mcp_cfg_path.is_file(),
+        "mcp_config": mcp_cfg,
+        "global_mcp_config": global_cfg,
+        "mcp_tools": tool_names,
+        "mcp_tool_count": len(tool_names),
+        "total_skills": skill_reg.get("total_skills", 212),
+        "active_project_id": get_active_project_id(),
+        "desktop_exe": str(ROOT_DIR / "VersaPyxStudio.exe") if (ROOT_DIR / "VersaPyxStudio.exe").is_file() else None,
+        "recent_events": STUDIO_EVENTS[-15:],
+    }
+
+
+@app.post("/api/antigravity/test-mcp")
+async def api_antigravity_test_mcp() -> dict[str, Any]:
+    import time
+    from engine.mcp_server import mcp as mcp_instance, studio_status
+
+    t0 = time.perf_counter()
+    tools = await mcp_instance.list_tools()
+    status_res = studio_status()
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    reg = load_skill_registry()
+    payload = {
+        "ok": len(tools) >= 19,
+        "latency_ms": latency_ms,
+        "tool_count": len(tools),
+        "tools": [t.name for t in tools],
+        "skill_count": reg.get("total_skills", 212),
+        "active_project": status_res.get("active_project"),
+        "hardware": status_res.get("hardware", {}).get("preferred_video_encoder"),
+    }
+    _broadcast_studio_event(
+        {
+            "type": "antigravity_self_test",
+            "source": "antigravity-mcp",
+            "summary": f"Antigravity MCP Verified ({len(tools)} tools, {latency_ms}ms)",
+        }
+    )
+    return payload
+
+
+@app.get("/api/system/capabilities")
+def api_system_capabilities() -> dict[str, Any]:
+    hw = detect_hardware().to_dict()
+    tool_reg_path = ROOT_DIR / "TOOL_REGISTRY.json"
+    tools = json.loads(tool_reg_path.read_text(encoding="utf-8")).get("tools", {}) if tool_reg_path.exists() else {}
+    skill_reg = load_skill_registry()
+    has_pywebview = False
+    try:
+        import webview  # noqa: F401
+        has_pywebview = True
+    except Exception:
+        pass
+    return {
+        "software": {
+            "name": "VersaPyx Studio",
+            "version": "2.0.0",
+            "desktop_exe": str(ROOT_DIR / "VersaPyxStudio.exe") if (ROOT_DIR / "VersaPyxStudio.exe").is_file() else None,
+            "installer_exe": str(ROOT_DIR / "outputs" / "installer" / "VersaPyxStudio-LauncherSetup.exe")
+            if (ROOT_DIR / "outputs" / "installer" / "VersaPyxStudio-LauncherSetup.exe").is_file()
+            else None,
+            "pywebview_ready": has_pywebview,
+        },
+        "hardware": hw,
+        "skills_total": skill_reg.get("total_skills", 212),
+        "presets_count": len(load_all_presets()),
+        "style_profiles_count": len(load_style_profiles_30()),
+        "color_presets_count": len(COLOR_PRESET_SPECS),
+        "tools": tools,
+    }
 
 
 # Serve built standalone Studio frontend when `dist/` is present

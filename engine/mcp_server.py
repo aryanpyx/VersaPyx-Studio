@@ -114,7 +114,7 @@ def list_projects_and_media() -> dict[str, Any]:
 
 @mcp.tool()
 def list_presets_and_skills(query: str = "") -> dict[str, Any]:
-    """Search VersaPyx's 50 production presets/style profiles and 204 AI skills."""
+    """Search VersaPyx's 50 production presets/style profiles and all registered AI skills."""
     q = query.strip().lower()
     presets = [p for p in list_preset_summaries() if (not q or q in p["id"].lower() or q in p["name"].lower() or q in p.get("category", "").lower())]
     skills_reg = load_skill_registry()
@@ -123,12 +123,12 @@ def list_presets_and_skills(query: str = "") -> dict[str, Any]:
         for s in skills_reg.get("skills", [])
         if not q or q in s["id"].lower() or q in s.get("description", "").lower() or q in s.get("category", "").lower()
     ]
-    return {"presets": presets[:30], "skills": skills[:40], "total_skills": skills_reg.get("total_skills", 204)}
+    return {"presets": presets[:30], "skills": skills[:40], "total_skills": skills_reg.get("total_skills", 212)}
 
 
 @mcp.tool()
 def run_skill(skill_id: str, params_json: str = "{}") -> dict[str, Any]:
-    """Execute any of the 204 registered VersaPyx skills by ID."""
+    """Execute any registered VersaPyx skill by ID."""
     params = json.loads(params_json) if params_json.strip() else {}
     return execute_skill(skill_id, params)
 
@@ -169,6 +169,74 @@ def clip_youtube_shorts(url: str, count: int = 5, min_sec: float = 20.0, max_sec
 
     res = clip_youtube_livestream(url=url, count=count, min_sec=min_sec, max_sec=max_sec)
     _notify_studio("clips_generated", None, f"Extracted {count} YouTube Shorts", {"clips": res})
+    return res
+
+
+@mcp.tool()
+def ytdlp_media_tool(
+    url: str,
+    download: bool = False,
+    audio_only: bool = False,
+    write_subtitles: bool = True,
+    max_height: int = 1080,
+) -> dict[str, Any]:
+    """Inspect or download video/audio/subtitles from YouTube, Twitch, Bilibili, Kick, or web URLs via yt-dlp."""
+    from integrations.py.ytdlp_bridge import download_media, extract_media_info
+
+    if download:
+        res = download_media(url, audio_only=audio_only, write_subtitles=write_subtitles, max_height=max_height)
+        _notify_studio("media_downloaded", None, f"Downloaded {res.get('title') or url}", {"result": res})
+        return res
+    return extract_media_info(url)
+
+
+@mcp.tool()
+def autoclip_video_tool(
+    source: str,
+    platforms: list[str] | None = None,
+    template: str = "editorial",
+    srt_path: str = "",
+    clip_count: int = 2,
+    export_kits: bool = True,
+) -> dict[str, Any]:
+    """Run local-first zero-LLM AutoClip pipeline to cut highlights, covers, and ZIP publish kits."""
+    from integrations.py.autoclip_bridge import autoclip_local_produce
+
+    res = autoclip_local_produce(
+        source=source,
+        platforms=platforms or ["shorts"],
+        template=template or None,
+        srt_path=srt_path or None,
+        clip_count=clip_count,
+        export_kits=export_kits,
+    )
+    _notify_studio("autoclip_rendered", None, f"AutoClip produced {res.get('clip_count', 0)} clips", {"result": res})
+    return res
+
+
+@mcp.tool()
+def postiz_social_publish(
+    content: str,
+    media_paths: list[str] | None = None,
+    provider_types: list[str] | None = None,
+    integration_ids: list[str] | None = None,
+    publish_type: str = "draft",
+    scheduled_at: str = "",
+    title: str = "",
+) -> dict[str, Any]:
+    """Publish, schedule, or package a local Postiz CreatePostDto social bundle for rendered videos."""
+    from integrations.py.postiz_bridge import publish_or_schedule_post
+
+    res = publish_or_schedule_post(
+        content=content,
+        media_paths=media_paths,
+        provider_types=provider_types or ["youtube", "instagram"],
+        integration_ids=integration_ids,
+        publish_type=publish_type,
+        scheduled_at=scheduled_at or None,
+        title=title or None,
+    )
+    _notify_studio("postiz_published", None, f"Postiz {res.get('mode')} post prepared", {"result": res})
     return res
 
 

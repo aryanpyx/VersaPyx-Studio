@@ -8,6 +8,7 @@ interface CaptionsOverlayProps {
   typography: Record<string, unknown>;
   aspectRatio: string;
   hasLowerThird: boolean;
+  captionScale?: number;
 }
 
 export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({
@@ -16,6 +17,7 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({
   typography,
   aspectRatio,
   hasLowerThird,
+  captionScale = 1.0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -57,7 +59,8 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({
         alignItems: "center",
         justifyContent: "center",
         pointerEvents: "none",
-        transform: `translateY(${translateY}px)`,
+        transform: `translateY(${translateY}px) scale(${captionScale})`,
+        transformOrigin: "center bottom",
         opacity,
         zIndex: 40,
       }}

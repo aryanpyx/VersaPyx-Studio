@@ -130,6 +130,13 @@ def main() -> None:
     p_sk.add_argument("skill_id")
     p_sk.add_argument("--params", default="{}")
 
+    # Launch Studio UI / API Server
+    for srv_name in ("serve", "studio"):
+        p_srv = sub.add_parser(srv_name, help="Launch VersaPyx Studio web UI & FastAPI server")
+        p_srv.add_argument("--port", type=int, default=8420)
+        p_srv.add_argument("--host", default="127.0.0.1")
+        p_srv.add_argument("--window", action="store_true", help="Open native browser app window")
+
     args = parser.parse_args()
 
     if args.cmd == "doctor":
@@ -285,6 +292,17 @@ def main() -> None:
                 progress_cb=_cb,
             )
         print(json.dumps(res, indent=2))
+
+
+    elif args.cmd in {"serve", "studio"}:
+        if args.window:
+            from engine.desktop_app import main as desktop_main
+
+            desktop_main()
+        else:
+            import uvicorn
+
+            uvicorn.run("engine.server:app", host=args.host, port=args.port, log_level="info")
 
 
 if __name__ == "__main__":

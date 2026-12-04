@@ -16,6 +16,7 @@ from engine.models import (
     TimelineSpec,
 )
 from integrations.py.ffmpeg_engine import aspect_resolution
+from integrations.py.unslop_bridge import is_product_site_promo, sanitize_promo_copy
 from presets import get_preset
 
 
@@ -43,6 +44,7 @@ def build_timeline(
     use_jl = bool(preset["compositionRules"].get("useJLCuts", True))
     trans_frames = int(preset["transitions"].get("durationFrames", 10))
     speed_ramp_ok = bool(preset["pacing"].get("speedRampEnabled", False))
+    is_promo = is_product_site_promo(plan.prompt, plan.preset_id)
 
     clips: list[TimelineClip] = []
     cur_t = 0.0
@@ -99,21 +101,25 @@ def build_timeline(
                     "vignette": preset["colorGrading"]["vignette"],
                 },
                 motion_overlay={
-                    "title": scene.title_text,
-                    "subtitle": scene.subtitle_text,
-                    "lowerThirdTitle": scene.lower_third_title,
-                    "lowerThirdSubtitle": scene.lower_third_subtitle,
+                    "title": sanitize_promo_copy(scene.title_text) if is_promo else scene.title_text,
+                    "subtitle": sanitize_promo_copy(scene.subtitle_text) if is_promo else scene.subtitle_text,
+                    "lowerThirdTitle": sanitize_promo_copy(scene.lower_third_title) if is_promo else scene.lower_third_title,
+                    "lowerThirdSubtitle": sanitize_promo_copy(scene.lower_third_subtitle) if is_promo else scene.lower_third_subtitle,
                     "template": scene.motion_template,
-                    "easing": preset["motionStyle"]["easingProfile"],
+                    "easing": "editorialEase" if is_promo else preset["motionStyle"]["easingProfile"],
                     "role": scene.role,
                     "useManim": scene.use_manim,
                     "useBlender": scene.use_blender,
+                    "uiCraft": is_promo,
+                    "unslopMode": is_promo,
+                    "hairline": plan.palette.get("hairline", "rgba(238,240,245,0.08)"),
+                    "surface": plan.palette.get("surface", "#11141c"),
                 },
                 vfx={
-                    "profile": scene.vfx_profile,
-                    "bloom": 0.32 if "bloom" in scene.vfx_profile else 0.12,
-                    "grain": float(preset["colorGrading"].get("grainAmount", 0.04)),
-                    "chromatic": 0.002 if scene.role in {"hook", "climax"} else 0.0,
+                    "profile": "clean-clarity" if is_promo else scene.vfx_profile,
+                    "bloom": 0.08 if is_promo else (0.32 if "bloom" in scene.vfx_profile else 0.12),
+                    "grain": 0.0 if is_promo else float(preset["colorGrading"].get("grainAmount", 0.04)),
+                    "chromatic": 0.0 if is_promo else (0.002 if scene.role in {"hook", "climax"} else 0.0),
                 },
                 sfx_cue=scene.sfx_cue,
             )
@@ -139,10 +145,10 @@ def build_timeline(
         clips=clips,
         captions=captions or [],
         vfx_global={
-            "particles": "embers" if "embers" in preset["motionStyle"]["vfxProfile"] else "bokeh",
-            "grain": float(preset["colorGrading"].get("grainAmount", 0.05)),
-            "vignette": float(preset["colorGrading"].get("vignette", 0.2)),
-            "bloom": 0.28,
+            "particles": "none" if is_promo else ("embers" if "embers" in preset["motionStyle"]["vfxProfile"] else "bokeh"),
+            "grain": 0.0 if is_promo else float(preset["colorGrading"].get("grainAmount", 0.05)),
+            "vignette": 0.08 if is_promo else float(preset["colorGrading"].get("vignette", 0.2)),
+            "bloom": 0.08 if is_promo else 0.28,
         },
         audio_mix={
             "targetLufs": preset["audioTreatment"]["targetLufs"],

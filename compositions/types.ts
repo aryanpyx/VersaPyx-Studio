@@ -25,6 +25,10 @@ export interface MotionOverlaySpec {
   curve?: EasingCurve;
   staggerFrames?: number;
   safeMarginPct?: number;
+  uiCraft?: boolean;
+  unslopMode?: boolean;
+  hairline?: string;
+  surface?: string;
 }
 
 export interface VfxClipSpec {
@@ -99,8 +103,14 @@ export interface TimelineProps {
   typography: Record<string, unknown>;
   brand_name: string;
   logo_path?: string | null;
+  logo_url?: string | null;
   music_path?: string | null;
+  music_url?: string | null;
+  voiceover_path?: string | null;
+  voiceover_url?: string | null;
   preparedAudioPath?: string;
+  prepared_audio_url?: string | null;
+  audio_mix?: Record<string, unknown>;
   assetBaseUrl?: string;
   enable3DVfx?: boolean;
   clips: TimelineClipSpec[];

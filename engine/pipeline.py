@@ -24,6 +24,7 @@ from engine.models import MediaAssetReport, TimelineSpec
 from engine.quality.review import run_six_pass_review
 from integrations.py.fcproj_bridge import export_fcproj_via_cli
 from integrations.py.ffmpeg_engine import aspect_resolution, generate_proxy
+from integrations.py.unslop_bridge import audit_promo_timeline, is_product_site_promo
 
 
 def run_autonomous_pipeline(
@@ -137,6 +138,11 @@ def run_autonomous_pipeline(
     timeline = apply_color_grading(timeline, assets)
     timeline = apply_cinematic_vfx(timeline, hw, proj_dir, enable_blender_3d=use_blender)
 
+    unslop_audit: dict[str, Any] | None = None
+    if is_product_site_promo(prompt, plan.preset_id):
+        unslop_audit = audit_promo_timeline(timeline.model_dump())
+        (proj_dir / "unslop_audit.json").write_text(json.dumps(unslop_audit, indent=2), encoding="utf-8")
+
     (proj_dir / "timeline.json").write_text(timeline.model_dump_json(indent=2), encoding="utf-8")
 
     emit(52, "Mixing & normalizing master audio track")
@@ -207,6 +213,7 @@ def run_autonomous_pipeline(
         "audio_license": beat_map.model_dump(),
         "fcproj": fcproj_info,
         "qa": qa_dict,
+        "unslop_audit": unslop_audit,
         "six_pass_review": review_dict,
         "project_dir": str(proj_dir),
         "hardware": hw.to_dict(),

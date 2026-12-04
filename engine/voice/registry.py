@@ -340,6 +340,20 @@ VOICE_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "status": "optional-expressive",
         "notes": "Diffusion-styled natural prosody.",
     },
+    "zonos3-mini": {
+        "name": "Zyphra ZONOS3-Mini",
+        "kind": "local",
+        "source": "https://github.com/Zyphra/ZONOS3-Mini",
+        "code_license": "MIT",
+        "weights_license": "MIT",
+        "languages": ["en", "en-gb", "hi", "fr", "de", "es", "it", "pt", "ja", "zh", "ko", "multilingual"],
+        "vram_mb": 3400,
+        "cpu_capable": True,
+        "voice_cloning": True,
+        "commercial_ok": True,
+        "status": "isolated-py312-runtime-lazy-weights",
+        "notes": "Cloned at integrations/repos/ZONOS3-Mini with isolated Python 3.12 runtime (zyphra-textnorm, fusealign-hub, zonos3); supports live HTTP v2 (/v2/generate), optional GGML CLI, or lazy HF weights (hf://Zyphra/ZONOS3-Mini).",
+    },
     "windows-sapi-offline": {
         "name": "Windows SAPI Offline Neural/Local Fallback",
         "kind": "local-os",
@@ -404,7 +418,12 @@ def load_voice_registry(refresh: bool = False) -> dict[str, Any]:
         VOICE_REGISTRY_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         return payload
     data = json.loads(VOICE_REGISTRY_PATH.read_text(encoding="utf-8"))
-    if refresh or "praxy" not in data.get("models", {}) or data.get("presets", {}).get("hindi-narrator", {}).get("voice") != "rasa_hi_m_anchor":
+    if (
+        refresh
+        or "praxy" not in data.get("models", {})
+        or "zonos3-mini" not in data.get("models", {})
+        or data.get("presets", {}).get("hindi-narrator", {}).get("voice") != "rasa_hi_m_anchor"
+    ):
         data["models"] = VOICE_MODEL_CATALOG
         data["presets"] = VOICE_PRESETS
         data.setdefault("authorized_clones", {})

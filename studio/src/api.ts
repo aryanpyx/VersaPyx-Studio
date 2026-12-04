@@ -70,6 +70,32 @@ export async function fetchSkills() {
   return res.json();
 }
 
+export async function runStudioSkill(skillId: string, params: Record<string, unknown> = {}) {
+  const res = await fetch(`/api/skills/${encodeURIComponent(skillId)}/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function fetchAntigravityStatus() {
+  const res = await fetch("/api/antigravity/status");
+  return res.json();
+}
+
+export async function testAntigravityMcp() {
+  const res = await fetch("/api/antigravity/test-mcp", { method: "POST" });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function fetchSystemCapabilities() {
+  const res = await fetch("/api/system/capabilities");
+  return res.json();
+}
+
 export async function searchSemanticMedia(query: string) {
   const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
   return res.json();
@@ -292,5 +318,115 @@ export async function startYoutubeClipJob(url: string, count = 5, min_sec = 20, 
 
 export async function fetchGeneratedShorts() {
   const res = await fetch("/api/clipper/shorts");
+  return res.json();
+}
+
+// ── yt-dlp, AutoClip, and Postiz Integration APIs ─────────────────────────────
+
+export async function fetchYtdlpStatus() {
+  const res = await fetch("/api/ytdlp/status");
+  return res.json();
+}
+
+export async function probeYtdlpUrl(url: string) {
+  const res = await fetch("/api/ytdlp/probe-url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function downloadYtdlpMedia(payload: {
+  url: string;
+  audio_only?: boolean;
+  write_subtitles?: boolean;
+  max_height?: number;
+  async_job?: boolean;
+}) {
+  const res = await fetch("/api/ytdlp/download", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function fetchAutoclipStatus() {
+  const res = await fetch("/api/autoclip/status");
+  return res.json();
+}
+
+export async function renderAutoclipProduce(payload: {
+  source: string;
+  platforms: string[];
+  template?: string;
+  clip_count?: number;
+  subtitles?: boolean;
+  export_kits?: boolean;
+  transcribe?: boolean;
+}) {
+  const res = await fetch("/api/autoclip/render", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function fetchPostizStatus(checkLive = false) {
+  const res = await fetch(`/api/postiz/status?check_live=${checkLive ? "true" : "false"}`);
+  return res.json();
+}
+
+export async function savePostizConfig(base_url: string, api_key: string) {
+  const res = await fetch("/api/postiz/config", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ base_url, api_key }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function fetchPostizIntegrations() {
+  const res = await fetch("/api/postiz/integrations");
+  return res.json();
+}
+
+export async function fetchPostizPosts() {
+  const res = await fetch("/api/postiz/posts");
+  return res.json();
+}
+
+export async function importFramecapSrt(project_id: string, srt_text: string) {
+  const res = await fetch("/api/framecap/import-srt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ project_id, srt_text }),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function publishPostizPost(payload: {
+  content: string;
+  media_paths?: string[];
+  integration_ids?: string[];
+  provider_types?: string[];
+  publish_type?: "draft" | "schedule" | "now";
+  scheduled_at?: string;
+  title?: string;
+  tags?: string[];
+}) {
+  const res = await fetch("/api/postiz/publish", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await res.text());
   return res.json();
 }

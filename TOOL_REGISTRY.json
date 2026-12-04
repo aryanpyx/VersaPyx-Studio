@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T20:18:52.648358+00:00",
+  "generated_at": "2026-12-04T21:29:20.900817+00:00",
   "hardware_mode": "balanced",
   "tools": {
     "ffmpeg": {
@@ -50,7 +50,10 @@
     },
     "yt_dlp": {
       "installed": true,
-      "version": "2026.11.23"
+      "version": "2026.11.23",
+      "binary_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\.venv\\Scripts\\yt-dlp.exe",
+      "ejs_installed": true,
+      "skill_installed": true
     },
     "pysrt": {
       "installed": true,
@@ -67,6 +70,72 @@
     "yunet_face_onnx": {
       "installed": true,
       "path": "models/yunet/face_detection_yunet_2023mar.onnx"
+    },
+    "lemo_opuscar": {
+      "installed": true,
+      "style_count": 100,
+      "venv_python": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\lemo-opuscar\\.venv\\Scripts\\python.exe",
+      "playwright_chrome": "C:\\Users\\aryan\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1255\\chrome-headless-shell-win64\\chrome-headless-shell.exe"
+    },
+    "zonos3_mini": {
+      "installed": true,
+      "venv_python": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\ZONOS3-Mini\\.venv\\Scripts\\python.exe",
+      "server_healthy": false,
+      "weights_ready": false,
+      "ggml_cli_path": null
+    },
+    "unslop": {
+      "installed": true,
+      "snapshot_script": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\unslop\\skills\\unslop\\scripts\\snapshot.mjs",
+      "story_script": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\unslop\\skills\\unslop\\scripts\\story.mjs",
+      "chrome_executable": "C:\\Users\\aryan\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe"
+    },
+    "framecap": {
+      "installed": true,
+      "html_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\Framecap\\Framecap_Caption_Studio.html",
+      "studio_route": "/framecap",
+      "skill_installed": true
+    },
+    "autoclip": {
+      "installed": true,
+      "version": "1.6.8",
+      "templates": [
+        "cinema",
+        "editorial",
+        "news",
+        "street"
+      ],
+      "platforms": [
+        "douyin",
+        "xiaohongshu",
+        "wechat_channels",
+        "kuaishou",
+        "bilibili",
+        "tiktok",
+        "instagram_reels",
+        "youtube_shorts",
+        "youtube_long",
+        "x",
+        "linkedin",
+        "threads",
+        "bluesky",
+        "original"
+      ],
+      "skill_installed": true
+    },
+    "postiz": {
+      "installed": true,
+      "base_url": "https://api.postiz.com",
+      "api_key_configured": false,
+      "docker_compose_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\postiz-app\\docker-compose.yaml",
+      "skill_installed": true
+    },
+    "versapyx_desktop_app": {
+      "installed": true,
+      "executable": "C:\\Users\\aryan\\Downloads\\Video Editing\\VersaPyxStudio.exe",
+      "installer": "C:\\Users\\aryan\\Downloads\\Video Editing\\outputs\\installer\\VersaPyxStudio-LauncherSetup.exe",
+      "icon": "C:\\Users\\aryan\\Downloads\\Video Editing\\assets\\brand\\versapyx.ico",
+      "pywebview_installed": true
     }
   }
 }

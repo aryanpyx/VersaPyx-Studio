@@ -133,10 +133,10 @@ export const CreateHubPanel: React.FC<CreateHubPanelProps> = (props) => {
       {/* Hero Banner Strip */}
       <div
         style={{
-          borderRadius: 14,
+          borderRadius: 12,
           padding: "16px 20px",
-          background: "linear-gradient(125deg, rgba(139,92,246,0.22) 0%, rgba(56,189,248,0.14) 52%, rgba(255,94,26,0.14) 100%)",
-          border: "1px solid rgba(139,92,246,0.38)",
+          background: "#19191b",
+          border: "1px solid rgba(237,237,237,0.1)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -144,14 +144,14 @@ export const CreateHubPanel: React.FC<CreateHubPanelProps> = (props) => {
         }}
       >
         <div>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#38bdf8", letterSpacing: "0.14em" }}>
-            AUTONOMOUS MULTI-ENGINE VIDEO GENERATOR
+          <div style={{ fontSize: 11, fontWeight: 500, color: "#38bdf8", letterSpacing: "0.04em" }}>
+            AUTONOMOUS MULTI-ENGINE VIDEO SOFTWARE
           </div>
-          <div style={{ fontSize: 20, fontWeight: 900, marginTop: 2, letterSpacing: "-0.02em" }}>
+          <div style={{ fontSize: 20, fontWeight: 500, marginTop: 2, letterSpacing: "-0.02em" }}>
             Generate Full Videos, Then Refine Every Cut in the Built-In NLE
           </div>
-          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
-            Pick a creative workflow below, add optional Hindi/Hinglish/English script &amp; music, and launch Remotion 4 + Blender 5.3 + FFmpeg NVENC.
+          <div style={{ fontSize: 12, color: "#a1a1a6", marginTop: 4 }}>
+            Pick a workflow below, add optional Hindi/Hinglish/English script &amp; music, and launch Remotion 4 + Blender 5.3 + FFmpeg NVENC.
           </div>
         </div>
         <button className="btn btn-primary" style={{ padding: "11px 18px", fontSize: 13 }} onClick={props.onGenerate}>
@@ -315,13 +315,59 @@ export const CreateHubPanel: React.FC<CreateHubPanelProps> = (props) => {
 
       {/* Prompt Director Card Always Visible at Bottom of Create Hub */}
       <div className="card" style={{ marginBottom: 0 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
           <strong style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
-            <Wand2 size={14} color="#ff5e1a" /> CREATIVE PROMPT BRIEF
+            <Wand2 size={14} color="#ff5e1a" /> CREATIVE PROMPT BRIEF &amp; OUTPUT SPEC
           </strong>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 11, color: "#94a3b8" }}>
-            <Film size={12} /> {props.aspectRatio}
-            <Globe size={12} /> {props.resolution} · {props.fps}fps · {props.durationSec}s
+          <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", fontSize: 11, color: "#94a3b8" }}>
+            <Film size={12} />
+            <select
+              className="select"
+              style={{ width: 92, padding: "4px 6px", fontSize: 11 }}
+              value={props.aspectRatio}
+              onChange={(e) => props.onChangeAspect(e.target.value as "16:9" | "9:16" | "1:1")}
+            >
+              <option value="16:9">16:9 Wide</option>
+              <option value="9:16">9:16 Reel</option>
+              <option value="1:1">1:1 Sq</option>
+            </select>
+            <Globe size={12} />
+            <select
+              className="select"
+              style={{ width: 78, padding: "4px 6px", fontSize: 11 }}
+              value={props.resolution}
+              onChange={(e) => props.onChangeResolution(e.target.value)}
+            >
+              <option value="720p">720p</option>
+              <option value="1080p">1080p</option>
+              <option value="1440p">1440p</option>
+              <option value="4k">4K</option>
+            </select>
+            <select
+              className="select"
+              style={{ width: 76, padding: "4px 6px", fontSize: 11 }}
+              value={props.fps}
+              onChange={(e) => props.onChangeFps(Number(e.target.value) as 24 | 30 | 60)}
+            >
+              <option value={24}>24 fps</option>
+              <option value={30}>30 fps</option>
+              <option value={60}>60 fps</option>
+            </select>
+            <input
+              className="input"
+              type="number"
+              min={5}
+              max={600}
+              title="Target Duration (seconds)"
+              style={{ width: 68, padding: "4px 6px", fontSize: 11 }}
+              value={props.durationSec}
+              onChange={(e) => props.onChangeDuration(Math.max(5, Number(e.target.value) || 30))}
+            />
+            <span>sec</span>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", padding: "3px 7px", borderRadius: 6, background: "#080a12", border: "1px solid rgba(148,163,184,0.14)" }}>
+              <input type="checkbox" checked={props.useBlender} onChange={(e) => props.onChangeUseBlender(e.target.checked)} />
+              3D
+            </label>
           </div>
         </div>
         <textarea

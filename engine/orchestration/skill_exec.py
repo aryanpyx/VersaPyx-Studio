@@ -147,6 +147,237 @@ def execute_skill(skill_id: str, params: dict[str, Any] | None = None) -> dict[s
     if skill_id.startswith(("filmcraft-proxy-", "filmcraft-distributed-", "filmcraft-chunk-", "filmcraft-checkpoint-", "filmcraft-intermediate-", "filmcraft-format-", "filmcraft-master-", "filmcraft-autonomous-", "filmcraft-dynamic-", "filmcraft-self-critique", "filmcraft-visual-quality", "filmcraft-audio-quality", "filmcraft-temporal-", "filmcraft-editing-regression", "filmcraft-final-delivery")):
         return {"skill": skill_id, "hardware_mode": hw.hardware_mode, "encoder": hw.preferred_video_encoder, "status": "operational"}
 
+    if skill_id == "lemo-opuscar":
+        from integrations.py.lemo_opuscar import probe_lemo_opuscar, render_stills, render_video, search_styles
+
+        action = str(p.get("action") or "probe").lower()
+        if action == "render_stills" and p.get("demo_dir"):
+            return {"skill": skill_id, **render_stills(p["demo_dir"], times=p.get("times"), out_dir=p.get("out_dir"), size=str(p.get("size") or "1920x1080"))}
+        if action == "render_video" and p.get("demo_dir"):
+            return {"skill": skill_id, **render_video(p["demo_dir"], out_mp4=p.get("out_mp4"), fps=int(p.get("fps", 24)), size=str(p.get("size") or "1920x1080"))}
+        query = str(p.get("query") or p.get("prompt") or "")
+        matches = search_styles(query, limit=int(p.get("limit", 8)))
+        return {"skill": skill_id, "probe": probe_lemo_opuscar(), "matching_styles": matches}
+
+    if skill_id == "zonos3-mini":
+        from integrations.py.zonos3_client import probe_zonos3, run_textnorm_preview
+
+        action = str(p.get("action") or "probe").lower()
+        if action == "textnorm" and p.get("text"):
+            norm = run_textnorm_preview(str(p["text"]), str(p.get("language") or "en_us"))
+            return {"skill": skill_id, "normalized_text": norm, "language": str(p.get("language") or "en_us")}
+        if p.get("text"):
+            eng = VoiceEngine(hw)
+            out_wav = Path(p.get("out_wav") or (ROOT_DIR / "cache" / "voice_test" / "zonos3_skill.wav"))
+            return {
+                "skill": skill_id,
+                **eng.synthesize_segment(
+                    str(p["text"]),
+                    out_wav,
+                    provider="zonos3-mini",
+                    language=p.get("language") or "en",
+                    speaker_ref_wav=p.get("speaker_ref_wav"),
+                    consent_verified=bool(p.get("consent_verified", False)),
+                ),
+            }
+        return {"skill": skill_id, "probe": probe_zonos3(check_python_imports=bool(p.get("deep", False)))}
+
+    if skill_id == "unslop":
+        from integrations.py.unslop_bridge import (
+            audit_promo_timeline,
+            audit_ui_html,
+            build_unslop_story_html,
+            capture_site_snapshot,
+            probe_unslop,
+            render_unslop_story_video,
+            select_unslop_tokens,
+        )
+
+        action = str(p.get("action") or "probe").lower()
+        if action == "audit":
+            if p.get("timeline"):
+                return {"skill": skill_id, **audit_promo_timeline(p["timeline"])}
+            source = p.get("html") or p.get("path") or ""
+            return {"skill": skill_id, **audit_ui_html(source)}
+        if action == "tokens":
+            return {
+                "skill": skill_id,
+                **select_unslop_tokens(
+                    prompt=str(p.get("prompt") or ""),
+                    preset_id=str(p.get("preset_id") or "saas-product-demo"),
+                    brand_name=str(p.get("brand_name") or "Product"),
+                ),
+            }
+        if action == "snapshot" and p.get("url"):
+            out_html = Path(p.get("out_html") or (ROOT_DIR / "cache" / "unslop_snapshot" / "original.html"))
+            return {
+                "skill": skill_id,
+                **capture_site_snapshot(
+                    str(p["url"]),
+                    out_html,
+                    dark=p.get("dark", True),
+                    width=int(p.get("width", 1440)),
+                    height=int(p.get("height", 810)),
+                ),
+            }
+        if action == "story":
+            out_html = Path(p.get("story_html") or (ROOT_DIR / "cache" / "unslop_story" / "story.html"))
+            story_path = build_unslop_story_html(
+                brand_name=str(p.get("brand_name") or "VersaPyx"),
+                headline=str(p.get("headline") or "Build product promos from live UI screens"),
+                subhead=str(p.get("subhead") or "Direct timing, neutral typography, and real screen captures."),
+                out_story_html=out_html,
+                cta_label=str(p.get("cta_label") or "Explore studio"),
+            )
+            if p.get("render_mp4") or p.get("out_mp4"):
+                out_mp4 = Path(p.get("out_mp4") or (out_html.parent / "unslop-story.mp4"))
+                return {"skill": skill_id, **render_unslop_story_video(story_path, out_mp4, wide=bool(p.get("wide", False)))}
+            return {"skill": skill_id, "story_html": str(story_path)}
+        return {"skill": skill_id, "probe": probe_unslop()}
+
+    if skill_id == "framecap":
+        from integrations.py.framecap_bridge import (
+            captions_to_srt,
+            export_project_srt_for_framecap,
+            import_framecap_srt_to_project,
+            parse_srt,
+            probe_framecap,
+        )
+
+        action = str(p.get("action") or "probe").lower()
+        if action == "parse_srt":
+            return {"skill": skill_id, "captions": parse_srt(str(p.get("srt_text") or ""))}
+        if action == "captions_to_srt":
+            return {"skill": skill_id, "srt_text": captions_to_srt(list(p.get("captions") or []))}
+        if action == "export_srt" and p.get("project_id"):
+            return {"skill": skill_id, **export_project_srt_for_framecap(str(p["project_id"]), p.get("out_srt"))}
+        if action == "import_srt" and p.get("project_id") and (p.get("srt_text") or p.get("srt_path")):
+            return {
+                "skill": skill_id,
+                **import_framecap_srt_to_project(str(p["project_id"]), p.get("srt_path") or str(p.get("srt_text"))),
+            }
+        return {"skill": skill_id, "probe": probe_framecap()}
+
+    if skill_id == "yt-dlp":
+        from integrations.py.ytdlp_bridge import download_media, extract_media_info, probe_ytdlp
+
+        action = str(p.get("action") or ("download" if p.get("download") else ("info" if p.get("url") else "probe"))).lower()
+        if action == "info" and p.get("url"):
+            return {
+                "skill": skill_id,
+                **extract_media_info(
+                    str(p["url"]),
+                    include_formats=bool(p.get("include_formats", True)),
+                    cookies_from_browser=p.get("cookies_from_browser"),
+                ),
+            }
+        if action == "download" and p.get("url"):
+            return {
+                "skill": skill_id,
+                **download_media(
+                    str(p["url"]),
+                    output_dir=p.get("output_dir"),
+                    format_spec=p.get("format_spec"),
+                    audio_only=bool(p.get("audio_only", False)),
+                    write_subtitles=bool(p.get("write_subtitles", True)),
+                    subtitle_langs=p.get("subtitle_langs"),
+                    cookies_from_browser=p.get("cookies_from_browser"),
+                ),
+            }
+        return {"skill": skill_id, "probe": probe_ytdlp()}
+
+    if skill_id == "autoclip":
+        from integrations.py.autoclip_bridge import (
+            autoclip_local_produce,
+            list_autoclip_catalog,
+            prepare_autoclip_media,
+            probe_autoclip,
+            render_autoclip_plan,
+        )
+
+        action = str(p.get("action") or ("produce" if p.get("source") else "probe")).lower()
+        if action == "catalog":
+            return {"skill": skill_id, **list_autoclip_catalog()}
+        if action == "prepare" and p.get("source"):
+            return {
+                "skill": skill_id,
+                **prepare_autoclip_media(
+                    str(p["source"]),
+                    name=p.get("name"),
+                    srt_path=p.get("srt_path"),
+                    browser=p.get("browser"),
+                    transcribe=bool(p.get("transcribe", False)),
+                    extract_keyframes=bool(p.get("extract_keyframes", False)),
+                ),
+            }
+        if action == "render_plan" and p.get("project_id") and p.get("clips"):
+            return {
+                "skill": skill_id,
+                **render_autoclip_plan(
+                    str(p["project_id"]),
+                    list(p["clips"]),
+                    platforms=p.get("platforms"),
+                    template=p.get("template"),
+                    subtitles=bool(p.get("subtitles", True)),
+                    brand_outro=bool(p.get("brand_outro", False)),
+                    export_kits=bool(p.get("export_kits", True)),
+                ),
+            }
+        if action == "produce" and p.get("source"):
+            return {
+                "skill": skill_id,
+                **autoclip_local_produce(
+                    str(p["source"]),
+                    platforms=p.get("platforms"),
+                    template=p.get("template"),
+                    srt_path=p.get("srt_path"),
+                    clips=p.get("clips"),
+                    clip_count=int(p.get("clip_count", 2)),
+                    subtitles=bool(p.get("subtitles", True)),
+                    brand_outro=bool(p.get("brand_outro", False)),
+                    export_kits=bool(p.get("export_kits", True)),
+                    name=p.get("name"),
+                    transcribe=bool(p.get("transcribe", False)),
+                ),
+            }
+        return {"skill": skill_id, "probe": probe_autoclip()}
+
+    if skill_id == "postiz":
+        from integrations.py.postiz_bridge import (
+            delete_postiz_post,
+            list_postiz_integrations,
+            list_postiz_posts,
+            probe_postiz,
+            publish_or_schedule_post,
+            save_postiz_config,
+        )
+
+        action = str(p.get("action") or ("publish" if p.get("content") else "probe")).lower()
+        if action == "config":
+            return {"skill": skill_id, "probe": save_postiz_config(p.get("base_url"), p.get("api_key"))}
+        if action == "integrations":
+            return {"skill": skill_id, **list_postiz_integrations(group=p.get("group"))}
+        if action == "posts":
+            return {"skill": skill_id, **list_postiz_posts(start_date=p.get("start_date"), end_date=p.get("end_date"))}
+        if action == "publish" and p.get("content"):
+            return {
+                "skill": skill_id,
+                **publish_or_schedule_post(
+                    str(p["content"]),
+                    media_paths=p.get("media_paths"),
+                    integration_ids=p.get("integration_ids"),
+                    provider_types=p.get("provider_types"),
+                    publish_type=str(p.get("publish_type") or "draft"),
+                    scheduled_at=p.get("scheduled_at"),
+                    short_link=bool(p.get("short_link", False)),
+                    title=p.get("title"),
+                    tags=p.get("tags"),
+                ),
+            }
+        if action == "delete" and p.get("post_id"):
+            return {"skill": skill_id, **delete_postiz_post(str(p["post_id"]))}
+        return {"skill": skill_id, "probe": probe_postiz(check_live=bool(p.get("check_live", False)))}
+
     return {"skill": skill_id, "status": "registered", "hardware_mode": hw.hardware_mode}
 
 

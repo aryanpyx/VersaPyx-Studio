@@ -17,6 +17,7 @@ from typing import Any
 from agents.quality_assurance import inspect_and_repair
 from engine.editorial.brain import AutonomousEditorialBrain
 from engine.models import CaptionSegment, TimelineSpec
+from integrations.py.unslop_bridge import is_product_site_promo
 
 
 def run_six_pass_review(
@@ -53,11 +54,15 @@ def run_six_pass_review(
     # Pass 2: Senior Creative Editor
     clip_dicts = [c.model_dump() for c in timeline.clips]
     slop_warnings = AutonomousEditorialBrain.validate_anti_slop_rules(clip_dicts)
+    is_promo = is_product_site_promo(preset_id=timeline.preset_id)
+    unslop_audit = AutonomousEditorialBrain.validate_promo_unslop_rules(timeline.model_dump()) if is_promo else None
+    if unslop_audit and unslop_audit["warnings"]:
+        slop_warnings.extend(unslop_audit["warnings"])
     unique_assets = len({c.asset_path for c in timeline.clips if c.asset_path})
     pass2 = {
         "pass": "2. Senior Creative Editor",
         "passed": len(timeline.clips) > 0 and len(slop_warnings) <= 1,
-        "details": {"clip_count": len(timeline.clips), "unique_assets": unique_assets},
+        "details": {"clip_count": len(timeline.clips), "unique_assets": unique_assets, "unslop_checked": is_promo},
         "issues": slop_warnings,
     }
 
@@ -113,6 +118,7 @@ def run_six_pass_review(
         "internal_diagnostic_score": internal_diagnostic_score,
         "note": "Internal diagnostic score reflects automated checks only, not subjective human proof.",
         "qa_report": qa.model_dump(),
+        "unslop_audit": unslop_audit,
         "passes": passes,
     }
     (qa_dir.parent / "six_pass_review.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
