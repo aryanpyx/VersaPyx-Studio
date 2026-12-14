@@ -41,6 +41,59 @@ def test_desktop_software_exe_installer_and_antigravity_apis() -> None:
     assert chk_data["ok"] is True
     assert chk_data["pywebview_available"] is True
     assert chk_data["icon_exists"] is True
+    assert chk_data.get("icon_ico_exists") is True
+
+    # 1b. Verify real EdgeWebView2 window launches with .ico icon & loads Studio UI (guards against CLR System.Drawing.Icon PNG crash)
+    wv_probe = """
+import json, os, socket, threading, time, urllib.request
+import uvicorn, webview
+from engine.desktop_app import _window_icon_arg
+
+icon = _window_icon_arg()
+if os.name == 'nt':
+    assert icon and icon.lower().endswith('.ico'), f'Expected .ico icon on Windows, got {icon}'
+
+with socket.socket() as s:
+    s.bind(('127.0.0.1', 0))
+    port = s.getsockname()[1]
+
+config = uvicorn.Config('engine.server:app', host='127.0.0.1', port=port, log_level='warning')
+server = uvicorn.Server(config)
+t = threading.Thread(target=server.run, daemon=True)
+t.start()
+for _ in range(40):
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/health', timeout=1) as r:
+            if r.status == 200:
+                break
+    except Exception:
+        time.sleep(0.25)
+
+res = {}
+win = webview.create_window('VersaPyx Studio', f'http://127.0.0.1:{port}/', width=1280, height=800, background_color='#0f0f10')
+def on_loaded():
+    time.sleep(1.2)
+    try:
+        res['topbar'] = win.evaluate_js("document.querySelector('.topbar')?.innerText || ''")
+    finally:
+        win.destroy()
+win.events.loaded += on_loaded
+kw = {'gui': 'edgechromium'} if os.name == 'nt' else {}
+webview.start(icon=icon, **kw)
+server.should_exit = True
+t.join(timeout=3.0)
+print(json.dumps(res))
+"""
+    wv_res = subprocess.run(
+        [sys.executable, "-c", wv_probe],
+        cwd=str(ROOT_DIR),
+        capture_output=True,
+        text=True,
+        timeout=45,
+        check=True,
+    )
+    wv_payload = json.loads(wv_res.stdout.strip().splitlines()[-1])
+    assert "VERSAPYX STUDIO" in wv_payload["topbar"], wv_payload
 
     # 2. Check TestClient Antigravity + System Capabilities + existing Studio fixes
     client = TestClient(app)

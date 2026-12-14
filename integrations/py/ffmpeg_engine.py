@@ -9,6 +9,9 @@ from pathlib import Path
 from typing import Any
 
 
+_NO_WINDOW_KW: dict[str, Any] = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
 def _ffmpeg_bin() -> str:
     return shutil.which(os.environ.get("FFMPEG_PATH", "ffmpeg")) or "ffmpeg"
 
@@ -29,7 +32,7 @@ def probe_media(path: str | Path) -> dict[str, Any]:
         "-show_streams",
         str(path),
     ]
-    out = subprocess.check_output(cmd, text=True, timeout=20)
+    out = subprocess.check_output(cmd, text=True, timeout=20, **_NO_WINDOW_KW)
     return json.loads(out)
 
 
@@ -76,7 +79,7 @@ def generate_proxy(src: str | Path, dst: str | Path, max_width: int = 960) -> Pa
         "+faststart",
         str(dst_p),
     ]
-    subprocess.run(cmd, check=True, capture_output=True, timeout=120)
+    subprocess.run(cmd, check=True, capture_output=True, timeout=120, **_NO_WINDOW_KW)
     return dst_p
 
 
@@ -185,7 +188,7 @@ def render_clip_segment(
         *encoder_args,
         str(dst_p),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180, **_NO_WINDOW_KW)
     if res.returncode != 0 and use_nvenc:
         # Automatic CPU fallback
         cmd = [
@@ -205,7 +208,7 @@ def render_clip_segment(
             "18",
             str(dst_p),
         ]
-        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=180)
+        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=180, **_NO_WINDOW_KW)
     elif res.returncode != 0:
         raise RuntimeError(f"FFmpeg clip render failed: {res.stderr[-600:]}")
     return dst_p
@@ -250,12 +253,12 @@ def transcode_output(
         out_p.mkdir(parents=True, exist_ok=True)
         pattern = out_p / "frame_%05d.png"
         cmd = [ffmpeg, "-y", "-i", str(src_video), "-vf", f"{scale_vf}fps={fps}", str(pattern)]
-        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=300)
+        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=300, **_NO_WINDOW_KW)
         return out_p
     else:
         raise ValueError(f"Unsupported export format: {fmt}")
 
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=300, **_NO_WINDOW_KW)
     if res.returncode != 0 and use_nvenc and fmt_l in {"mp4", "h264", "mp4-h264", "hevc", "h265", "mp4-h265"}:
         return transcode_output(src_video, out_path, fmt=fmt, fps=fps, width=width, height=height, use_nvenc=False)
     if res.returncode != 0:
