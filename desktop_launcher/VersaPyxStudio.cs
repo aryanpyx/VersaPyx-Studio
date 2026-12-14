@@ -69,6 +69,22 @@ namespace VersaPyxLauncher
                     if (!string.IsNullOrEmpty(stderr)) Console.Error.Write(stderr);
                     return proc.ExitCode;
                 }
+
+                // Catch immediate startup crashes instead of failing silently
+                if (proc.WaitForExit(1800) && proc.ExitCode != 0)
+                {
+                    string logPath = Path.Combine(workspaceRoot, "logs", "desktop_app.log");
+                    string details = File.Exists(logPath)
+                        ? "See log for details:\n" + logPath
+                        : "Ensure .venv and dist/ are present cleanly.";
+                    MessageBox.Show(
+                        "VersaPyx Studio failed to start (exit code " + proc.ExitCode + ").\n\n" + details,
+                        "VersaPyx Studio",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
+                    return proc.ExitCode;
+                }
             }
             return 0;
         }

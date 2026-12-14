@@ -5,7 +5,10 @@
   "type": "module",
   "description": "VersaPyx Studio — Autonomous AI Video Editing, Motion Design & Multi-Platform Production Engine",
   "scripts": {
-    "dev": "vite --port 5173",
+    "dev": "node scripts/dev_studio.mjs",
+    "dev:vite": "vite --port 5173",
+    "start": "node scripts/dev_studio.mjs",
+    "app": ".\\.venv\\Scripts\\python.exe -m engine.desktop_app",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
