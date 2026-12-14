@@ -1,6 +1,7 @@
 """Unified AI Voice Engine: local providers, cloud opt-in adapters, pronunciation, and chunked long-form narration."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -161,6 +162,12 @@ class VoiceEngine:
         self.hw = hw or detect_hardware()
 
     def available_providers(self) -> list[dict[str, Any]]:
+        def _has_pkg(mod_name: str) -> bool:
+            try:
+                return importlib.util.find_spec(mod_name) is not None
+            except Exception:
+                return False
+
         out = []
         for pid, meta in VOICE_MODEL_CATALOG.items():
             row = {"id": pid, **meta, "installed": False, "weights_present": False}
@@ -168,53 +175,31 @@ class VoiceEngine:
                 row["installed"] = True
                 row["weights_present"] = True
             elif pid == "kokoro":
-                try:
-                    import kokoro  # type: ignore  # noqa: F401
+                if _has_pkg("kokoro"):
                     row["installed"] = True
                     row["weights_present"] = True
-                except Exception:
-                    pass
             elif pid == "chatterbox":
-                try:
-                    import chatterbox  # type: ignore  # noqa: F401
+                has_cb = _has_pkg("chatterbox")
+                row["package_installed"] = has_cb
+                if has_cb:
                     row["weights_present"] = _chatterbox_weights_ready()
                     row["installed"] = bool(row["weights_present"])
-                    row["package_installed"] = True
-                except Exception:
-                    row["package_installed"] = False
             elif pid == "praxy":
-                try:
-                    import praxy  # type: ignore  # noqa: F401
+                if _has_pkg("praxy"):
                     row["installed"] = True
                     row["weights_present"] = True
-                except Exception:
-                    pass
             elif pid == "indic-voice":
-                try:
-                    import indicvoice  # type: ignore  # noqa: F401
-                    row["package_installed"] = True
-                except Exception:
-                    row["package_installed"] = False
+                row["package_installed"] = _has_pkg("indicvoice")
             elif pid == "jugnu-pocket-tts":
-                try:
-                    import jugnu_tts  # type: ignore  # noqa: F401
-                    row["package_installed"] = True
-                except Exception:
-                    row["package_installed"] = False
+                row["package_installed"] = _has_pkg("jugnu_tts")
             elif pid == "piper":
                 row["installed"] = bool(shutil.which("piper"))
             elif pid == "sherpa-onnx":
-                try:
-                    import sherpa_onnx  # type: ignore  # noqa: F401
+                if _has_pkg("sherpa_onnx"):
                     row["installed"] = True
-                except Exception:
-                    pass
             elif pid in {"indic-parler-tts", "parler-tts"}:
-                try:
-                    import parler_tts  # type: ignore  # noqa: F401
+                if _has_pkg("parler_tts"):
                     row["installed"] = True
-                except Exception:
-                    pass
             elif pid == "zonos3-mini":
                 from integrations.py.zonos3_client import probe_zonos3
 

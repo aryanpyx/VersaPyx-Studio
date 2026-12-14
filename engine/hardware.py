@@ -13,6 +13,22 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+_HARDWARE_PROBE_CACHE: dict[str, Any] | None = None
+_NO_WINDOW_KW: dict[str, Any] = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
+def _fast_glob_exe(base_dir: Path, pattern: str) -> list[Path]:
+    """Check root and 1-level subdirs instead of full .rglob over huge tool trees."""
+    if not base_dir.is_dir():
+        return []
+    hits: list[Path] = []
+    for p in base_dir.glob(pattern):
+        if p.is_file():
+            hits.append(p)
+    for p in base_dir.glob(f"*/{pattern}"):
+        if p.is_file():
+            hits.append(p)
+    return hits
 
 
 @dataclass
@@ -97,6 +113,7 @@ def _probe_nvidia() -> tuple[str | None, int, int, str | None]:
             text=True,
             timeout=5,
             stderr=subprocess.DEVNULL,
+            **_NO_WINDOW_KW,
         ).strip()
         if out:
             parts = [p.strip() for p in out.splitlines()[0].split(",")]
@@ -107,7 +124,7 @@ def _probe_nvidia() -> tuple[str | None, int, int, str | None]:
     except Exception:
         pass
     try:
-        full_out = subprocess.check_output([smi], text=True, timeout=5, stderr=subprocess.DEVNULL)
+        full_out = subprocess.check_output([smi], text=True, timeout=5, stderr=subprocess.DEVNULL, **_NO_WINDOW_KW)
         for token in full_out.split():
             if "CUDA" in token:
                 idx = full_out.find("CUDA Version:")
@@ -124,7 +141,7 @@ def _probe_node_version() -> str | None:
     if not node:
         return None
     try:
-        return subprocess.check_output([node, "-v"], text=True, timeout=4).strip()
+        return subprocess.check_output([node, "-v"], text=True, timeout=4, **_NO_WINDOW_KW).strip()
     except Exception:
         return None
 
@@ -133,7 +150,7 @@ def _probe_ffmpeg_encoders(ffmpeg_path: str | None) -> tuple[bool, bool]:
     if not ffmpeg_path:
         return False, False
     try:
-        enc_out = subprocess.check_output([ffmpeg_path, "-hide_banner", "-encoders"], text=True, timeout=6, stderr=subprocess.STDOUT)
+        enc_out = subprocess.check_output([ffmpeg_path, "-hide_banner", "-encoders"], text=True, timeout=6, stderr=subprocess.STDOUT, **_NO_WINDOW_KW)
         has_h264_nvenc = "h264_nvenc" in enc_out
         has_hevc_nvenc = "hevc_nvenc" in enc_out
         if has_h264_nvenc:
@@ -141,6 +158,7 @@ def _probe_ffmpeg_encoders(ffmpeg_path: str | None) -> tuple[bool, bool]:
                 [ffmpeg_path, "-y", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1", "-frames:v", "2", "-c:v", "h264_nvenc", "-f", "null", "-"],
                 capture_output=True,
                 timeout=10,
+                **_NO_WINDOW_KW,
             )
             has_h264_nvenc = test.returncode == 0
         if has_hevc_nvenc:
@@ -148,6 +166,7 @@ def _probe_ffmpeg_encoders(ffmpeg_path: str | None) -> tuple[bool, bool]:
                 [ffmpeg_path, "-y", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1", "-frames:v", "2", "-c:v", "hevc_nvenc", "-f", "null", "-"],
                 capture_output=True,
                 timeout=10,
+                **_NO_WINDOW_KW,
             )
             has_hevc_nvenc = test2.returncode == 0
         return has_h264_nvenc, has_hevc_nvenc
@@ -173,10 +192,45 @@ def _find_tool(env_var: str, candidates: list[Path], cmd_name: str | None = None
     return None
 
 
-def detect_hardware(save_profile: bool = False) -> HardwareProfile:
-    """Detect hardware capabilities, select hardware mode, and optionally write HARDWARE_PROFILE.json."""
-    ram_total, ram_free = _windows_memory_gb()
-    disk_free = _disk_free_gb()
+def _probe_static_hardware(force_refresh: bool = False) -> dict[str, Any]:
+    """Probe slow GPU/toolchain capabilities once per process or hydrate safely from HARDWARE_PROFILE.json."""
+    global _HARDWARE_PROBE_CACHE
+    has_env_override = any(
+        os.environ.get(k) for k in ("FFMPEG_PATH", "FFPROBE_PATH", "BLENDER_BIN_PATH", "EFFECTCRAFT_BIN_PATH", "FILMCRAFT_BIN_PATH", "FILMCRAFT_CLI_PATH")
+    )
+    if _HARDWARE_PROBE_CACHE is not None and not force_refresh and not has_env_override:
+        return dict(_HARDWARE_PROBE_CACHE)
+
+    profile_path = ROOT_DIR / "HARDWARE_PROFILE.json"
+    if not force_refresh and not has_env_override and profile_path.is_file():
+        try:
+            saved = json.loads(profile_path.read_text(encoding="utf-8"))
+            ffmpeg_saved = saved.get("ffmpeg_path")
+            blender_saved = saved.get("blender_path")
+            ffmpeg_ok = (ffmpeg_saved is None) or Path(str(ffmpeg_saved)).exists()
+            blender_ok = (blender_saved is None) or Path(str(blender_saved)).exists()
+            if isinstance(saved, dict) and saved.get("os_name") == platform.system() and ffmpeg_ok and blender_ok:
+                cached = {
+                    "gpu_name": saved.get("gpu_name"),
+                    "vram_total": int(saved.get("vram_total_mb") or 0),
+                    "vram_free": int(saved.get("vram_free_mb") or 0),
+                    "cuda_ver": saved.get("cuda_version"),
+                    "cuda_available": bool(saved.get("cuda_available")),
+                    "ffmpeg_path": ffmpeg_saved,
+                    "ffprobe_path": saved.get("ffprobe_path"),
+                    "nvenc_h264": bool(saved.get("nvenc_h264")),
+                    "nvenc_hevc": bool(saved.get("nvenc_hevc")),
+                    "node_ver": saved.get("node_version"),
+                    "blender_path": blender_saved,
+                    "effectcraft_path": saved.get("effectcraft_path"),
+                    "filmcraft_bin_path": saved.get("filmcraft_bin_path"),
+                    "filmcraft_cli_path": saved.get("filmcraft_cli_path"),
+                }
+                _HARDWARE_PROBE_CACHE = cached
+                return dict(cached)
+        except Exception:
+            pass
+
     gpu_name, vram_total, vram_free, cuda_ver = _probe_nvidia()
 
     cuda_available = False
@@ -194,12 +248,12 @@ def detect_hardware(save_profile: bool = False) -> HardwareProfile:
     nvenc_h264, nvenc_hevc = _probe_ffmpeg_encoders(ffmpeg_path) if gpu_name else (False, False)
     node_ver = _probe_node_version()
 
-    blender_candidates = list((ROOT_DIR / "tools" / "blender").rglob("blender.exe"))
+    blender_candidates = _fast_glob_exe(ROOT_DIR / "tools" / "blender", "blender.exe")
     blender_path = _find_tool("BLENDER_BIN_PATH", blender_candidates, "blender")
 
     ec_candidates = [
         ROOT_DIR / "tools" / "effectcraft" / "effectcraft.exe",
-        *list((ROOT_DIR / "tools" / "effectcraft").rglob("effectcraft*.exe")),
+        *_fast_glob_exe(ROOT_DIR / "tools" / "effectcraft", "effectcraft*.exe"),
     ]
     effectcraft_path = _find_tool("EFFECTCRAFT_BIN_PATH", ec_candidates, "effectcraft")
     filmcraft_bin_path = _find_tool("FILMCRAFT_BIN_PATH", [ROOT_DIR / "filmcraft.exe"], "filmcraft")
@@ -212,6 +266,47 @@ def detect_hardware(save_profile: bool = False) -> HardwareProfile:
         ],
         "filmcraft-cli",
     )
+
+    static_info = {
+        "gpu_name": gpu_name,
+        "vram_total": vram_total,
+        "vram_free": vram_free,
+        "cuda_ver": cuda_ver,
+        "cuda_available": cuda_available,
+        "ffmpeg_path": ffmpeg_path,
+        "ffprobe_path": ffprobe_path,
+        "nvenc_h264": nvenc_h264,
+        "nvenc_hevc": nvenc_hevc,
+        "node_ver": node_ver,
+        "blender_path": blender_path,
+        "effectcraft_path": effectcraft_path,
+        "filmcraft_bin_path": filmcraft_bin_path,
+        "filmcraft_cli_path": filmcraft_cli_path,
+    }
+    if not has_env_override:
+        _HARDWARE_PROBE_CACHE = static_info
+    return dict(static_info)
+
+
+def detect_hardware(save_profile: bool = False, force_refresh: bool = False) -> HardwareProfile:
+    """Detect hardware capabilities, select hardware mode, and optionally write HARDWARE_PROFILE.json."""
+    ram_total, ram_free = _windows_memory_gb()
+    disk_free = _disk_free_gb()
+    st = _probe_static_hardware(force_refresh=bool(force_refresh or save_profile))
+    gpu_name = st["gpu_name"]
+    vram_total = st["vram_total"]
+    vram_free = st["vram_free"]
+    cuda_ver = st["cuda_ver"]
+    cuda_available = st["cuda_available"]
+    ffmpeg_path = st["ffmpeg_path"]
+    ffprobe_path = st["ffprobe_path"]
+    nvenc_h264 = st["nvenc_h264"]
+    nvenc_hevc = st["nvenc_hevc"]
+    node_ver = st["node_ver"]
+    blender_path = st["blender_path"]
+    effectcraft_path = st["effectcraft_path"]
+    filmcraft_bin_path = st["filmcraft_bin_path"]
+    filmcraft_cli_path = st["filmcraft_cli_path"]
 
     cpu_logical = os.cpu_count() or 4
     cpu_physical = max(1, cpu_logical // 2)

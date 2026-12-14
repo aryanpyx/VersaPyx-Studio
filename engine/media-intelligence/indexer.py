@@ -16,14 +16,59 @@ from engine.models import MediaAssetReport
 from integrations.py.ffmpeg_engine import probe_media
 
 
-def extract_device_and_timestamp(path: Path) -> dict[str, Any]:
-    """Extract camera device model/encoder tag and creation timestamp via FFprobe/EXIF."""
+_DEVICE_META_PATH = ROOT_DIR / "cache" / "device_meta_cache.json"
+_DEVICE_META_CACHE: dict[str, dict[str, Any]] = {}
+_DEVICE_CACHE_MTIME: int = -1
+
+
+def _load_device_cache() -> None:
+    global _DEVICE_CACHE_MTIME
+    if not _DEVICE_META_PATH.is_file():
+        return
+    try:
+        mt = int(_DEVICE_META_PATH.stat().st_mtime_ns)
+        if mt == _DEVICE_CACHE_MTIME:
+            return
+        data = json.loads(_DEVICE_META_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            _DEVICE_META_CACHE.update(data)
+            _DEVICE_CACHE_MTIME = mt
+    except Exception:
+        pass
+
+
+def _save_device_cache() -> None:
+    global _DEVICE_CACHE_MTIME
+    try:
+        _DEVICE_META_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _DEVICE_META_PATH.write_text(json.dumps(_DEVICE_META_CACHE), encoding="utf-8")
+        _DEVICE_CACHE_MTIME = int(_DEVICE_META_PATH.stat().st_mtime_ns)
+    except Exception:
+        pass
+
+
+def extract_device_and_timestamp(path: Path, *, _persist_cache: bool = True) -> dict[str, Any]:
+    """Extract camera device model/encoder tag and creation timestamp via FFprobe/EXIF (stat-cached)."""
+    resolved = path.resolve()
+    key = str(resolved)
+    stat_sig: tuple[int, int] | None = None
+    try:
+        st = resolved.stat()
+        stat_sig = (int(st.st_mtime_ns), int(st.st_size))
+        _load_device_cache()
+        cached = _DEVICE_META_CACHE.get(key)
+        if cached and cached.get("mtime_ns") == stat_sig[0] and cached.get("size") == stat_sig[1]:
+            return dict(cached["info"])
+        fallback_ts = datetime.fromtimestamp(st.st_mtime).isoformat()
+    except Exception:
+        fallback_ts = ""
+
     info: dict[str, Any] = {
         "device": "unknown",
-        "creation_time": datetime.fromtimestamp(path.stat().st_mtime).isoformat(),
+        "creation_time": fallback_ts,
     }
     try:
-        meta = probe_media(path)
+        meta = probe_media(resolved)
         tags = meta.get("format", {}).get("tags", {}) or {}
         if tags.get("creation_time"):
             info["creation_time"] = str(tags["creation_time"])
@@ -32,6 +77,10 @@ def extract_device_and_timestamp(path: Path) -> dict[str, Any]:
             info["device"] = str(dev)
     except Exception:
         pass
+    if stat_sig is not None:
+        _DEVICE_META_CACHE[key] = {"mtime_ns": stat_sig[0], "size": stat_sig[1], "info": dict(info)}
+        if _persist_cache:
+            _save_device_cache()
     return info
 
 
@@ -84,10 +133,11 @@ def classify_raw_footage_groups(assets: list[MediaAssetReport]) -> dict[str, Any
         "unusable": [],
     }
     devices: set[str] = set()
+    cache_before = len(_DEVICE_META_CACHE)
 
     for a in assets:
         p = Path(a.path)
-        dev_meta = extract_device_and_timestamp(p) if p.exists() else {"device": "unknown", "creation_time": ""}
+        dev_meta = extract_device_and_timestamp(p, _persist_cache=False) if p.exists() else {"device": "unknown", "creation_time": ""}
         devices.add(dev_meta["device"])
         entry = {
             "asset_id": a.asset_id,
@@ -116,6 +166,9 @@ def classify_raw_footage_groups(assets: list[MediaAssetReport]) -> dict[str, Any
             groups["establishing"].append(entry)
         else:
             groups["broll"].append(entry)
+
+    if len(_DEVICE_META_CACHE) != cache_before:
+        _save_device_cache()
 
     return {
         "total_assets": len(assets),

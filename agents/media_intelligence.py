@@ -7,6 +7,7 @@ and audio metrics without identifying unknown individuals.
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -21,15 +22,52 @@ from integrations.py.ffmpeg_engine import probe_media
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v"}
 AUDIO_EXTS = {".mp3", ".wav", ".aac", ".m4a", ".ogg", ".flac"}
+_MEDIA_CACHE_PATH = ROOT_DIR / "cache" / "media_analysis_cache.json"
+_ASSET_MEM_CACHE: dict[str, dict[str, Any]] = {}
+_ASSET_CACHE_MTIME: int = -1
+_CASCADE_SENTINEL = object()
+_CACHED_CASCADE: Any = _CASCADE_SENTINEL
+
+
+def _load_asset_cache() -> None:
+    global _ASSET_CACHE_MTIME
+    if not _MEDIA_CACHE_PATH.is_file():
+        return
+    try:
+        mt = int(_MEDIA_CACHE_PATH.stat().st_mtime_ns)
+        if mt == _ASSET_CACHE_MTIME:
+            return
+        data = json.loads(_MEDIA_CACHE_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            _ASSET_MEM_CACHE.update(data)
+            _ASSET_CACHE_MTIME = mt
+    except Exception:
+        pass
+
+
+def _save_asset_cache() -> None:
+    global _ASSET_CACHE_MTIME
+    try:
+        _MEDIA_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _MEDIA_CACHE_PATH.write_text(json.dumps(_ASSET_MEM_CACHE), encoding="utf-8")
+        _ASSET_CACHE_MTIME = int(_MEDIA_CACHE_PATH.stat().st_mtime_ns)
+    except Exception:
+        pass
 
 
 def _face_cascade() -> Any | None:
+    global _CACHED_CASCADE
+    if _CACHED_CASCADE is not _CASCADE_SENTINEL:
+        return _CACHED_CASCADE
     if not hasattr(cv2, "CascadeClassifier"):
+        _CACHED_CASCADE = None
         return None
     cascade_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
     if not cascade_path.exists():
+        _CACHED_CASCADE = None
         return None
-    return cv2.CascadeClassifier(str(cascade_path))
+    _CACHED_CASCADE = cv2.CascadeClassifier(str(cascade_path))
+    return _CACHED_CASCADE
 
 
 def _dhash(bgr: np.ndarray, hash_size: int = 8) -> str:
@@ -112,8 +150,36 @@ def _orientation(w: int, h: int) -> str:
     return "landscape" if w > h else "portrait"
 
 
-def analyze_single_asset(path: Path, kind_hint: str | None = None) -> MediaAssetReport:
-    """Analyze a single image, video, audio, or logo file."""
+def analyze_single_asset(path: Path, kind_hint: str | None = None, *, _persist_cache: bool = True) -> MediaAssetReport:
+    """Analyze a single image, video, audio, or logo file (stat-cached per mtime+size)."""
+    resolved = path.resolve()
+    cache_tag = kind_hint if kind_hint in {"logo", "reference"} else ""
+    cache_key = f"{resolved}|{cache_tag}"
+    stat_sig: tuple[int, int] | None = None
+    try:
+        st = resolved.stat()
+        stat_sig = (int(st.st_mtime_ns), int(st.st_size))
+        _load_asset_cache()
+        cached = _ASSET_MEM_CACHE.get(cache_key)
+        if cached and cached.get("mtime_ns") == stat_sig[0] and cached.get("size") == stat_sig[1]:
+            return MediaAssetReport(**cached["report"]).model_copy(deep=True)
+    except Exception:
+        stat_sig = None
+
+    rep = _analyze_single_asset_uncached(resolved, kind_hint=kind_hint)
+    if stat_sig is not None:
+        _ASSET_MEM_CACHE[cache_key] = {
+            "mtime_ns": stat_sig[0],
+            "size": stat_sig[1],
+            "report": rep.model_dump(),
+        }
+        if _persist_cache:
+            _save_asset_cache()
+    return rep.model_copy(deep=True)
+
+
+def _analyze_single_asset_uncached(path: Path, kind_hint: str | None = None) -> MediaAssetReport:
+    """Uncached OpenCV/FFprobe/Librosa inspection helper."""
     ext = path.suffix.lower()
     asset_id = hashlib.sha1(str(path.resolve()).encode("utf-8")).hexdigest()[:12]
     cascade = _face_cascade()
@@ -370,7 +436,7 @@ def _analyze_audio_track(path: Path) -> tuple[float, float, float]:
     try:
         import librosa
 
-        y, _ = librosa.load(str(path), sr=22050, mono=True, duration=45.0)
+        y, _ = librosa.load(str(path), sr=22050, mono=True, duration=15.0)
         if y.size == 0:
             return -60.0, -60.0, 1.0
         rms = float(np.sqrt(np.mean(y * y)))
@@ -402,6 +468,7 @@ def scan_workspace_media(extra_dirs: Iterable[Path] | None = None) -> list[Media
 
     seen_paths: set[str] = set()
     reports: list[MediaAssetReport] = []
+    cache_before = len(_ASSET_MEM_CACHE)
     for folder, hint in search_dirs:
         if not folder.exists():
             continue
@@ -412,8 +479,10 @@ def scan_workspace_media(extra_dirs: Iterable[Path] | None = None) -> list[Media
             if resolved in seen_paths:
                 continue
             seen_paths.add(resolved)
-            rep = analyze_single_asset(item, kind_hint=hint)
+            rep = analyze_single_asset(item, kind_hint=hint, _persist_cache=False)
             reports.append(rep)
+    if len(_ASSET_MEM_CACHE) != cache_before:
+        _save_asset_cache()
 
     # Mark near-duplicate visuals via perceptual dHash
     seen_hashes: list[tuple[str, str]] = []

@@ -118,7 +118,18 @@ def _auth_headers() -> dict[str, str]:
 
 def check_server_health(server_url: str | None = None, timeout: float = 1.5) -> dict[str, Any] | None:
     """Probe `GET /v2/health` on a running ZONOS3 HTTP server; return JSON dict or None."""
+    import socket
+    from urllib.parse import urlparse
+
     base = (server_url or os.environ.get("ZONOS3_SERVER_URL") or DEFAULT_SERVER_URL).rstrip("/")
+    parsed = urlparse(base)
+    if parsed.hostname and parsed.port:
+        try:
+            with socket.create_connection((parsed.hostname, parsed.port), timeout=min(0.1, timeout)):
+                pass
+        except OSError:
+            return None
+
     req = urllib.request.Request(f"{base}/v2/health", headers=_auth_headers(), method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -135,7 +146,7 @@ def probe_zonos3(check_python_imports: bool = False) -> dict[str, Any]:
     py_exe = find_zonos3_python()
     bins = find_ggml_binaries()
     weights = _local_weights_path()
-    srv_health = check_server_health(timeout=0.8)
+    srv_health = check_server_health(timeout=0.2)
 
     imports_ok: bool | None = None
     if check_python_imports and py_exe is not None:
