@@ -361,14 +361,19 @@ def main() -> None:
 
     # 3. Register upstream skills
     upstream = register_upstream_repo_skills()
+    from engine.orchestration.skill_metadata import enrich_skill_entry
+
     for u in upstream:
         registry_entries.append({
             "id": u["name"],
             "category": "EXTERNAL-UPSTREAM",
             "origin": u["origin"],
             "skill_path": str(Path(u["path"]).relative_to(ROOT)).replace("\\", "/"),
+            "entrypoint": "engine.orchestration.skill_exec:execute_skill",
             "status": "registered",
         })
+
+    registry_entries = [enrich_skill_entry(item, ROOT) for item in registry_entries]
 
     reg_payload = {
         "version": "2.0.0",

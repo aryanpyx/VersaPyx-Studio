@@ -10,6 +10,6 @@ Invoke only when a brief explicitly benefits from true 3D geometry, beveled bran
 
 ## Execution Pattern
 - Binary: `tools/blender/blender-5.3.0-windows-x64/blender.exe`
-- Run headlessly: `blender -b -P integrations/py/blender_3d_logo.py -- --text "OSEN" --out previews/logo_3d.mp4`
+- Run headlessly: `blender -b -P integrations/py/blender_runner.py -- --text "OSEN" --out previews/logo_3d.mp4`
 - Use `CYCLES` with GPU/OPTIX/CUDA when available, or fast `BLENDER_EEVEE_NEXT` (EEVEE) for rapid preview/laptop compatibility.
 - Consult the registered `blender-*` skills from `EL4CTEO/blender-skills` for lighting, PBR materials, geometry nodes, and asset QA.

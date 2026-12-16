@@ -144,7 +144,7 @@ export const VersaPyxShowcase: React.FC<VersaPyxShowcaseProps> = () => {
             }}
           >
             {[
-              { label: "204 AI Skills", color: COLORS.violet },
+              { label: "212 AI Skills", color: COLORS.violet },
               { label: "50 Presets & Styles", color: COLORS.cyan },
               { label: "16+ Local Voices", color: COLORS.emerald },
               { label: "6-Pass Auto QA", color: COLORS.gold },
