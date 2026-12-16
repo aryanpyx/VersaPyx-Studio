@@ -38,6 +38,7 @@ models/*
 !models/registry/voice_registry.json
 
 # Raw User Media & Generated Workspace Outputs
+data/
 Raw Clips/
 Raw Images/
 inputs/
