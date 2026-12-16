@@ -155,7 +155,7 @@ def probe_zonos3(check_python_imports: bool = False) -> dict[str, Any]:
             capture_output=True,
             text=True,
             stdin=subprocess.DEVNULL,
-            timeout=25,
+            timeout=60,
         )
         imports_ok = res.returncode == 0
 

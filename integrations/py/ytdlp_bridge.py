@@ -76,12 +76,8 @@ def _base_ydl_opts(cookies_from_browser: str | None = None) -> dict[str, Any]:
 
 
 def _validate_url(url: str) -> str:
-    cleaned = (url or "").strip()
-    if not cleaned:
-        raise ValueError("URL must not be empty")
-    if not re.match(r"^(https?|file)://", cleaned, re.IGNORECASE):
-        raise ValueError(f"Unsupported URL scheme: {cleaned}")
-    return cleaned
+    from engine.security import validate_http_url
+    return validate_http_url(url, allow_localhost=True)
 
 
 def extract_media_info(

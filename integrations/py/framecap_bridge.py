@@ -119,9 +119,11 @@ def captions_to_srt(captions: list[dict[str, Any]]) -> str:
 
 def export_project_srt_for_framecap(project_id: str, out_srt: str | Path | None = None) -> dict[str, Any]:
     """Export captions from `projects/<project_id>/timeline.json` to `.srt` for editing in Framecap."""
+    from engine.security import sanitize_project_id
     from engine.timeline.editor import load_timeline_raw
 
-    tl = load_timeline_raw(project_id)
+    pid = sanitize_project_id(project_id)
+    tl = load_timeline_raw(pid)
     caps = tl.get("captions") or []
     srt_text = captions_to_srt(caps)
     target = Path(out_srt).resolve() if out_srt else (ROOT_DIR / "projects" / project_id / "captions_framecap.srt")
@@ -137,15 +139,19 @@ def export_project_srt_for_framecap(project_id: str, out_srt: str | Path | None 
 
 def import_framecap_srt_to_project(project_id: str, srt_text_or_path: str | Path) -> dict[str, Any]:
     """Import an `.srt` file or raw SRT content edited in Framecap back into `timeline.json`."""
+    from engine.security import resolve_safe_workspace_path, sanitize_project_id
     from engine.timeline.editor import update_timeline_global
 
+    project_id = sanitize_project_id(project_id)
     if isinstance(srt_text_or_path, Path) or (
         isinstance(srt_text_or_path, str)
         and len(srt_text_or_path) < 300
         and "\n" not in srt_text_or_path
         and Path(srt_text_or_path).exists()
     ):
-        srt_text = Path(srt_text_or_path).read_text(encoding="utf-8", errors="ignore")
+        import tempfile
+        safe_p = resolve_safe_workspace_path(str(srt_text_or_path), allow_dirs=(ROOT_DIR, Path(tempfile.gettempdir())), block_sensitive=True)
+        srt_text = safe_p.read_text(encoding="utf-8", errors="ignore")
     else:
         srt_text = str(srt_text_or_path)
 

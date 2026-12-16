@@ -155,8 +155,9 @@ def render_project(
 
     if use_remotion and hw.node_available:
         emit(55, "Rendering Remotion motion graphics & Three.js VFX composite")
+        npx_bin = shutil.which("npx") or "npx"
         cmd = [
-            "npx",
+            npx_bin,
             "tsx",
             str(ROOT_DIR / "scripts" / "render_remotion.ts"),
             "--props",
@@ -166,7 +167,8 @@ def render_project(
             "--concurrency",
             str(hw.recommended_concurrency),
         ]
-        res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, timeout=480, shell=True)
+        kw: dict[str, object] = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+        res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, timeout=480, shell=False, **kw)  # type: ignore[arg-type]
         if res.returncode != 0 or not master_mp4.exists() or master_mp4.stat().st_size < 4096:
             emit(70, f"Remotion render fell back to FFmpeg compositor ({res.stderr[-250:]})")
             renderer_used = "ffmpeg-fallback"

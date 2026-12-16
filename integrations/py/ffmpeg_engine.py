@@ -166,7 +166,7 @@ def render_clip_segment(
     if vf_color:
         vf_parts.append(vf_color)
     if lut_path and Path(lut_path).exists():
-        escaped = str(Path(lut_path)).replace("\\", "/").replace(":", "\\:")
+        escaped = str(Path(lut_path)).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
         vf_parts.append(f"lut3d=file='{escaped}'")
     vf_parts.append("format=yuv420p")
 

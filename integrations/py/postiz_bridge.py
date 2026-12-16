@@ -54,17 +54,31 @@ def _normalize_base_url(url: str | None) -> str:
 
 
 def _load_saved_config() -> dict[str, str]:
+    base_url = DEFAULT_POSTIZ_URL
+    api_key = ""
+    try:
+        from engine.db import get_preference
+        db_url = get_preference("postiz.base_url")
+        if db_url:
+            base_url = _normalize_base_url(str(db_url))
+        db_key = get_preference("postiz.api_key")
+        if db_key:
+            api_key = str(db_key).strip()
+    except Exception:
+        pass
     if POSTIZ_CONFIG_PATH.is_file():
         try:
             data = json.loads(POSTIZ_CONFIG_PATH.read_text(encoding="utf-8"))
             if isinstance(data, dict):
-                return {
-                    "base_url": _normalize_base_url(data.get("base_url")),
-                    "api_key": str(data.get("api_key") or "").strip(),
-                }
+                if data.get("base_url"):
+                    base_url = _normalize_base_url(data.get("base_url"))
+                legacy_key = str(data.get("api_key") or "").strip()
+                if not api_key and legacy_key:
+                    from engine.security import unprotect_secret
+                    api_key = unprotect_secret(legacy_key).strip()
         except Exception:
             pass
-    return {"base_url": DEFAULT_POSTIZ_URL, "api_key": ""}
+    return {"base_url": base_url, "api_key": api_key}
 
 
 def get_postiz_credentials() -> tuple[str, str]:
@@ -75,13 +89,27 @@ def get_postiz_credentials() -> tuple[str, str]:
 
 
 def save_postiz_config(base_url: str | None = None, api_key: str | None = None) -> dict[str, Any]:
-    """Persist Postiz Public API base URL and API key locally in workspace cache."""
+    """Persist Postiz Public API base URL and encrypted API key via DPAPI/SQLite."""
+    from engine.db import set_preference
+    from engine.security import validate_http_url
+
     current = _load_saved_config()
     next_url = _normalize_base_url(base_url if base_url is not None else current["base_url"])
+    validate_http_url(next_url, allow_localhost=True)
     next_key = api_key.strip() if api_key is not None else current["api_key"]
+    set_preference("postiz.base_url", next_url, is_secret=False)
+    set_preference("postiz.api_key", next_key, is_secret=True)
     POSTIZ_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     POSTIZ_CONFIG_PATH.write_text(
-        json.dumps({"base_url": next_url, "api_key": next_key, "updated_at": datetime.now(timezone.utc).isoformat()}, indent=2),
+        json.dumps(
+            {
+                "base_url": next_url,
+                "api_key": "",
+                "api_key_stored_securely": bool(next_key),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            },
+            indent=2,
+        ),
         encoding="utf-8",
     )
     return probe_postiz(check_live=False)

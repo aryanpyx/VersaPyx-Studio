@@ -98,7 +98,9 @@ class OpenverseClient:
         meta_path = target_dir / f"openverse_{safe_id}.license.json"
 
         if not out_path.exists() or out_path.stat().st_size < 1024:
-            req = urllib.request.Request(track["url"], headers={"User-Agent": self.user_agent})
+            from engine.security import validate_http_url
+            safe_url = validate_http_url(str(track["url"]), allow_localhost=True)
+            req = urllib.request.Request(safe_url, headers={"User-Agent": self.user_agent})
             with urllib.request.urlopen(req, timeout=30) as resp, out_path.open("wb") as fh:
                 fh.write(resp.read())
 

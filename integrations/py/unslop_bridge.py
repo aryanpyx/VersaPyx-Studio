@@ -211,7 +211,9 @@ def audit_ui_html(source: str | Path) -> dict[str, Any]:
     """Audit raw HTML/CSS/TSX string or file against HeyDamir Unslop UI slop criteria."""
     src_label = "inline"
     if isinstance(source, Path) or (isinstance(source, str) and len(source) < 300 and "\n" not in source and Path(source).exists()):
-        p = Path(source)
+        from engine.security import resolve_safe_workspace_path
+        import tempfile
+        p = resolve_safe_workspace_path(str(source), allow_dirs=(ROOT_DIR, Path(tempfile.gettempdir())), block_sensitive=True)
         src_label = str(p)
         content = p.read_text(encoding="utf-8", errors="ignore")
     else:
@@ -418,6 +420,14 @@ def capture_site_snapshot(
     timeout: float = 90.0,
 ) -> dict[str, Any]:
     """Snapshot a live URL or local HTML UI using Unslop's `snapshot.mjs` + run slop audit."""
+    from engine.security import resolve_safe_workspace_path, validate_http_url
+    import tempfile
+    raw_target = str(target_url_or_file).strip()
+    if "://" in raw_target:
+        target_url_or_file = validate_http_url(raw_target, allow_localhost=True)
+    else:
+        target_url_or_file = str(resolve_safe_workspace_path(raw_target, allow_dirs=(ROOT_DIR, Path(tempfile.gettempdir())), block_sensitive=True))
+
     snap = UNSLOP_SCRIPTS_DIR / "snapshot.mjs"
     if not snap.exists():
         raise FileNotFoundError(f"Unslop snapshot.mjs not found at {snap}")
@@ -464,13 +474,16 @@ def build_unslop_story_html(
     metric_value: str = "4,820",
 ) -> Path:
     """Create a multi-pass `story.html` for rendering a before->after Unslop product promo video."""
+    import html as _html
     out_p = Path(out_story_html).resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    clean_brand = sanitize_promo_copy(brand_name) or "Product"
-    clean_head = sanitize_promo_copy(headline)
-    clean_sub = sanitize_promo_copy(subhead, is_short_label=False)
-    clean_cta = sanitize_promo_copy(cta_label) or "Get started"
-    slop_head = bad_headline or f"Supercharge {clean_brand} with AI Magic!!"
+    clean_brand = _html.escape(sanitize_promo_copy(brand_name) or "Product", quote=True)
+    clean_head = _html.escape(sanitize_promo_copy(headline), quote=True)
+    clean_sub = _html.escape(sanitize_promo_copy(subhead, is_short_label=False), quote=True)
+    clean_cta = _html.escape(sanitize_promo_copy(cta_label) or "Get started", quote=True)
+    slop_head = _html.escape(bad_headline or f"Supercharge {sanitize_promo_copy(brand_name) or 'Product'} with AI Magic!!", quote=True)
+    metric_label = _html.escape(str(metric_label), quote=True)
+    metric_value = _html.escape(str(metric_value), quote=True)
 
     html = f"""<!doctype html>
 <html lang="en">

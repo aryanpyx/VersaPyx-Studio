@@ -280,10 +280,14 @@ class SearchableMediaIndex:
             if idx_file.exists():
                 self.entries = json.loads(idx_file.read_text(encoding="utf-8"))
         terms = [t.strip(",.?!").lower() for t in query.split() if len(t.strip(",.?!")) > 2]
+        if not terms:
+            return []
         scored: list[tuple[float, dict[str, Any]]] = []
         for entry in self.entries:
             txt = entry.get("searchable_text", "")
             hits = sum(1 for t in terms if t in txt)
+            if hits == 0:
+                continue
             score = hits + float(entry.get("quality_score", 0.5)) * 0.25
             scored.append((score, entry))
         scored.sort(key=lambda x: x[0], reverse=True)
