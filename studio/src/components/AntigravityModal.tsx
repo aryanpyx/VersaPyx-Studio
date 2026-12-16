@@ -88,7 +88,12 @@ export const AntigravityModal: React.FC<AntigravityModalProps> = ({
     fetchAntigravityStatus().then(setAgStatus).catch(() => {});
     fetchSkills().then((r) => setSkillsList(r.skills || [])).catch(() => {});
     fetchSystemCapabilities().then(setCaps).catch(() => {});
-  }, [open]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   const filteredSkills = useMemo(() => {
     const q = skillQuery.trim().toLowerCase();
@@ -138,7 +143,7 @@ export const AntigravityModal: React.FC<AntigravityModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Antigravity MCP & Skills Explorer" onClick={onClose}>
       <div className="modal-card" style={{ width: "min(860px, 100%)" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

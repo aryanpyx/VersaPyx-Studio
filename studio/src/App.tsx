@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Player, PlayerRef } from "@remotion/player";
 import {
+  Activity,
   Bot,
   Clapperboard,
   Download,
@@ -8,6 +9,7 @@ import {
   FolderOpen,
   History,
   Layers,
+  Moon,
   Palette,
   RefreshCw,
   RotateCcw,
@@ -15,6 +17,7 @@ import {
   Sliders,
   Sparkles,
   Square,
+  Sun,
   Upload,
   Volume2,
   Wand2,
@@ -36,6 +39,7 @@ import {
   fetchPresets,
   fetchProjectTimeline,
   fetchProjects,
+  fetchSettings,
   fetchSixPassReview,
   fetchStudioActive,
   importFramecapSrt,
@@ -45,6 +49,7 @@ import {
   redoTimeline,
   renderEditedTimeline,
   retryJob,
+  saveSetting,
   searchOpenverse,
   searchSemanticMedia,
   splitTimelineClip,
@@ -62,10 +67,11 @@ import { BeforeAfterPreview } from "./components/BeforeAfterPreview";
 import { ClipperHubPanel } from "./components/ClipperHubPanel";
 import { ColorScopesPanel } from "./components/ColorScopesPanel";
 import { CreateHubPanel } from "./components/CreateHubPanel";
+import { StudioOpsPanel } from "./components/StudioOpsPanel";
 import { TimelineDock } from "./components/TimelineDock";
 import { TweakpanePanel, VisualAdjustments } from "./components/TweakpanePanel";
 
-type WorkspaceMode = "create" | "clipper" | "edit" | "color" | "audio";
+type WorkspaceMode = "create" | "clipper" | "edit" | "color" | "audio" | "ops";
 
 export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceMode>("edit");
@@ -102,6 +108,8 @@ export default function App() {
   const [previewMode, setPreviewMode] = useState<"player" | "compare">("player");
   const [rightTab, setRightTab] = useState<"clip" | "captions" | "tweakpane">("clip");
   const [dragOver, setDragOver] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [planSummary, setPlanSummary] = useState<any>(null);
 
   const [visualAdj, setVisualAdj] = useState<VisualAdjustments>({
     bloom: 0.25,
@@ -186,51 +194,102 @@ export default function App() {
     refreshAll().catch(console.error);
   }, []);
 
-  // Real-Time WebSocket Sync for Antigravity MCP & Backend Jobs
+  // Real-Time WebSocket Sync for Antigravity MCP & Backend Jobs (auto-reconnects if backend starts/restarts)
   useEffect(() => {
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     const wsUrl = `${proto}://${window.location.host}/ws/studio`;
     let ws: WebSocket | null = null;
-    try {
-      ws = new WebSocket(wsUrl);
-      ws.onopen = () => setWsConnected(true);
-      ws.onclose = () => setWsConnected(false);
-      ws.onerror = () => setWsConnected(false);
-      ws.onmessage = (evt) => {
-        try {
-          const msg = JSON.parse(evt.data);
-          setMcpMeta((prev) => ({
-            ...prev,
-            recent_events: [...(prev.recent_events || []).slice(-14), msg],
-          }));
-          if (msg.summary) {
-            setStatusBanner(`[${msg.source || "Antigravity"}] ${msg.summary}`);
+    let disposed = false;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let hadDisconnect = false;
+
+    const connect = () => {
+      if (disposed) return;
+      try {
+        ws = new WebSocket(wsUrl);
+        ws.onopen = () => {
+          setWsConnected(true);
+          if (hadDisconnect) {
+            hadDisconnect = false;
+            refreshAll().catch(() => {});
           }
-          if (msg.timeline) {
-            setActiveTimeline(msg.timeline);
-            setAspectRatio((msg.timeline.aspect_ratio as any) || "16:9");
-            setDurationSec(msg.timeline.duration_sec || 30);
-          } else if (msg.project_id && msg.type === "project_generated") {
-            fetchProjectTimeline(msg.project_id)
-              .then((tl) => {
-                setActiveTimeline(tl);
-                setWorkspace("edit");
-              })
-              .catch(() => {});
+        };
+        ws.onclose = () => {
+          setWsConnected(false);
+          hadDisconnect = true;
+          if (!disposed) {
+            reconnectTimer = setTimeout(connect, 2500);
           }
-          if (msg.result) {
-            setJobState({ job_id: msg.project_id || "mcp", status: "completed", progress: 100, message: msg.summary || "Updated", result: msg.result });
-            fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
-          }
-        } catch {}
-      };
-    } catch {}
+        };
+        ws.onerror = () => {
+          setWsConnected(false);
+        };
+        ws.onmessage = (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            setMcpMeta((prev) => ({
+              ...prev,
+              recent_events: [...(prev.recent_events || []).slice(-14), msg],
+            }));
+            if (msg.summary) {
+              setStatusBanner(`[${msg.source || "Antigravity"}] ${msg.summary}`);
+            }
+            if (msg.timeline) {
+              setActiveTimeline(msg.timeline);
+              setAspectRatio((msg.timeline.aspect_ratio as any) || "16:9");
+              setDurationSec(msg.timeline.duration_sec || 30);
+            } else if (msg.project_id && msg.type === "project_generated") {
+              fetchProjectTimeline(msg.project_id)
+                .then((tl) => {
+                  setActiveTimeline(tl);
+                  setWorkspace("edit");
+                })
+                .catch(() => {});
+            }
+            if (msg.result) {
+              setJobState({ job_id: msg.project_id || "mcp", status: "completed", progress: 100, message: msg.summary || "Updated", result: msg.result });
+              fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
+            }
+          } catch {}
+        };
+      } catch {
+        if (!disposed) {
+          reconnectTimer = setTimeout(connect, 2500);
+        }
+      }
+    };
+
+    connect();
     return () => {
+      disposed = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       try {
         ws?.close();
       } catch {}
     };
   }, []);
+
+  // Apply dark/light theme & load saved theme preference from SQLite
+  useEffect(() => {
+    fetchSettings()
+      .then((r) => {
+        const saved = r?.preferences?.["ui.theme"];
+        if (saved === "light" || saved === "dark") setTheme(saved);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  // Sync Tweakpane visual adjustments when active project changes
+  useEffect(() => {
+    const saved = (activeTimeline as any)?.visual_adjustments;
+    if (saved && typeof saved === "object") {
+      setVisualAdj((prev) => ({ ...prev, ...saved }));
+    }
+  }, [activeTimeline?.project_id]);
 
   // Build live draft storyboard preview when no saved timeline is active
   useEffect(() => {
@@ -247,39 +306,87 @@ export default function App() {
       })
         .then((res) => {
           if (res.plan) setPlan(res.plan);
+          setPlanSummary({
+            asset_count: res.asset_count,
+            selected_skills: res.selected_skills,
+            budget: res.budget,
+          });
         })
         .catch(() => {});
     }, 350);
     return () => clearTimeout(timer);
   }, [activeTimeline, prompt, selectedPreset, aspectRatio, resolution, fps, durationSec, colorPreset, assets.length]);
 
-  // Poll active render / clip job
+  // Stream active render / clip job via WebSocket first, falling back to polling
   useEffect(() => {
     if (!activeJobId) return;
-    const iv = setInterval(async () => {
-      try {
-        const j = await fetchJob(activeJobId);
-        setJobState(j);
-        if (["completed", "failed", "cancelled"].includes(j.status)) {
-          clearInterval(iv);
-          if (j.status === "failed") {
-            setStatusBanner(`Job failed: ${j.error || j.message || "Unknown error"}`);
-          } else if (j.status === "completed") {
-            fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
-            if (j.result?.project_id) {
-              const tl = await fetchProjectTimeline(j.result.project_id);
-              setActiveTimeline(tl);
-              setSelectedClipId(tl.clips?.[0]?.clip_id || null);
-              setWorkspace("edit");
-              if (j.result?.six_pass_review) setSixPassReview(j.result.six_pass_review);
-            }
+    let disposed = false;
+    let pollIv: ReturnType<typeof setInterval> | null = null;
+    let ws: WebSocket | null = null;
+
+    const handleJobPayload = async (j: any) => {
+      if (disposed || !j) return;
+      setJobState(j);
+      if (["completed", "failed", "cancelled"].includes(j.status)) {
+        if (pollIv) {
+          clearInterval(pollIv);
+          pollIv = null;
+        }
+        try {
+          ws?.close();
+        } catch {}
+        if (j.status === "failed") {
+          setStatusBanner(`Job failed: ${j.error || j.message || "Unknown error"}`);
+        } else if (j.status === "cancelled") {
+          setStatusBanner("Job cancelled.");
+        } else if (j.status === "completed") {
+          fetchProjects().then((pr) => setProjects(pr.projects || [])).catch(() => {});
+          if (j.result?.project_id) {
+            const tl = await fetchProjectTimeline(j.result.project_id);
+            setActiveTimeline(tl);
+            setSelectedClipId(tl.clips?.[0]?.clip_id || null);
+            setWorkspace("edit");
+            if (j.result?.six_pass_review) setSixPassReview(j.result.six_pass_review);
           }
         }
-      } catch {
-        clearInterval(iv);
       }
-    }, 850);
-    return () => clearInterval(iv);
+    };
+
+    const startPolling = () => {
+      if (pollIv || disposed) return;
+      pollIv = setInterval(async () => {
+        try {
+          const j = await fetchJob(activeJobId);
+          await handleJobPayload(j);
+        } catch {
+          if (pollIv) clearInterval(pollIv);
+        }
+      }, 900);
+    };
+
+    try {
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${window.location.host}/ws/jobs/${encodeURIComponent(activeJobId)}`);
+      ws.onmessage = (evt) => {
+        try {
+          handleJobPayload(JSON.parse(evt.data));
+        } catch {}
+      };
+      ws.onerror = () => startPolling();
+      ws.onclose = () => {
+        if (!disposed) startPolling();
+      };
+    } catch {
+      startPolling();
+    }
+
+    return () => {
+      disposed = true;
+      if (pollIv) clearInterval(pollIv);
+      try {
+        ws?.close();
+      } catch {}
+    };
   }, [activeJobId]);
 
   const currentPresetObj = useMemo(
@@ -584,7 +691,14 @@ export default function App() {
     }, 180);
   };
 
-  const firstVisual = assets.find((a) => a.kind === "image" || a.kind === "video");
+  const firstVisual = useMemo(() => {
+    const tlClips = activeTimeline?.clips || [];
+    const activeClip = tlClips.find((c: any) => c.preview_url && (c.asset_kind === "image" || c.asset_kind === "video"));
+    if (activeClip?.preview_url) {
+      return { preview_url: activeClip.preview_url, kind: activeClip.asset_kind };
+    }
+    return assets.find((a) => a.kind === "image" || a.kind === "video");
+  }, [activeTimeline, assets]);
   const showTimelineWorkspace = workspace === "edit" || workspace === "color";
 
   return (
@@ -627,16 +741,23 @@ export default function App() {
           </div>
         </div>
 
-        {/* 5 Workspaces (DaVinci / FilmCraft Architecture) */}
-        <nav className="nav-pills">
+        {/* 6 Workspaces (DaVinci / FilmCraft + Studio Ops Architecture) */}
+        <nav className="nav-pills" aria-label="Primary Workspaces">
           {[
             ["create", "AI Create", Wand2],
             ["clipper", "Shorts & Clip", Scissors],
             ["edit", "Edit NLE", Film],
             ["color", "Color & Scopes", Palette],
             ["audio", "Audio & Deliver", Volume2],
+            ["ops", "Studio Ops", Activity],
           ].map(([id, label, Icon]: any) => (
-            <button key={id} className={`nav-pill ${workspace === id ? "active" : ""}`} onClick={() => setWorkspace(id)}>
+            <button
+              key={id}
+              type="button"
+              aria-pressed={workspace === id}
+              className={`nav-pill ${workspace === id ? "active" : ""}`}
+              onClick={() => setWorkspace(id)}
+            >
               <Icon size={13} /> {label}
             </button>
           ))}
@@ -644,6 +765,18 @@ export default function App() {
 
         {/* Right Global Action Strip */}
         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <button
+            className="btn btn-icon"
+            title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Theme`}
+            aria-label={`Switch to ${theme === "dark" ? "Light" : "Dark"} Theme`}
+            onClick={() => {
+              const next = theme === "dark" ? "light" : "dark";
+              setTheme(next);
+              saveSetting("ui.theme", next, false).catch(() => {});
+            }}
+          >
+            {theme === "dark" ? <Sun size={13} color="#fbbf24" /> : <Moon size={13} color="#0284c7" />}
+          </button>
           <button
             className="btn"
             onClick={() => {
@@ -762,6 +895,21 @@ export default function App() {
             }
           }}
           onGenerate={handleGenerateFullVideo}
+          planSummary={planSummary}
+        />
+      ) : workspace === "ops" ? (
+        <StudioOpsPanel
+          activeProjectId={activeProjectId}
+          theme={theme}
+          onChangeTheme={(next) => {
+            setTheme(next);
+            saveSetting("ui.theme", next, false).catch(() => {});
+          }}
+          onStatusMsg={setStatusBanner}
+          onMonitorJob={(jid, label) => {
+            setActiveJobId(jid);
+            setJobState({ job_id: jid, status: "running", progress: 15, message: label });
+          }}
         />
       ) : workspace === "clipper" ? (
         <ClipperHubPanel
@@ -1352,7 +1500,15 @@ export default function App() {
 
                   {rightTab === "tweakpane" && (
                     <div className="card">
-                      <TweakpanePanel value={visualAdj} onChange={setVisualAdj} />
+                      <TweakpanePanel
+                        value={visualAdj}
+                        onChange={(next) => {
+                          setVisualAdj(next);
+                          if (activeProjectId) {
+                            updateTimelineGlobal(activeProjectId, { visual_adjustments: next }).catch(() => {});
+                          }
+                        }}
+                      />
                     </div>
                   )}
                 </div>
@@ -1408,6 +1564,14 @@ export default function App() {
           onRedo={async () => {
             if (!activeProjectId) return;
             const r = await redoTimeline(activeProjectId);
+            if (r.timeline) setActiveTimeline(r.timeline);
+          }}
+          markers={(activeTimeline as any)?.markers || []}
+          onAddMarker={async (sec) => {
+            if (!activeProjectId) return;
+            const cur = ((activeTimeline as any)?.markers || []) as number[];
+            const next = [...cur, sec];
+            const r = await updateTimelineGlobal(activeProjectId, { markers: next });
             if (r.timeline) setActiveTimeline(r.timeline);
           }}
         />

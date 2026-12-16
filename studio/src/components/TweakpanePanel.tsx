@@ -17,13 +17,20 @@ interface TweakpanePanelProps {
 
 export const TweakpanePanel: React.FC<TweakpanePanelProps> = ({ value, onChange }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const paneRef = useRef<Pane | null>(null);
   const stateRef = useRef<VisualAdjustments>({ ...value });
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   useEffect(() => {
+    Object.assign(stateRef.current, value);
+    (paneRef.current as any)?.refresh?.();
+  }, [value]);
+
+  useEffect(() => {
     if (!containerRef.current) return;
     const pane = new Pane({ container: containerRef.current, title: "Visual & VFX Inspector (Tweakpane)" });
+    paneRef.current = pane;
     const params = stateRef.current;
 
     const fVfx = pane.addFolder({ title: "Cinematic VFX", expanded: true });
@@ -52,6 +59,7 @@ export const TweakpanePanel: React.FC<TweakpanePanelProps> = ({ value, onChange 
 
     return () => {
       pane.dispose();
+      paneRef.current = null;
     };
   }, []);
 

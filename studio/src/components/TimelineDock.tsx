@@ -37,6 +37,8 @@ interface TimelineDockProps {
   onAddTitleClip?: () => void;
   onUndo?: () => void;
   onRedo?: () => void;
+  markers?: number[];
+  onAddMarker?: (sec: number) => void;
 }
 
 function formatTimecode(sec: number, fps: number): string {
@@ -68,11 +70,14 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
   onAddTitleClip,
   onUndo,
   onRedo,
+  markers: externalMarkers,
+  onAddMarker,
 }) => {
   const [tool, setTool] = useState<"select" | "razor">("select");
   const [snapOn, setSnapOn] = useState(true);
   const [zoom, setZoom] = useState(1.0);
-  const [markers, setMarkers] = useState<number[]>([]);
+  const [localMarkers, setLocalMarkers] = useState<number[]>([]);
+  const markers = externalMarkers ?? localMarkers;
   const dragState = useRef<{
     clipId: string;
     mode: "move" | "trim-l" | "trim-r";
@@ -128,7 +133,19 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
         return (
           <div
             key={c.clip_id}
+            role="button"
+            tabIndex={0}
+            aria-label={`Clip ${c.clip_id}, ${c.duration_sec.toFixed(1)}s`}
             className="clip-block"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelectClip(c.clip_id);
+              } else if ((e.key === "Delete" || e.key === "Backspace") && onDeleteClip) {
+                e.preventDefault();
+                onDeleteClip(c.clip_id, true);
+              }
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onSelectClip(c.clip_id);
@@ -265,7 +282,15 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
           <button className={`btn btn-icon ${snapOn ? "btn-primary" : ""}`} onClick={() => setSnapOn(!snapOn)}>
             <Magnet size={11} /> Snap
           </button>
-          <button className="btn btn-icon" onClick={() => setMarkers((m) => [...m, Number(currentSec.toFixed(2))])} title="Add Marker at Playhead">
+          <button
+            className="btn btn-icon"
+            onClick={() => {
+              const sec = Number(currentSec.toFixed(2));
+              if (onAddMarker) onAddMarker(sec);
+              else setLocalMarkers((m) => [...m, sec]);
+            }}
+            title="Add Marker at Playhead"
+          >
             <Flag size={11} color="#fbbf24" />
           </button>
           <button className="btn btn-icon" disabled={!projectId || !onUndo} onClick={() => onUndo?.()} title="Undo Edit">

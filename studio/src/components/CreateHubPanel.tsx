@@ -32,6 +32,11 @@ interface CreateHubPanelProps {
   onSelectMusic: (path: string | null) => void;
   onSynthVoice: () => void;
   onGenerate: () => void;
+  planSummary?: {
+    asset_count?: number;
+    selected_skills?: string[];
+    budget?: { est_time_sec?: number; est_disk_mb?: number; hardware_mode?: string; encoder?: string };
+  } | null;
 }
 
 const TEMPLATES = [
@@ -266,18 +271,26 @@ export const CreateHubPanel: React.FC<CreateHubPanelProps> = (props) => {
                 props.openverseTracks.map((t: any, idx: number) => (
                   <div
                     key={t.id || idx}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => props.onSelectMusic(t.url || null)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        props.onSelectMusic(t.url || null);
+                      }
+                    }}
                     style={{
                       padding: 7,
                       marginBottom: 6,
                       borderRadius: 8,
                       cursor: "pointer",
-                      background: props.musicPath === t.url ? "rgba(56,189,248,0.16)" : "#080b13",
-                      border: `1px solid ${props.musicPath === t.url ? "#38bdf8" : "rgba(148,163,184,0.14)"}`,
+                      background: props.musicPath === t.url ? "rgba(56,189,248,0.16)" : "var(--bg-input)",
+                      border: `1px solid ${props.musicPath === t.url ? "var(--accent-cyan)" : "var(--border-subtle)"}`,
                       fontSize: 11,
                     }}
                   >
-                    <strong>{t.title}</strong> <span style={{ color: "#34d399" }}>({t.license})</span> — {t.creator}
+                    <strong>{t.title}</strong> <span style={{ color: "var(--accent-emerald)" }}>({t.license})</span> — {t.creator}
                   </div>
                 ))
               )}
@@ -377,6 +390,18 @@ export const CreateHubPanel: React.FC<CreateHubPanelProps> = (props) => {
           onChange={(e) => props.onChangePrompt(e.target.value)}
           placeholder="Describe your video story, target audience, visual style, captions, and music vibe..."
         />
+        {props.planSummary && (
+          <div style={{ marginTop: 8, fontSize: 11, color: "var(--text-muted)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+            <span>
+              Auto-routed skills: <strong>{(props.planSummary.selected_skills || []).slice(0, 5).join(", ") || "core pipeline"}</strong>
+            </span>
+            {props.planSummary.budget && (
+              <span>
+                Est. {props.planSummary.budget.est_time_sec}s · ~{props.planSummary.budget.est_disk_mb}MB · {props.planSummary.budget.encoder}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

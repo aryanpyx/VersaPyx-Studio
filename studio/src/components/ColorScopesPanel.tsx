@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { RotateCcw, Sliders } from "lucide-react";
+import { Palette, Sliders, Sparkles } from "lucide-react";
 import { ColorPreset } from "../api";
+import { TimelineClipSpec } from "@compositions/types";
 
 interface ColorScopesPanelProps {
-  selectedClip: any | null;
+  selectedClip: TimelineClipSpec | null;
   globalColorPreset: string;
   colorPresets: ColorPreset[];
   previewImageUrl?: string | null;
-  onUpdateClipColor: (patch: Record<string, unknown>) => void;
+  onUpdateClipColor: (patch: Record<string, number | string>) => void;
   onUpdateGlobalLut: (presetId: string) => void;
 }
 
@@ -19,10 +20,9 @@ export const ColorScopesPanel: React.FC<ColorScopesPanelProps> = ({
   onUpdateClipColor,
   onUpdateGlobalLut,
 }) => {
-  const cg = selectedClip?.color_grade || {};
-  const [scopeMode, setScopeMode] = useState<"waveform" | "parade" | "vector">("waveform");
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
+  const scopeCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [scopeSourceLabel, setScopeSourceLabel] = useState("Estimated from grade controls");
+  const cg = (selectedClip?.color_grade || {}) as Record<string, number | string>;
   const exposure = Number(cg.exposure ?? 0);
   const contrast = Number(cg.contrast ?? 1);
   const saturation = Number(cg.saturation ?? 1);
@@ -30,173 +30,183 @@ export const ColorScopesPanel: React.FC<ColorScopesPanelProps> = ({
   const tint = Number(cg.tint ?? 0);
   const highlights = Number(cg.highlights ?? 0);
   const shadows = Number(cg.shadows ?? 0);
-  const fade = Number(cg.fade ?? 0);
-  const activeLut = String(cg.preset || globalColorPreset || "clean-commercial");
+  const vignette = Number(cg.vignette ?? 0.15);
 
-  // Compute live Luma Waveform / RGB Parade / Vectorscope approximation reacting to grading controls
+  // Sample real RGB pixel histogram & luma waveform when an image preview URL exists
   useEffect(() => {
-    const cvs = canvasRef.current;
-    if (!cvs) return;
-    const ctx = cvs.getContext("2d");
+    const canvas = scopeCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const w = cvs.width;
-    const h = cvs.height;
-    ctx.fillStyle = "#05070c";
-    ctx.fillRect(0, 0, w, h);
 
-    // Subtle IRE graticule lines
-    ctx.strokeStyle = "rgba(148,163,184,0.12)";
-    ctx.lineWidth = 1;
-    for (let y = 20; y < h; y += 30) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    if (scopeMode === "vector") {
-      const cx = w / 2;
-      const cy = h / 2;
-      const rad = Math.min(w, h) * 0.42;
-      ctx.strokeStyle = "rgba(148,163,184,0.22)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - rad, cy);
-      ctx.lineTo(cx + rad, cy);
-      ctx.moveTo(cx, cy - rad);
-      ctx.lineTo(cx, cy + rad);
-      ctx.stroke();
-
-      // Skin-tone line around 123 deg
-      ctx.strokeStyle = "rgba(255, 168, 76, 0.38)";
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx - rad * 0.55, cy - rad * 0.8);
-      ctx.stroke();
-
-      for (let i = 0; i < 420; i++) {
-        const a = (i / 420) * Math.PI * 2;
-        const rJitter = (0.28 + 0.35 * Math.sin(i * 1.7 + exposure * 4)) * saturation * rad * 0.72;
-        const x = cx + Math.cos(a + temperature * 0.4) * rJitter + temperature * 18;
-        const y = cy + Math.sin(a - tint * 0.4) * rJitter - tint * 16;
-        ctx.fillStyle = `rgba(56, 189, 248, 0.45)`;
-        ctx.fillRect(x, y, 2, 2);
+    const drawSyntheticFallback = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#070b12";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let gx = 0; gx < 3; gx++) {
+        ctx.strokeStyle = "rgba(148,163,184,0.12)";
+        ctx.strokeRect(gx * (canvas.width / 3), 0, canvas.width / 3, canvas.height);
       }
+      const colors = ["#ef4444", "#22c55e", "#38bdf8"];
+      colors.forEach((col, chIdx) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        const segW = canvas.width / 3;
+        const baseX = chIdx * segW;
+        for (let i = 0; i < 32; i++) {
+          const x = baseX + (i / 31) * segW;
+          const level = Math.max(0.06, Math.min(0.92, 0.45 + exposure * 0.25 + (chIdx === 0 ? temperature * 0.2 : chIdx === 2 ? -temperature * 0.2 : tint * 0.15) * 0.8 + Math.sin(i * 0.45 + chIdx) * 0.16 * contrast));
+          const y = canvas.height - level * canvas.height;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      setScopeSourceLabel("Estimated (no raster image loaded)");
+    };
+
+    if (!previewImageUrl || /\.(mp4|mov|webm|mkv)(\?|$)/i.test(previewImageUrl)) {
+      drawSyntheticFallback();
       return;
     }
 
-    // Waveform or RGB Parade
-    const cols = scopeMode === "parade" ? 3 : 1;
-    const colW = w / cols;
-    const colors = scopeMode === "parade" ? ["#ef4444", "#22c55e", "#3b82f6"] : ["#34d399"];
-    for (let c = 0; c < cols; c++) {
-      ctx.fillStyle = colors[c];
-      const tempShift = c === 0 ? temperature * 0.14 : c === 2 ? -temperature * 0.14 : -tint * 0.1;
-      for (let x = 0; x < colW; x += 2) {
-        const nx = x / colW;
-        const baseLuma = 0.48 + 0.24 * Math.sin(nx * 6.5) + 0.12 * Math.cos(nx * 14);
-        const graded =
-          ((baseLuma - 0.5) * contrast + 0.5 + exposure * 0.22 + fade * 0.08 + tempShift + highlights * 0.08 - shadows * 0.08);
-        const clamped = Math.max(0.04, Math.min(0.96, graded));
-        const yPos = h - clamped * h;
-        ctx.globalAlpha = 0.55;
-        ctx.fillRect(c * colW + x, yPos - 4, 2, 8);
-        ctx.globalAlpha = 0.2;
-        ctx.fillRect(c * colW + x, yPos - 14, 2, 26);
-      }
-    }
-    ctx.globalAlpha = 1;
-  }, [scopeMode, exposure, contrast, saturation, temperature, tint, highlights, shadows, fade, activeLut, previewImageUrl]);
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const off = document.createElement("canvas");
+        off.width = 96;
+        off.height = 54;
+        const octx = off.getContext("2d");
+        if (!octx) return drawSyntheticFallback();
+        octx.filter = `brightness(${Math.max(0.2, 1 + exposure * 0.6)}) contrast(${contrast}) saturate(${saturation})`;
+        octx.drawImage(img, 0, 0, off.width, off.height);
+        const px = octx.getImageData(0, 0, off.width, off.height).data;
+        const binsR = new Float32Array(32);
+        const binsG = new Float32Array(32);
+        const binsB = new Float32Array(32);
+        for (let i = 0; i < px.length; i += 4) {
+          binsR[Math.min(31, px[i] >> 3)] += 1;
+          binsG[Math.min(31, px[i + 1] >> 3)] += 1;
+          binsB[Math.min(31, px[i + 2] >> 3)] += 1;
+        }
+        const total = Math.max(1, px.length / 4);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#070b12";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const sliders: Array<[string, string, number, number, number, number]> = [
-    ["Temperature", "temperature", temperature, -1, 1, 0.02],
-    ["Tint", "tint", tint, -1, 1, 0.02],
-    ["Exposure", "exposure", exposure, -1, 1, 0.02],
-    ["Contrast", "contrast", contrast, 0.6, 1.6, 0.02],
-    ["Highlights", "highlights", highlights, -1, 1, 0.02],
-    ["Shadows", "shadows", shadows, -1, 1, 0.02],
-    ["Saturation", "saturation", saturation, 0, 2, 0.02],
-    ["Faded Film", "fade", fade, 0, 1, 0.02],
+        const drawChannel = (bins: Float32Array, chIdx: number, color: string) => {
+          const segW = canvas.width / 3;
+          const baseX = chIdx * segW;
+          ctx.fillStyle = color;
+          ctx.strokeStyle = color;
+          const maxBin = Math.max(0.01, ...Array.from(bins)) / total;
+          for (let b = 0; b < 32; b++) {
+            const norm = Math.min(1, (bins[b] / total) / maxBin);
+            const barH = Math.max(2, norm * (canvas.height - 6));
+            const x = baseX + (b / 32) * segW;
+            ctx.fillRect(x, canvas.height - barH, Math.max(1.5, segW / 34), barH);
+          }
+        };
+        drawChannel(binsR, 0, "rgba(239, 68, 68, 0.85)");
+        drawChannel(binsG, 1, "rgba(34, 197, 94, 0.85)");
+        drawChannel(binsB, 2, "rgba(56, 189, 248, 0.85)");
+        setScopeSourceLabel("Live RGB Parade (sampled frame pixels)");
+      } catch {
+        drawSyntheticFallback();
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) drawSyntheticFallback();
+    };
+    img.src = previewImageUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [previewImageUrl, exposure, contrast, saturation, temperature, tint]);
+
+  const sliders: Array<{ key: string; label: string; min: number; max: number; step: number; val: number }> = [
+    { key: "exposure", label: "Exposure", min: -0.8, max: 0.8, step: 0.02, val: exposure },
+    { key: "contrast", label: "Contrast", min: 0.6, max: 1.6, step: 0.02, val: contrast },
+    { key: "saturation", label: "Saturation", min: 0.0, max: 1.8, step: 0.02, val: saturation },
+    { key: "temperature", label: "Temperature (Warm/Cool)", min: -1.0, max: 1.0, step: 0.05, val: temperature },
+    { key: "tint", label: "Tint (Green/Magenta)", min: -1.0, max: 1.0, step: 0.05, val: tint },
+    { key: "highlights", label: "Highlights", min: -1.0, max: 1.0, step: 0.05, val: highlights },
+    { key: "shadows", label: "Shadows", min: -1.0, max: 1.0, step: 0.05, val: shadows },
+    { key: "vignette", label: "Vignette", min: 0.0, max: 0.8, step: 0.02, val: vignette },
   ];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* Live RGB Parade Scope */}
       <div className="card" style={{ marginBottom: 0 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <strong style={{ fontSize: 11, color: "#38bdf8", display: "flex", alignItems: "center", gap: 6 }}>
-            <Sliders size={13} /> LIVE VIDEO SCOPES
-          </strong>
-          <div style={{ display: "flex", gap: 4 }}>
-            {(["waveform", "parade", "vector"] as const).map((m) => (
-              <button
-                key={m}
-                className={`btn btn-icon ${scopeMode === m ? "btn-primary" : ""}`}
-                onClick={() => setScopeMode(m)}
-              >
-                {m === "waveform" ? "Luma" : m === "parade" ? "RGB" : "Vector"}
-              </button>
-            ))}
-          </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, fontWeight: 700, color: "var(--text-muted)", marginBottom: 6 }}>
+          <span>LIVE VIDEO SCOPES</span>
+          <span style={{ color: "var(--accent-cyan)" }}>{scopeSourceLabel}</span>
         </div>
-        <canvas ref={canvasRef} width={310} height={128} style={{ width: "100%", height: 120, borderRadius: 8, border: "1px solid rgba(148,163,184,0.16)" }} />
+        <canvas
+          ref={scopeCanvasRef}
+          width={300}
+          height={86}
+          style={{ width: "100%", height: 86, borderRadius: 8, border: "1px solid var(--border-subtle)", display: "block" }}
+        />
       </div>
 
+      {/* Global 3D LUT Selector */}
       <div className="card" style={{ marginBottom: 0 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-          <span style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase" }}>3D LUT Look (Rec.709)</span>
-          <button
-            className="btn btn-icon"
-            onClick={() =>
-              onUpdateClipColor({
-                exposure: 0,
-                contrast: 1,
-                saturation: 1,
-                temperature: 0,
-                tint: 0,
-                highlights: 0,
-                shadows: 0,
-                fade: 0,
-              })
-            }
-          >
-            <RotateCcw size={11} /> Reset
-          </button>
-        </div>
-        <select
-          className="select"
-          value={activeLut}
-          onChange={(e) => {
-            onUpdateGlobalLut(e.target.value);
-            if (selectedClip) onUpdateClipColor({ preset: e.target.value });
-          }}
-        >
-          {colorPresets.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
+        <strong style={{ fontSize: 11.5, display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+          <Palette size={13} color="#38bdf8" /> Master 3D LUT (.cube)
+        </strong>
+        <select className="select" value={globalColorPreset} onChange={(e) => onUpdateGlobalLut(e.target.value)}>
+          {colorPresets.map((cp) => (
+            <option key={cp.id} value={cp.id}>{cp.name}</option>
           ))}
         </select>
       </div>
 
+      {/* Color Grading Wheels & Tone Sliders */}
       <div className="card" style={{ marginBottom: 0 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: 6 }}>
-          Basic Correction {selectedClip ? `· ${selectedClip.clip_id}` : "· Sequence"}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <strong style={{ fontSize: 11.5, display: "flex", alignItems: "center", gap: 6 }}>
+            <Sliders size={13} color="#fbbf24" /> {selectedClip ? `Clip Grade (${selectedClip.clip_id})` : "Select a Clip"}
+          </strong>
+          {selectedClip && (
+            <button
+              className="btn btn-icon"
+              onClick={() =>
+                onUpdateClipColor({
+                  exposure: 0,
+                  contrast: 1,
+                  saturation: 1,
+                  temperature: 0,
+                  tint: 0,
+                  highlights: 0,
+                  shadows: 0,
+                  vignette: 0.15,
+                })
+              }
+            >
+              <Sparkles size={11} /> Reset
+            </button>
+          )}
         </div>
-        {sliders.map(([label, key, val, min, max, step]) => (
-          <div key={key} style={{ marginBottom: 4 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 2 }}>
-              <span style={{ color: "#cbd5e1" }}>{label}</span>
-              <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#38bdf8" }}>{val.toFixed(2)}</span>
+        {sliders.map((sl) => (
+          <div key={sl.key} style={{ marginBottom: 7 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--text-muted)", marginBottom: 2 }}>
+              <span>{sl.label}</span>
+              <span style={{ fontFamily: "JetBrains Mono, monospace", color: "var(--text-main)" }}>{sl.val.toFixed(2)}</span>
             </div>
             <input
               type="range"
-              min={min}
-              max={max}
-              step={step}
-              value={val}
-              onChange={(e) => onUpdateClipColor({ [key]: Number(e.target.value) })}
+              min={sl.min}
+              max={sl.max}
+              step={sl.step}
+              disabled={!selectedClip}
+              value={sl.val}
+              onChange={(e) => onUpdateClipColor({ [sl.key]: Number(e.target.value) })}
               style={{ width: "100%" }}
             />
           </div>
