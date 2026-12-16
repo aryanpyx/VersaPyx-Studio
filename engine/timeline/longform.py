@@ -236,9 +236,44 @@ def render_longform_chunked(
 
         dur_s = frame_to_seconds(ch.duration_frames, project.fps)
         # Render chapter cleanly with normalized H.264 / yuv420p / 48kHz stereo AAC
-        first_shot = ch.shots[0] if ch.shots else None
-        if first_shot and first_shot.asset_path and Path(first_shot.asset_path).exists():
-            src = Path(first_shot.asset_path)
+        valid_shots = [s for s in ch.shots if s.asset_path and Path(s.asset_path).exists()]
+        if len(valid_shots) > 1:
+            part_files: list[Path] = []
+            per_shot = max(1.0, dur_s / len(valid_shots))
+            for s_idx, sh in enumerate(valid_shots):
+                part_mp4 = ch_dir / f"{ch.chapter_id}_shot_{s_idx:02d}.mp4"
+                src = Path(sh.asset_path)  # type: ignore[arg-type]
+                in_args = (
+                    ["-loop", "1", "-t", f"{per_shot:.3f}", "-i", str(src)]
+                    if sh.asset_kind == "image"
+                    else ["-stream_loop", "-1", "-t", f"{per_shot:.3f}", "-i", str(src)]
+                )
+                vf = (
+                    f"scale={project.width}:{project.height}:force_original_aspect_ratio=increase,"
+                    f"crop={project.width}:{project.height},fps={project.fps},format=yuv420p"
+                )
+                part_cmd = [
+                    ffmpeg, "-y",
+                    *in_args,
+                    "-f", "lavfi", "-t", f"{per_shot:.3f}", "-i", "anullsrc=r=48000:cl=stereo",
+                    "-vf", vf,
+                    "-map", "0:v:0", "-map", "1:a:0",
+                    *v_enc, "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                    "-shortest",
+                    str(part_mp4),
+                ]
+                pr = subprocess.run(part_cmd, capture_output=True, text=True, timeout=600)
+                if pr.returncode != 0 and use_nvenc:
+                    subprocess.run([x if x != "h264_nvenc" else "libx264" for x in part_cmd], check=True, capture_output=True, text=True, timeout=600)
+                elif pr.returncode != 0:
+                    raise RuntimeError(f"Shot render failed in {ch.chapter_id}: {pr.stderr[-300:]}")
+                part_files.append(part_mp4)
+            concat_txt = ch_dir / f"{ch.chapter_id}_shots.txt"
+            concat_txt.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in part_files) + "\n", encoding="utf-8")
+            cmd = [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(ch_mp4)]
+        elif valid_shots:
+            first_shot = valid_shots[0]
+            src = Path(first_shot.asset_path)  # type: ignore[arg-type]
             in_args = (
                 ["-loop", "1", "-t", f"{dur_s:.3f}", "-i", str(src)]
                 if first_shot.asset_kind == "image"

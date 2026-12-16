@@ -375,18 +375,129 @@ def clip_youtube_livestream(
     max_sec: float = 40.0,
     out_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Probe/fetch YouTube stream highlights and export ready-to-post 9:16 Reels/Shorts."""
+    """Probe & slice highlight windows from a YouTube stream/video into 9:16 Shorts."""
+    import json
     import yt_dlp
+    from engine.security import validate_http_url
 
+    safe_url = validate_http_url(url, allow_localhost=True)
     dest_dir = Path(out_dir) if out_dir else (ROOT_DIR / "outputs" / "gta6_shorts")
     dest_dir.mkdir(parents=True, exist_ok=True)
-    with yt_dlp.YoutubeDL({"skip_download": True, "quiet": True, "js_runtimes": {"node": {}}}) as ydl:
-        info = ydl.extract_info(url, download=False)
-    return {
-        "video_id": info.get("id"),
+
+    with yt_dlp.YoutubeDL({"skip_download": True, "quiet": True, "noplaylist": True, "js_runtimes": {"node": {}}}) as ydl:
+        info = ydl.extract_info(safe_url, download=False) or {}
+
+    vid_id = str(info.get("id") or "stream")
+    duration = float(info.get("duration") or 0.0)
+    count = max(1, min(12, int(count)))
+
+    # Choose non-overlapping highlight windows from YouTube heatmap/chapters or evenly spaced
+    windows: list[tuple[float, float]] = []
+    heatmap = info.get("heatmap") or []
+    clip_len = max(3.0, min(max_sec, duration if 0 < duration < min_sec else (min_sec + max_sec) / 2.0))
+    if isinstance(heatmap, list) and heatmap and duration > 0:
+        ranked = sorted(heatmap, key=lambda h: float(h.get("value") or 0.0), reverse=True)
+        for h in ranked:
+            st = max(0.0, float(h.get("start_time") or 0.0))
+            ed = min(duration, st + clip_len)
+            if ed - st < 2.0:
+                continue
+            if all(ed <= w0 or st >= w1 for w0, w1 in windows):
+                windows.append((round(st, 2), round(ed, 2)))
+            if len(windows) >= count:
+                break
+
+    if not windows and duration > 0:
+        step = duration / max(1, count)
+        for idx in range(count):
+            st = round(min(max(0.0, idx * step), max(0.0, duration - min(clip_len, duration))), 2)
+            ed = round(min(duration, st + min(clip_len, duration)), 2)
+            if ed - st >= 1.0:
+                windows.append((st, ed))
+
+    src_mp4 = dest_dir / f"{vid_id}_source.mp4"
+    if not src_mp4.exists() or src_mp4.stat().st_size < 1024:
+        ydl_dl_opts = {
+            "outtmpl": str(dest_dir / f"{vid_id}_source.%(ext)s"),
+            "format": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+            "merge_output_format": "mp4",
+            "noplaylist": True,
+            "quiet": True,
+            "js_runtimes": {"node": {}},
+        }
+        with yt_dlp.YoutubeDL(ydl_dl_opts) as ydl:
+            dl_info = ydl.extract_info(safe_url, download=True)
+            dl_path = Path(ydl.prepare_filename(dl_info))
+            mp4_candidate = dl_path.with_suffix(".mp4")
+            if mp4_candidate.exists():
+                src_mp4 = mp4_candidate
+            elif dl_path.exists():
+                src_mp4 = dl_path
+
+    clips_out: list[dict[str, Any]] = []
+    if src_mp4.exists():
+        if not windows:
+            meta = probe_media(src_mp4)
+            actual_dur = float(meta.get("format", {}).get("duration") or 10.0)
+            windows = [(0.0, round(min(actual_dur, max_sec), 2))]
+
+        hw = detect_hardware()
+        v_enc = (
+            ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "19"]
+            if hw.preferred_video_encoder == "h264_nvenc"
+            else ["-c:v", "libx264", "-preset", "fast", "-crf", "19"]
+        )
+        for idx, (st, ed) in enumerate(windows, start=1):
+            c_dir = dest_dir / f"clip_{idx:02d}"
+            prepare_split_vertical_sources(src_mp4, c_dir, st, ed)
+            out_short = dest_dir / f"{vid_id}_short_{idx:02d}.mp4"
+            facecam = c_dir / "facecam.mp4"
+            gameplay = c_dir / "gameplay.mp4"
+            audio_wav = c_dir / "audio_master.wav"
+            if facecam.exists():
+                cmd = [
+                    _ffmpeg(), "-y",
+                    "-i", str(facecam),
+                    "-i", str(gameplay),
+                    "-i", str(audio_wav),
+                    "-filter_complex", "[0:v]scale=1080:620[top];[1:v]scale=1080:1300:force_original_aspect_ratio=increase,crop=1080:1300[bot];[top][bot]vstack=inputs=2,format=yuv420p[v]",
+                    "-map", "[v]", "-map", "2:a",
+                    *v_enc, "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    str(out_short),
+                ]
+            else:
+                cmd = [
+                    _ffmpeg(), "-y",
+                    "-i", str(gameplay),
+                    "-i", str(audio_wav),
+                    "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,format=yuv420p",
+                    "-map", "0:v", "-map", "1:a",
+                    *v_enc, "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    str(out_short),
+                ]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+            if res.returncode != 0 and "h264_nvenc" in cmd:
+                subprocess.run([x if x != "h264_nvenc" else "libx264" for x in cmd], check=True, capture_output=True, text=True, timeout=180)
+            elif res.returncode != 0:
+                raise RuntimeError(res.stderr[-400:])
+
+            clips_out.append({
+                "index": idx,
+                "start_sec": st,
+                "end_sec": ed,
+                "duration_sec": round(ed - st, 2),
+                "has_facecam": bool(facecam and Path(facecam).exists()),
+                "output_mp4": str(out_short.resolve()),
+            })
+
+    manifest = {
+        "video_id": vid_id,
         "title": info.get("title"),
-        "duration": info.get("duration"),
+        "duration": duration,
         "requested_count": count,
         "window_range_sec": [min_sec, max_sec],
         "output_dir": str(dest_dir.resolve()),
+        "clips": clips_out,
     }
+    (dest_dir / "shorts_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest

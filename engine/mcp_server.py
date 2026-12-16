@@ -10,8 +10,10 @@ from mcp.server.mcpserver import MCPServer
 
 from agents.media_intelligence import scan_workspace_media
 from engine.hardware import detect_hardware
+from engine.orchestration.orchestrator import run_orchestration
 from engine.orchestration.skill_exec import execute_skill
 from engine.orchestration.skill_router import load_skill_registry
+from engine.orchestration.workflow_engine import execute_workflow, run_skill_guarded
 from engine.pipeline import run_autonomous_pipeline
 from engine.timeline.editor import (
     add_clip,
@@ -128,9 +130,27 @@ def list_presets_and_skills(query: str = "") -> dict[str, Any]:
 
 @mcp.tool()
 def run_skill(skill_id: str, params_json: str = "{}") -> dict[str, Any]:
-    """Execute any registered VersaPyx skill by ID."""
+    """Execute any registered & enabled VersaPyx skill by ID."""
     params = json.loads(params_json) if params_json.strip() else {}
-    return execute_skill(skill_id, params)
+    return run_skill_guarded(skill_id, params)
+
+
+@mcp.tool()
+def run_saved_workflow(workflow_id: str, inputs_json: str = "{}", project_id: str = "") -> dict[str, Any]:
+    """Execute a saved sequential or parallel workflow DAG by workflow_id."""
+    inputs = json.loads(inputs_json) if inputs_json.strip() else {}
+    return execute_workflow(workflow_id, inputs=inputs, project_id=project_id or None)
+
+
+@mcp.tool()
+def run_ai_orchestration(instruction: str, project_id: str = "", approval_id: str = "", execute: bool = False) -> dict[str, Any]:
+    """Analyze or run an AI-orchestrated plan with clarification & approval safety gates."""
+    return run_orchestration(
+        instruction,
+        project_id=project_id or None,
+        approval_id=approval_id or None,
+        execute=execute,
+    )
 
 
 @mcp.tool()

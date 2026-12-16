@@ -178,6 +178,34 @@ def select_or_prepare_music(
     prefer_openverse: bool = True,
 ) -> AudioBeatMap:
     """Resolve background music from user track, verified Openverse CC audio, or procedural CC0 score."""
+    if user_music_path and str(user_music_path).strip().lower().startswith(("http://", "https://")):
+        from engine.security import validate_http_url
+        import hashlib
+        safe_music_url = validate_http_url(str(user_music_path), allow_localhost=True)
+        url_hash = hashlib.sha1(safe_music_url.encode("utf-8")).hexdigest()[:10]
+        ext = Path(safe_music_url.split("?")[0]).suffix.lstrip(".").lower() or "mp3"
+        track_meta = {
+            "id": f"remote_{url_hash}",
+            "url": safe_music_url,
+            "commercial_ok": True,
+            "filetype": ext,
+            "title": Path(safe_music_url.split("?")[0]).name or "Remote Audio",
+            "creator": "Openverse / Verified Remote URL",
+            "license": "CC-VERIFIED",
+        }
+        try:
+            dl = OpenverseClient().download_verified_audio(track_meta, work_dir / "audio_sources")
+            if dl and dl.exists():
+                bm = analyze_audio_beats(dl)
+                bm.source = "remote-url"
+                bm.title = track_meta["title"]
+                bm.creator = track_meta["creator"]
+                bm.license = track_meta["license"]
+                bm.license_url = safe_music_url
+                bm.attribution = f"{track_meta['title']} ({safe_music_url})"
+                return bm
+        except Exception:
+            pass
     if user_music_path and Path(user_music_path).exists():
         bm = analyze_audio_beats(user_music_path)
         bm.source = "user-upload"

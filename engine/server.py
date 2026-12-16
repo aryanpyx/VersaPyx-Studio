@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 import json
 import shutil
 import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -19,14 +21,41 @@ from pydantic import BaseModel
 from agents.color_grading import COLOR_PRESET_SPECS
 from agents.creative_director import create_creative_plan
 from agents.media_intelligence import analyze_single_asset, scan_workspace_media
+from engine.db import (
+    delete_workflow as db_delete_workflow,
+    get_job as db_get_job,
+    init_db,
+    is_job_cancelled,
+    is_skill_enabled,
+    list_approvals,
+    list_execution_logs,
+    list_jobs as db_list_jobs,
+    list_outputs,
+    list_preferences,
+    list_projects_db,
+    list_skills_db,
+    list_workflows,
+    log_execution,
+    mark_job_cancelled,
+    record_output,
+    resolve_approval,
+    set_preference,
+    set_skill_enabled,
+    sync_skills_to_db,
+    upsert_job,
+    upsert_workflow,
+)
 from engine.hardware import ROOT_DIR, detect_hardware, estimate_render_budget
 from engine.media_intel import SearchableMediaIndex, classify_raw_footage_groups
 from engine.memory import add_user_feedback, load_production_memory, record_project_outcome
 from engine.orchestration.modes import repurpose_video, restore_footage_conservative
+from engine.orchestration.orchestrator import analyze_instruction, run_orchestration
 from engine.orchestration.skill_exec import execute_skill
 from engine.orchestration.skill_router import load_skill_registry, select_skills_for_brief
+from engine.orchestration.workflow_engine import execute_workflow, run_skill_guarded
 from engine.pipeline import run_autonomous_pipeline
 from engine.quality.review import run_six_pass_review
+from engine.security import resolve_safe_workspace_path, sanitize_project_id, validate_http_url
 from engine.timeline.editor import (
     add_clip as nle_add_clip,
     apply_natural_edit_command,
@@ -55,18 +84,48 @@ STUDIO_EVENTS: list[dict[str, Any]] = []
 EVENT_LOOP: asyncio.AbstractEventLoop | None = None
 
 
+_WORKER_POOL: ThreadPoolExecutor | None = None
+_POOL_LOCK = threading.Lock()
+
+
+def _get_worker_pool() -> ThreadPoolExecutor:
+    global _WORKER_POOL
+    with _POOL_LOCK:
+        if _WORKER_POOL is None:
+            hw = detect_hardware()
+            _WORKER_POOL = ThreadPoolExecutor(max_workers=max(2, int(hw.recommended_concurrency)), thread_name_prefix="versapyx-worker")
+        return _WORKER_POOL
+
+
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     global EVENT_LOOP
     EVENT_LOOP = asyncio.get_running_loop()
+    init_db(migrate=True)
+    try:
+        reg_skills = load_skill_registry().get("skills", [])
+        if reg_skills:
+            sync_skills_to_db(reg_skills)
+    except Exception:
+        pass
     yield
+    with _POOL_LOCK:
+        if _WORKER_POOL is not None:
+            _WORKER_POOL.shutdown(wait=False, cancel_futures=False)
 
 
 app = FastAPI(title="VersaPyx Studio Autonomous API", version="2.0.0", lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=[
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        "http://127.0.0.1:8420",
+        "http://localhost:8420",
+        "null",
+    ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -96,6 +155,27 @@ for mount_name, folder in [
 
 JOBS: dict[str, dict[str, Any]] = {}
 JOBS_LOCK = threading.Lock()
+
+
+def _sync_job_state(job_id: str, job_type: str = "render", project_id: str | None = None) -> None:
+    with JOBS_LOCK:
+        snap = dict(JOBS.get(job_id) or {})
+    if snap:
+        try:
+            upsert_job({
+                "job_id": job_id,
+                "project_id": project_id or (snap.get("request") or {}).get("project_id"),
+                "job_type": snap.get("job_type") or job_type,
+                "status": snap.get("status", "queued"),
+                "progress": snap.get("progress", 0),
+                "message": snap.get("message", ""),
+                "cancelled": bool(snap.get("cancelled", False)),
+                "payload": snap.get("request"),
+                "result": snap.get("result"),
+                "error": snap.get("error"),
+            })
+        except Exception:
+            pass
 
 
 class RenderRequest(BaseModel):
@@ -151,12 +231,48 @@ def get_presets() -> dict[str, Any]:
 
 @app.get("/api/skills")
 def get_skills() -> dict[str, Any]:
-    return load_skill_registry()
+    reg = load_skill_registry()
+    try:
+        db_map = {s["skill_id"]: s for s in list_skills_db()}
+        merged = []
+        for s in reg.get("skills", []):
+            item = dict(s)
+            if item.get("id") in db_map:
+                db_item = db_map[item["id"]]
+                item["enabled"] = bool(db_item.get("enabled", True))
+                item["safety_status"] = db_item.get("safety_status", item.get("safety_status", "verified"))
+            merged.append(item)
+        reg["skills"] = merged
+        reg["enabled_count"] = sum(1 for x in merged if x.get("enabled", True))
+    except Exception:
+        pass
+    return reg
 
 
 @app.post("/api/skills/{skill_id}/run")
 def run_skill_endpoint(skill_id: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
-    return execute_skill(skill_id, params or {})
+    if not is_skill_enabled(skill_id):
+        raise HTTPException(status_code=403, detail=f"Skill '{skill_id}' is disabled in Studio settings")
+    try:
+        return run_skill_guarded(skill_id, params or {})
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/skills/{skill_id}/toggle")
+def toggle_skill_endpoint(skill_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if "enabled" not in payload:
+        raise HTTPException(status_code=422, detail="'enabled' boolean field is required")
+    try:
+        updated = set_skill_enabled(skill_id, bool(payload["enabled"]))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "skill_toggled", "skill_id": skill_id, "enabled": updated["enabled"], "source": "studio"})
+    return updated
 
 
 @app.get("/api/voice/presets")
@@ -266,6 +382,7 @@ def start_render(req: RenderRequest) -> dict[str, Any]:
     with JOBS_LOCK:
         JOBS[job_id] = {
             "job_id": job_id,
+            "job_type": "render",
             "status": "queued",
             "progress": 0,
             "message": "Queued for autonomous production",
@@ -274,15 +391,20 @@ def start_render(req: RenderRequest) -> dict[str, Any]:
             "result": None,
             "error": None,
         }
+    _sync_job_state(job_id, "render", req.project_id)
 
     def worker() -> None:
+        t0 = time.perf_counter()
+
         def cb(pct: int, msg: str) -> None:
             with JOBS_LOCK:
-                if JOBS[job_id]["cancelled"]:
+                if JOBS[job_id]["cancelled"] or is_job_cancelled(job_id):
+                    JOBS[job_id]["cancelled"] = True
                     raise RuntimeError("Render cancelled by user")
                 JOBS[job_id]["status"] = "running"
                 JOBS[job_id]["progress"] = pct
                 JOBS[job_id]["message"] = msg
+            _sync_job_state(job_id, "render", req.project_id)
 
         try:
             res = run_autonomous_pipeline(
@@ -320,37 +442,60 @@ def start_render(req: RenderRequest) -> dict[str, Any]:
                 JOBS[job_id]["progress"] = 100
                 JOBS[job_id]["message"] = "Export ready"
                 JOBS[job_id]["result"] = res
+            _sync_job_state(job_id, "render", res["project_id"])
+            log_execution(job_id, "job", job_id, "render", "completed", duration_ms=(time.perf_counter() - t0) * 1000.0, output_summary={"project_id": res["project_id"]})
         except Exception as exc:
             with JOBS_LOCK:
-                if JOBS[job_id]["cancelled"]:
+                if JOBS[job_id]["cancelled"] or is_job_cancelled(job_id):
                     JOBS[job_id]["status"] = "cancelled"
                     JOBS[job_id]["message"] = "Cancelled"
                 else:
                     JOBS[job_id]["status"] = "failed"
                     JOBS[job_id]["error"] = str(exc)
                     JOBS[job_id]["message"] = f"Error: {exc}"
+            _sync_job_state(job_id, "render", req.project_id)
+            log_execution(job_id, "job", job_id, "render", "failed", duration_ms=(time.perf_counter() - t0) * 1000.0, error=str(exc))
 
-    threading.Thread(target=worker, daemon=True).start()
+    _get_worker_pool().submit(worker)
     return {"job_id": job_id}
+
+
+@app.get("/api/jobs")
+def list_all_jobs(limit: int = 50) -> dict[str, Any]:
+    merged: dict[str, dict[str, Any]] = {}
+    for row in db_list_jobs(limit=limit):
+        merged[row["job_id"]] = row
+    with JOBS_LOCK:
+        for jid, job in JOBS.items():
+            merged[jid] = dict(job)
+    items = sorted(merged.values(), key=lambda x: str(x.get("updated_at") or x.get("created_at") or x.get("job_id") or ""), reverse=True)[:limit]
+    return {"jobs": items, "count": len(items)}
 
 
 @app.get("/api/jobs/{job_id}")
 def job_status(job_id: str) -> dict[str, Any]:
     with JOBS_LOCK:
         job = JOBS.get(job_id)
-        if not job:
-            raise HTTPException(status_code=404, detail="Job not found")
-        return dict(job)
+        if job:
+            return dict(job)
+    db_job = db_get_job(job_id)
+    if db_job:
+        return db_job
+    raise HTTPException(status_code=404, detail="Job not found")
 
 
 @app.post("/api/jobs/{job_id}/cancel")
 def cancel_job(job_id: str) -> dict[str, Any]:
+    found = False
     with JOBS_LOCK:
         job = JOBS.get(job_id)
-        if not job:
-            raise HTTPException(status_code=404, detail="Job not found")
-        job["cancelled"] = True
-        return {"job_id": job_id, "cancelled": True}
+        if job:
+            job["cancelled"] = True
+            found = True
+    if not found and db_get_job(job_id) is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    mark_job_cancelled(job_id)
+    return {"job_id": job_id, "cancelled": True}
 
 
 @app.post("/api/jobs/{job_id}/retry")
@@ -381,7 +526,11 @@ def list_projects() -> dict[str, Any]:
 
 @app.get("/api/projects/{project_id}/timeline")
 def get_project_timeline(project_id: str) -> dict[str, Any]:
-    tl_path = ROOT_DIR / "projects" / project_id / "timeline.json"
+    try:
+        pid = sanitize_project_id(project_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    tl_path = ROOT_DIR / "projects" / pid / "timeline.json"
     if not tl_path.exists():
         raise HTTPException(status_code=404, detail="Timeline not found")
     return _enrich_timeline_urls(json.loads(tl_path.read_text(encoding="utf-8")))
@@ -389,23 +538,29 @@ def get_project_timeline(project_id: str) -> dict[str, Any]:
 
 @app.get("/api/media/file")
 def stream_media_file(path: str) -> FileResponse:
-    p = Path(path)
-    if not p.is_absolute():
-        p = ROOT_DIR / path
-    p = p.resolve()
-    if not p.exists() or not p.is_relative_to(ROOT_DIR.resolve()):
+    try:
+        p = resolve_safe_workspace_path(path, block_sensitive=True)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not p.is_file():
         raise HTTPException(status_code=404, detail="Media file not found")
     return FileResponse(str(p))
 
 
 @app.get("/api/projects/{project_id}/review")
 def get_project_review(project_id: str) -> dict[str, Any]:
-    proj_dir = ROOT_DIR / "projects" / project_id
+    try:
+        pid = sanitize_project_id(project_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    proj_dir = ROOT_DIR / "projects" / pid
     rev_path = proj_dir / "six_pass_review.json"
     if rev_path.exists():
         return json.loads(rev_path.read_text(encoding="utf-8"))
     if not (proj_dir / "project.json").exists() or not (proj_dir / "timeline.json").exists():
-        raise HTTPException(status_code=404, detail=f"Project '{project_id}' master or timeline not rendered yet")
+        raise HTTPException(status_code=404, detail=f"Project '{pid}' master or timeline not rendered yet")
     pjson = json.loads((proj_dir / "project.json").read_text(encoding="utf-8"))
     from engine.models import TimelineSpec
     tl = TimelineSpec(**json.loads((proj_dir / "timeline.json").read_text(encoding="utf-8")))
@@ -414,13 +569,22 @@ def get_project_review(project_id: str) -> dict[str, Any]:
 
 @app.post("/api/projects/{project_id}/open-desktop")
 def open_desktop(project_id: str) -> dict[str, Any]:
-    return launch_in_filmcraft_desktop(ROOT_DIR / "projects" / project_id / f"{project_id}.fcproj")
+    try:
+        pid = sanitize_project_id(project_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return launch_in_filmcraft_desktop(ROOT_DIR / "projects" / pid / f"{pid}.fcproj")
 
 
 @app.get("/api/download")
 def download_output(path: str) -> FileResponse:
-    p = Path(path).resolve()
-    if not p.exists() or not p.is_relative_to(ROOT_DIR.resolve()):
+    try:
+        p = resolve_safe_workspace_path(path, block_sensitive=True)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not p.is_file():
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(str(p), filename=p.name)
 
@@ -673,80 +837,141 @@ def api_import_video_timeline(req: ImportVideoRequest) -> dict[str, Any]:
 
 @app.put("/api/timeline/{project_id}")
 def api_save_timeline(project_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(save_timeline_raw(project_id, payload, push_undo=True, action_label="manual_save"))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
-    return {"project_id": project_id, "timeline": tl}
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(save_timeline_raw(pid, payload, push_undo=True, action_label="manual_save"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
+    return {"project_id": pid, "timeline": tl}
 
 
 @app.post("/api/timeline/{project_id}/split")
 def api_split_clip(project_id: str, req: SplitClipRequest) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_split_clip(project_id, req.clip_id, req.at_sec))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_split_clip(pid, req.clip_id, req.at_sec))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.post("/api/timeline/{project_id}/trim")
 def api_trim_clip(project_id: str, req: TrimClipRequest) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_trim_clip(project_id, req.clip_id, req.start_sec, req.duration_sec, req.source_in_sec, req.speed, req.track))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_trim_clip(pid, req.clip_id, req.start_sec, req.duration_sec, req.source_in_sec, req.speed, req.track))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.post("/api/timeline/{project_id}/clip/add")
 def api_add_clip(project_id: str, req: AddClipRequest) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_add_clip(project_id, req.asset_path, req.track, req.start_sec, req.duration_sec, req.asset_kind, req.overlay))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_add_clip(pid, req.asset_path, req.track, req.start_sec, req.duration_sec, req.asset_kind, req.overlay))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.patch("/api/timeline/{project_id}/clip/{clip_id}")
 def api_update_clip(project_id: str, clip_id: str, patch: dict[str, Any]) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_update_clip(project_id, clip_id, patch))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_update_clip(pid, clip_id, patch))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.patch("/api/timeline/{project_id}/global")
 def api_update_timeline_global(project_id: str, patch: dict[str, Any]) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(update_timeline_global(project_id, patch))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(update_timeline_global(pid, patch))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.delete("/api/timeline/{project_id}/clip/{clip_id}")
 def api_delete_clip(project_id: str, clip_id: str, ripple: bool = False) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_delete_clip(project_id, clip_id, ripple=ripple))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_delete_clip(pid, clip_id, ripple=ripple))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.post("/api/timeline/{project_id}/undo")
 def api_undo_timeline(project_id: str) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_undo(project_id))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_undo(pid))
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.post("/api/timeline/{project_id}/redo")
 def api_redo_timeline(project_id: str) -> dict[str, Any]:
-    tl = _enrich_timeline_urls(nle_redo(project_id))
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": tl, "source": "studio"})
+    try:
+        pid = sanitize_project_id(project_id)
+        tl = _enrich_timeline_urls(nle_redo(pid))
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": tl, "source": "studio"})
     return {"timeline": tl}
 
 
 @app.post("/api/timeline/{project_id}/copilot")
 def api_copilot_edit(project_id: str, req: CopilotRequest) -> dict[str, Any]:
-    res = apply_natural_edit_command(project_id, req.instruction, req.playhead_sec, req.selected_clip_id)
-    _broadcast_studio_event({"type": "timeline_updated", "project_id": project_id, "timeline": res.get("timeline"), "summary": res.get("summary"), "source": "copilot"})
+    try:
+        pid = sanitize_project_id(project_id)
+        res = apply_natural_edit_command(pid, req.instruction, req.playhead_sec, req.selected_clip_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "timeline_updated", "project_id": pid, "timeline": res.get("timeline"), "summary": res.get("summary"), "source": "copilot"})
     return res
 
 
 @app.post("/api/timeline/{project_id}/render")
 def api_render_edited_timeline(project_id: str, req: EditedRenderRequest) -> dict[str, Any]:
+    try:
+        pid = sanitize_project_id(project_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     job_id = f"edit_{uuid.uuid4().hex[:8]}"
     with JOBS_LOCK:
         JOBS[job_id] = {
             "job_id": job_id,
+            "job_type": "edit_render",
             "status": "queued",
             "progress": 0,
             "message": "Queued edited timeline render",
@@ -755,19 +980,24 @@ def api_render_edited_timeline(project_id: str, req: EditedRenderRequest) -> dic
             "result": None,
             "error": None,
         }
+    _sync_job_state(job_id, "edit_render", pid)
 
     def worker() -> None:
+        t0 = time.perf_counter()
+
         def cb(pct: int, msg: str) -> None:
             with JOBS_LOCK:
-                if JOBS[job_id]["cancelled"]:
+                if JOBS[job_id]["cancelled"] or is_job_cancelled(job_id):
+                    JOBS[job_id]["cancelled"] = True
                     raise RuntimeError("Cancelled")
                 JOBS[job_id]["status"] = "running"
                 JOBS[job_id]["progress"] = pct
                 JOBS[job_id]["message"] = msg
+            _sync_job_state(job_id, "edit_render", pid)
 
         try:
             res = render_edited_timeline(
-                project_id=project_id,
+                project_id=pid,
                 export_format=req.export_format,
                 resolution=req.resolution,
                 fps=req.fps,
@@ -776,19 +1006,28 @@ def api_render_edited_timeline(project_id: str, req: EditedRenderRequest) -> dic
                 progress_cb=cb,
             )
             res["output_url"] = _to_preview_url(Path(res["output_path"]))
-            _broadcast_studio_event({"type": "export_completed", "project_id": project_id, "result": res, "source": "studio"})
+            record_output(pid, job_id, req.export_format, res["output_path"], duration_sec=float(res.get("duration_sec") or 0.0), resolution=str(res.get("resolution") or "1080p"), qa_passed=bool((res.get("qa") or {}).get("passed", True)))
+            _broadcast_studio_event({"type": "export_completed", "project_id": pid, "result": res, "source": "studio"})
             with JOBS_LOCK:
                 JOBS[job_id]["status"] = "completed"
                 JOBS[job_id]["progress"] = 100
                 JOBS[job_id]["message"] = "Edited export ready"
                 JOBS[job_id]["result"] = res
+            _sync_job_state(job_id, "edit_render", pid)
+            log_execution(job_id, "job", job_id, "edit_render", "completed", duration_ms=(time.perf_counter() - t0) * 1000.0, output_summary={"project_id": pid})
         except Exception as exc:
             with JOBS_LOCK:
-                JOBS[job_id]["status"] = "failed"
-                JOBS[job_id]["error"] = str(exc)
-                JOBS[job_id]["message"] = f"Error: {exc}"
+                if JOBS[job_id]["cancelled"] or is_job_cancelled(job_id):
+                    JOBS[job_id]["status"] = "cancelled"
+                    JOBS[job_id]["message"] = "Cancelled"
+                else:
+                    JOBS[job_id]["status"] = "failed"
+                    JOBS[job_id]["error"] = str(exc)
+                    JOBS[job_id]["message"] = f"Error: {exc}"
+            _sync_job_state(job_id, "edit_render", pid)
+            log_execution(job_id, "job", job_id, "edit_render", "failed", duration_ms=(time.perf_counter() - t0) * 1000.0, error=str(exc))
 
-    threading.Thread(target=worker, daemon=True).start()
+    _get_worker_pool().submit(worker)
     return {"job_id": job_id}
 
 
@@ -813,10 +1052,15 @@ def api_list_shorts() -> dict[str, Any]:
 
 @app.post("/api/clipper/youtube")
 def api_clip_youtube(req: YouTubeClipRequest) -> dict[str, Any]:
+    try:
+        safe_url = validate_http_url(req.url, allow_localhost=True)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     job_id = f"clip_{uuid.uuid4().hex[:8]}"
     with JOBS_LOCK:
         JOBS[job_id] = {
             "job_id": job_id,
+            "job_type": "clipper",
             "status": "queued",
             "progress": 5,
             "message": "Queued YouTube 9:16 clipping job",
@@ -825,16 +1069,21 @@ def api_clip_youtube(req: YouTubeClipRequest) -> dict[str, Any]:
             "result": None,
             "error": None,
         }
+    _sync_job_state(job_id, "clipper")
 
     def worker() -> None:
         try:
             with JOBS_LOCK:
+                if JOBS[job_id]["cancelled"] or is_job_cancelled(job_id):
+                    JOBS[job_id]["status"] = "cancelled"
+                    return
                 JOBS[job_id]["status"] = "running"
                 JOBS[job_id]["progress"] = 25
                 JOBS[job_id]["message"] = "Analyzing stream highlights & facecam layout..."
+            _sync_job_state(job_id, "clipper")
             from engine.clipper.youtube_clipper import clip_youtube_livestream
 
-            res = clip_youtube_livestream(url=req.url, count=req.count, min_sec=req.min_sec, max_sec=req.max_sec)
+            res = clip_youtube_livestream(url=safe_url, count=req.count, min_sec=req.min_sec, max_sec=req.max_sec)
             for c in res.get("clips", []):
                 if c.get("output_mp4"):
                     c["preview_url"] = _to_preview_url(Path(c["output_mp4"]))
@@ -844,13 +1093,19 @@ def api_clip_youtube(req: YouTubeClipRequest) -> dict[str, Any]:
                 JOBS[job_id]["progress"] = 100
                 JOBS[job_id]["message"] = f"Prepared {len(res.get('clips', []))} Shorts"
                 JOBS[job_id]["result"] = res
+            _sync_job_state(job_id, "clipper")
         except Exception as exc:
             with JOBS_LOCK:
-                JOBS[job_id]["status"] = "failed"
-                JOBS[job_id]["error"] = str(exc)
-                JOBS[job_id]["message"] = f"Error: {exc}"
+                if JOBS[job_id]["cancelled"] or is_job_cancelled(job_id):
+                    JOBS[job_id]["status"] = "cancelled"
+                    JOBS[job_id]["message"] = "Cancelled"
+                else:
+                    JOBS[job_id]["status"] = "failed"
+                    JOBS[job_id]["error"] = str(exc)
+                    JOBS[job_id]["message"] = f"Error: {exc}"
+            _sync_job_state(job_id, "clipper")
 
-    threading.Thread(target=worker, daemon=True).start()
+    _get_worker_pool().submit(worker)
     return {"job_id": job_id}
 
 
@@ -999,8 +1254,9 @@ def api_ytdlp_download(payload: dict[str, Any]) -> dict[str, Any]:
                     JOBS[job_id]["status"] = "failed"
                     JOBS[job_id]["error"] = str(exc)
                     JOBS[job_id]["message"] = f"Error: {exc}"
+            _sync_job_state(job_id, "ytdlp")
 
-        threading.Thread(target=worker, daemon=True).start()
+        _get_worker_pool().submit(worker)
         return {"job_id": job_id}
 
     try:
@@ -1263,6 +1519,172 @@ def api_system_capabilities() -> dict[str, Any]:
         "color_presets_count": len(COLOR_PRESET_SPECS),
         "tools": tools,
     }
+
+
+# ── Platform Orchestration, Workflows, Logs, Metrics, Settings & Approvals ─────
+
+@app.get("/api/workflows")
+def api_list_workflows() -> dict[str, Any]:
+    wfs = list_workflows()
+    return {"workflows": wfs, "count": len(wfs)}
+
+
+@app.post("/api/workflows")
+def api_upsert_workflow(payload: dict[str, Any]) -> dict[str, Any]:
+    name = str(payload.get("name") or "").strip()
+    steps = payload.get("steps")
+    if not name or not isinstance(steps, list):
+        raise HTTPException(status_code=422, detail="Workflow 'name' and list of 'steps' are required")
+    wf = upsert_workflow(
+        payload.get("workflow_id"),
+        name=name,
+        steps=steps,
+        description=str(payload.get("description") or ""),
+        is_template=bool(payload.get("is_template", False)),
+    )
+    _broadcast_studio_event({"type": "workflow_saved", "workflow_id": wf.get("workflow_id"), "source": "studio"})
+    return wf
+
+
+@app.delete("/api/workflows/{workflow_id}")
+def api_delete_workflow(workflow_id: str) -> dict[str, Any]:
+    ok = db_delete_workflow(workflow_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    return {"deleted": True, "workflow_id": workflow_id}
+
+
+@app.post("/api/workflows/{workflow_id}/run")
+def api_run_workflow(workflow_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    body = dict(payload or {})
+    async_job = bool(body.get("async_job", False))
+    inputs = dict(body.get("inputs") or {})
+    project_id = body.get("project_id")
+    if async_job:
+        job_id = f"wf_{uuid.uuid4().hex[:8]}"
+        with JOBS_LOCK:
+            JOBS[job_id] = {
+                "job_id": job_id,
+                "job_type": "workflow",
+                "status": "queued",
+                "progress": 5,
+                "message": f"Queued workflow {workflow_id}",
+                "cancelled": False,
+                "request": {"workflow_id": workflow_id, **body},
+                "result": None,
+                "error": None,
+            }
+        _sync_job_state(job_id, "workflow", project_id)
+
+        def worker() -> None:
+            try:
+                with JOBS_LOCK:
+                    JOBS[job_id]["status"] = "running"
+                    JOBS[job_id]["progress"] = 25
+                    JOBS[job_id]["message"] = f"Running workflow {workflow_id}..."
+                _sync_job_state(job_id, "workflow", project_id)
+                res = execute_workflow(workflow_id, inputs=inputs, job_id=job_id, project_id=project_id)
+                with JOBS_LOCK:
+                    JOBS[job_id]["status"] = res.get("status", "completed")
+                    JOBS[job_id]["progress"] = 100
+                    JOBS[job_id]["message"] = f"Workflow {workflow_id}: {res.get('status')}"
+                    JOBS[job_id]["result"] = res
+                _sync_job_state(job_id, "workflow", project_id)
+            except Exception as exc:
+                with JOBS_LOCK:
+                    JOBS[job_id]["status"] = "failed"
+                    JOBS[job_id]["error"] = str(exc)
+                    JOBS[job_id]["message"] = f"Workflow error: {exc}"
+                _sync_job_state(job_id, "workflow", project_id)
+
+        _get_worker_pool().submit(worker)
+        return {"job_id": job_id}
+
+    try:
+        res = execute_workflow(workflow_id, inputs=inputs, project_id=project_id)
+        _broadcast_studio_event({"type": "workflow_executed", "workflow_id": workflow_id, "status": res.get("status"), "source": "studio"})
+        return res
+    except ValueError as exc:
+        raise HTTPException(status_code=404 if "not found" in str(exc).lower() else 422, detail=str(exc)) from exc
+
+
+@app.post("/api/orchestrate")
+def api_orchestrate(payload: dict[str, Any]) -> dict[str, Any]:
+    instruction = str(payload.get("instruction") or "").strip()
+    if not instruction:
+        raise HTTPException(status_code=422, detail="instruction is required")
+    res = run_orchestration(
+        instruction,
+        project_id=payload.get("project_id"),
+        inputs=payload.get("inputs"),
+        approval_id=payload.get("approval_id"),
+        execute=bool(payload.get("execute", True)),
+    )
+    _broadcast_studio_event({"type": "orchestration_event", "status": res.get("status"), "source": "orchestrator"})
+    return res
+
+
+@app.get("/api/logs")
+def api_list_logs(limit: int = 100, entity_type: str | None = None) -> dict[str, Any]:
+    rows = list_execution_logs(limit=limit, entity_type=entity_type)
+    return {"logs": rows, "count": len(rows)}
+
+
+@app.get("/api/metrics")
+def api_metrics() -> dict[str, Any]:
+    hw = detect_hardware().to_dict()
+    skills = list_skills_db()
+    jobs = db_list_jobs(limit=200)
+    approvals = list_approvals(status="pending")
+    return {
+        "hardware": hw,
+        "counts": {
+            "projects": len(list_projects_db()),
+            "skills_total": len(skills),
+            "skills_enabled": sum(1 for s in skills if s.get("enabled", True)),
+            "workflows": len(list_workflows()),
+            "jobs_total": len(jobs),
+            "jobs_active": sum(1 for j in jobs if j.get("status") in {"queued", "running"}),
+            "jobs_failed": sum(1 for j in jobs if j.get("status") == "failed"),
+            "outputs": len(list_outputs(limit=500)),
+            "pending_approvals": len(approvals),
+        },
+        "recent_outputs": list_outputs(limit=10),
+    }
+
+
+@app.get("/api/settings")
+def api_get_settings() -> dict[str, Any]:
+    return {"preferences": list_preferences(include_secrets=False)}
+
+
+@app.post("/api/settings")
+def api_set_setting(payload: dict[str, Any]) -> dict[str, Any]:
+    key = str(payload.get("key") or "").strip()
+    if not key or "value" not in payload:
+        raise HTTPException(status_code=422, detail="key and value are required")
+    is_secret = bool(payload.get("is_secret", False))
+    set_preference(key, payload["value"], is_secret=is_secret)
+    _broadcast_studio_event({"type": "settings_updated", "key": key, "source": "studio"})
+    return {"ok": True, "preferences": list_preferences(include_secrets=False)}
+
+
+@app.get("/api/approvals")
+def api_list_approvals(status: str | None = None) -> dict[str, Any]:
+    items = list_approvals(status=status)
+    return {"approvals": items, "count": len(items)}
+
+
+@app.post("/api/approvals/{approval_id}/resolve")
+def api_resolve_approval(approval_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if "approved" not in payload:
+        raise HTTPException(status_code=422, detail="'approved' boolean is required")
+    try:
+        rec = resolve_approval(approval_id, bool(payload["approved"]))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    _broadcast_studio_event({"type": "approval_resolved", "approval_id": approval_id, "status": rec.get("status"), "source": "studio"})
+    return rec
 
 
 # Serve built standalone Studio frontend when `dist/` is present

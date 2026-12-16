@@ -219,6 +219,30 @@ def run_autonomous_pipeline(
         "hardware": hw.to_dict(),
     }
     (proj_dir / "project.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    try:
+        from engine.db import record_output, set_active_project_db, upsert_project
+        upsert_project(
+            pid,
+            name=str(plan.brand_name or pid),
+            preset=str(plan.preset_id),
+            aspect=str(plan.aspect_ratio),
+            fps=int(plan.fps),
+            duration_sec=float(timeline.duration_sec),
+            timeline_path=str(proj_dir / "timeline.json"),
+            meta={"output_path": render_info["output_path"], "prompt": prompt},
+        )
+        set_active_project_db(pid)
+        record_output(
+            pid,
+            None,
+            export_format,
+            render_info["output_path"],
+            duration_sec=float(timeline.duration_sec),
+            resolution=plan.resolution,
+            qa_passed=bool(qa_dict.get("passed", True)),
+        )
+    except Exception:
+        pass
     record_project_outcome(
         project_id=pid,
         preset_id=plan.preset_id,

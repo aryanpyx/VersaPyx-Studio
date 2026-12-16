@@ -110,6 +110,21 @@ def save_timeline_raw(project_id: str, data: dict[str, Any], push_undo: bool = T
     data["audio_mix"]["last_action"] = action_label
     tl_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     set_active_project_id(project_id)
+    try:
+        from engine.db import upsert_project, set_active_project_db
+        upsert_project(
+            project_id,
+            name=str(data.get("brand_name") or project_id),
+            preset=str(data.get("preset_id") or "custom-nle-edit"),
+            aspect=str(data.get("aspect_ratio") or "16:9"),
+            fps=int(data.get("fps") or 30),
+            duration_sec=float(data.get("duration_sec") or 0.0),
+            timeline_path=str(tl_path),
+            meta={"last_action": action_label},
+        )
+        set_active_project_db(project_id)
+    except Exception:
+        pass
     return data
 
 
@@ -429,7 +444,7 @@ def delete_clip(project_id: str, clip_id: str, ripple: bool = False) -> dict[str
 
 def update_timeline_global(project_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     tl = load_timeline_raw(project_id)
-    for k in ("brand_name", "music_path", "voiceover_path", "captions"):
+    for k in ("brand_name", "music_path", "voiceover_path", "captions", "markers", "visual_adjustments"):
         if k in patch:
             tl[k] = patch[k]
     if "color_preset" in patch:
