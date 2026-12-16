@@ -138,7 +138,7 @@ print(json.dumps(res))
     assert r_dl.status_code == 200
 
     outside = ROOT_DIR.parent / "_outside_secret.txt"
-    assert client.get("/api/media/file", params={"path": str(outside)}).status_code == 404
+    assert client.get("/api/media/file", params={"path": str(outside)}).status_code == 403
 
     # 5. CLI studio subcommand check
     cli_help = subprocess.run(
