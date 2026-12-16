@@ -146,6 +146,9 @@ def render_project(
     for c in remotion_timeline["clips"]:
         if c["clip_id"] in segment_map:
             c["preparedSegmentPath"] = segment_map[c["clip_id"]]
+            # Prepared segments are already trimmed from source_in_sec and speed-adjusted by FFmpeg.
+            c["source_in_sec"] = 0.0
+            c["speed"] = 1.0
 
     props_path = work_dir / "remotion_props.json"
     props_path.write_text(json.dumps(remotion_timeline, indent=2), encoding="utf-8")

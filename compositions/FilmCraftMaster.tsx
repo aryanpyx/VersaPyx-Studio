@@ -103,8 +103,8 @@ const ClipVisual: React.FC<{
       {src && (clip.preparedSegmentPath || clip.asset_kind === "video") ? (
         <OffthreadVideo
           src={src}
-          startFrom={Math.max(0, Math.round((clip.source_in_sec || 0) * fps))}
-          playbackRate={Math.max(0.25, Math.min(4, Number(clip.speed || 1)))}
+          startFrom={clip.preparedSegmentPath ? 0 : Math.max(0, Math.round((clip.source_in_sec || 0) * fps))}
+          playbackRate={clip.preparedSegmentPath ? 1 : Math.max(0.25, Math.min(4, Number(clip.speed || 1)))}
           muted={muteVideoAudio || Boolean((clip.vfx as Record<string, unknown> | undefined)?.muted)}
           volume={Math.max(0, Math.min(1, Number((clip.vfx as Record<string, unknown> | undefined)?.volume ?? 1) * voGain))}
           style={{

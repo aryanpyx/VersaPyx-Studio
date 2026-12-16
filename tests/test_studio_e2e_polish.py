@@ -247,3 +247,71 @@ const {{ chromium }} = require('playwright');
             proc.wait(timeout=5)
         except Exception:
             proc.kill()
+
+
+def test_remotion_props_reset_source_in_and_speed_for_prepared_segments(tmp_path: Path, monkeypatch) -> None:
+    """Prepared segments are pre-trimmed from t=0 and pre-speed-ramped, so Remotion props must use 0/1."""
+    import agents.rendering_engine as re_mod
+    from engine.hardware import detect_hardware
+    from engine.models import TimelineClip, TimelineSpec
+
+    src_asset = tmp_path / "source.mp4"
+    src_asset.write_bytes(b"src")
+    prep_seg = tmp_path / "segments" / "clip-1.mp4"
+    prep_seg.parent.mkdir(parents=True, exist_ok=True)
+    prep_seg.write_bytes(b"prep" * 2048)
+    audio_wav = tmp_path / "audio.wav"
+    audio_wav.write_bytes(b"RIFF")
+
+    tl = TimelineSpec(
+        project_id="prep-prop-test",
+        width=1920,
+        height=1080,
+        fps=30,
+        duration_sec=4.0,
+        aspect_ratio="16:9",
+        preset_id="event-recap",
+        color_preset="high-contrast-event-recap",
+        palette={"primary": "#10b981", "accent": "#f97316"},
+        typography={"headingFont": "Syne", "bodyFont": "Inter", "safeMarginPct": 7},
+        brand_name="VersaPyx",
+        clips=[
+            TimelineClip(
+                clip_id="clip-1",
+                scene_id="scene-1",
+                track="V1",
+                asset_path=str(src_asset),
+                asset_kind="video",
+                start_sec=0.0,
+                duration_sec=4.0,
+                source_in_sec=47.0,
+                speed=0.85,
+            )
+        ],
+    )
+    hw = detect_hardware()
+
+    monkeypatch.setattr(re_mod, "_prepare_clip_worker", lambda args: (args[0].clip_id, str(prep_seg)))
+
+    def _fake_fallback(timeline, segment_map, audio_path, out_mp4, use_nvenc):
+        Path(out_mp4).write_bytes(b"mp4" * 2048)
+
+    monkeypatch.setattr(re_mod, "_render_ffmpeg_fallback", _fake_fallback)
+    monkeypatch.setattr(re_mod, "transcode_output", lambda src_video, out_path, **kw: Path(src_video))
+
+    res = re_mod.render_project(
+        timeline=tl,
+        audio_path=audio_wav,
+        hw=hw,
+        work_dir=tmp_path / "work",
+        out_path=tmp_path / "out.mp4",
+        use_remotion=False,
+    )
+    props = json.loads(Path(res["props_path"]).read_text(encoding="utf-8"))
+    clip_props = props["clips"][0]
+    assert clip_props["preparedSegmentPath"] == str(prep_seg)
+    assert clip_props["source_in_sec"] == 0.0
+    assert clip_props["speed"] == 1.0
+    # Original TimelineSpec stays untouched for .fcproj and UI timeline precision.
+    assert tl.clips[0].source_in_sec == 47.0
+    assert tl.clips[0].speed == 0.85
