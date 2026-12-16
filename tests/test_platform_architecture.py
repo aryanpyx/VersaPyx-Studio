@@ -271,7 +271,8 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(e.message));
-await page.goto(url, { waitUntil: 'networkidle' });
+await page.goto(url, { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('.topbar', { timeout: 15000 });
 
 // Verify 6 workspace buttons
 for (const label of ['AI Create', 'Shorts & Clip', 'Edit NLE', 'Color & Scopes', 'Audio & Deliver', 'Studio Ops']) {
