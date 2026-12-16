@@ -1,0 +1,20 @@
+# UI/UX Blueprint — VersaPyx Studio
+
+## 1. Navigation Architecture
+The top bar provides direct switching between **five primary editing workspaces**, the **Operations Hub (`Studio Ops`)**, **Theme Switch (Dark / Light)**, **Antigravity MCP Control Center**, and global actions (`Import Video`, `Download`, `Cancel`/`Retry`, `Generate Video` / `Export Edited`).
+
+| Workspace / Screen | Purpose & Layout | Key Controls & Backend Bindings | Loading / Empty / Error States | Keyboard & Accessibility |
+|---|---|---|---|---|
+| **1. AI Create** (`CreateHubPanel.tsx`) | Workflow template gallery, narration TTS, Openverse audio discovery, Unslop UI audit, live `/api/plan` budget & skills preview | `POST /api/plan`, `/api/voice/synthesize`, `/api/openverse/audio`, `/api/unslop/*`, `/api/render` | Plan spinner, empty track hint, explicit inline fetch errors | Accessible form labels, disabled states with clear tooltips |
+| **2. Shorts & Clip** (`ClipperHubPanel.tsx`) | Stream slicing (`yt-dlp`), AutoClip zero-key templates, YouTube -> 9:16 facecam split clipper, smart reframe & conservative restore | `POST /api/ytdlp/*`, `/api/autoclip/*`, `/api/clipper/youtube`, `/api/repurpose`, `/api/restore`, `/api/clipper/shorts` | Busy flags on probe/download/clip buttons; thumbnail empty placeholder; job progress bar | Semantic labels, descriptive tooltips |
+| **3. Edit NLE** (`App.tsx`, `TimelineDock.tsx`, `BeforeAfterPreview.tsx`, `TweakpanePanel.tsx`) | 3-column workstation: Left Asset Bin (`Media`/`Projects`), Center Remotion Player (`Before/After Wipe`) + AI Copilot, Right Inspector (`Clip & Motion`, `Captions & Framecap`, `3D VFX`), Bottom 5-track Timeline | `GET/POST /api/media`, `/api/search`, `/api/upload`, `/api/timeline/*`, `/framecap`, `/api/framecap/*` | Asset loading empty hints, clip unselected placeholder, error status banner | `V` Select, `C` Razor, `Space` Play/Pause, keyboard `tabIndex` + Enter/Space on tracks/clips/captions |
+| **4. Color & Scopes** (`ColorScopesPanel.tsx`) | Real-pixel canvas Video Scopes (`Luma Waveform`, `RGB Parade`, `Vectorscope`), 8 Rec.709 `.cube` LUT cards, 8 color grading sliders + reset | `PUT /api/timeline/{id}/...` clip grade updates + Remotion live CSS/LUT filters | Placeholder scope readout when no frame selected | Native range inputs with visible numeric values + `:focus-visible` |
+| **5. Audio & Deliver** (`AudioDeliverPanel.tsx`) | 3-track Mixer (`A1/A2/A3`), EBU R128 loudness target, 6-Pass QA panel, export format/res/FPS, `.fcproj` launcher, Postiz Social Publisher | `/api/projects/{id}/review`, `/api/timeline/{id}/render`, `/api/projects/{id}/open-desktop`, `/api/postiz/*` | Unreviewed hint, offline bundle status badge, API key masked input | High-contrast labels, disabled controls when no project |
+| **6. Studio Ops & Automation** (`StudioOpsPanel.tsx`) | Unified command center with 5 focused sub-tabs: **Workflow Builder** (sequential/parallel skill chaining), **Skills Engine (212)** (search, schema, enable/disable toggle, run), **Job Queue & Perf Monitor** (live tasks + CPU/GPU/VRAM/Disk metrics), **Activity History & Memory**, **Settings & Approvals** (light/dark, concurrency, safety approvals) | `/api/workflows*`, `/api/skills/{id}/toggle`, `/api/jobs*`, `/api/metrics`, `/api/logs`, `/api/settings`, `/api/approvals*` | Empty queue/log state with clear triggers, explicit validation alerts | Keyboard-accessible sub-tabs & action buttons |
+| **Antigravity MCP Modal** (`AntigravityModal.tsx`) | 3-tab modal: `1. Connect & MCP Self-Test`, `2. Agent Copilot & Events`, `3. Skills & Engines` | `GET /api/antigravity/status`, `POST /api/antigravity/test-mcp`, `/api/system/capabilities` | Testing indicator, inline error fallback | `role="dialog"`, `aria-modal="true"`, `Escape` closes modal cleanly |
+
+## 2. Shortcut Summary
+- `V` — Select & Trim tool
+- `C` — Razor split tool
+- `Space` — Toggle Program Monitor playback (when focus is outside inputs)
+- `Ctrl+Z` / `Ctrl+Y` (when focused on timeline toolbar actions) & `Escape` — Close active modal dialogs

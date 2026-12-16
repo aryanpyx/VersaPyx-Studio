@@ -1,0 +1,13 @@
+# Technology Stack Specification
+
+| Layer | Technologies & Versions Verified in Environment | Purpose & Justification |
+|---|---|---|
+| **Desktop Shell** | C# `.NET Framework 4` `winexe` (`VersaPyxStudio.exe`), `pywebview==6.2.1` (`EdgeWebView2`), `Inno Setup 6` | Zero-console native Windows window embedding FastAPI + WebView2 with clean shutdown. |
+| **Frontend & UI** | `React 19.2.9`, `TypeScript 5.9.3`, `Vite 8.4.0`, `lucide-react 1.81.0`, `Tweakpane 4.0.5` | Fast component rendering, modular Unslop graphite design system (Dark + Light), real-time canvas scopes & property inspector. |
+| **Programmatic Motion & 3D** | `Remotion 4.0.547`, `Three.js 0.187.0`, `@react-three/fiber 9.8.2`, `@react-three/postprocessing 3.2.2`, `Three.Quarks 0.18.0`, `GSAP 3.15.1`, `lottie-web 5.13.0`, `pixi.js 8.23.0`, `motion 14.14.0` | Live NLE preview player + frame-accurate motion/particle compositing + Lemo/Unslop web rendering. |
+| **Backend & API** | `Python 3.11.9`, `FastAPI`, `Uvicorn`, `Pydantic v2`, `httpx`, WebSockets (`/ws/*`), `MCP` (`engine/mcp_server.py`) | Async/threadpool concurrency, strict schema validation, dual WebSocket + Antigravity stdio MCP control. |
+| **Database & Cache** | `SQLite 3` (Python stdlib `sqlite3`, WAL mode, `data/versapyx.db`) + stat-keyed JSON/disk fast caches | Zero-daemon embedded ACID persistence for projects, skills, workflows, jobs, logs, approvals, preferences, outputs, and caches. |
+| **Video, Vision & Audio** | `FFmpeg` (Gyan.dev NVENC H.264/HEVC + `libx264`), `OpenCV` + `YuNet ONNX`, `PySceneDetect 0.7.3`, `auto-editor 29.3.1`, `opentimelineio 0.18.1`, `Librosa 0.11.0`, `PyTorch 2.8.0+cu128`, `open-clip-torch 4.2.2`, `faiss-cpu` | Hardware-accelerated encode, optical flow, corner facecam tracking, shot cuts, EBU R128 mastering, and multimodal search. |
+| **Voice & Captions** | `WhisperX 3.8.6`, `Faster-Whisper`, `Chatterbox TTS 0.1.7`, `Kokoro`, `Praxy`, `ZONOS3-Mini` (Py3.12 isolated `.venv` + `zyphra_textnorm`), `Framecap`, Windows SAPI | Local-first EN/HI/Hinglish speech generation, forced word alignment, and interactive `.srt` timeline sync. |
+| **3D CLI & Acquisition** | `Blender 5.3.0` (`tools/blender`), `Manim 0.22.1`, `yt-dlp 2026.11.23`, `AutoClip 1.6.8` (Zero-Key), `Postiz REST v1` | Subprocess-isolated 3D metallic titles, math motion cards, stream probing/slicing, and safe AGPL-isolated publishing. |
+| **Verification & Browser** | `Pytest 9.2.0`, `Playwright 1.65.1` (Node + Chromium 1255), `tsx 4.23.15` | Automated backend unit/integration tests, API checks, WebView2 startup guards, and headless Chromium E2E UI verification. |
