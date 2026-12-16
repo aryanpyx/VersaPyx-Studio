@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/VersaPyx%20Studio-v2.0.0-18181b?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://github.com/aryanpyx/VersaPyx-Studio)
 [![Desktop App](https://img.shields.io/badge/Windows%20App-EdgeWebView2%20EXE-2563eb?style=for-the-badge&logo=windows&logoColor=white)](./desktop_launcher/VersaPyxStudio.cs)
 [![AI Skills](https://img.shields.io/badge/AI%20Skills-212%20Registered-38bdf8?style=for-the-badge&logo=openai&logoColor=white)](./SKILL_REGISTRY.json)
-[![Antigravity MCP](https://img.shields.io/badge/Antigravity%20MCP-19%20Live%20Tools-10b981?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](./.mcp.json)
+[![Antigravity MCP](https://img.shields.io/badge/Antigravity%20MCP-21%20Live%20Tools-10b981?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](./.mcp.json)
 [![Presets](https://img.shields.io/badge/Presets%20%26%20Styles-50%20Built--in-ff5e1a?style=for-the-badge&logo=ffmpeg&logoColor=white)](./presets/styles_30.json)
 [![Render Engine](https://img.shields.io/badge/Remotion%204%20%2B%20Blender%205.3-Three.Quarks-34d399?style=for-the-badge&logo=blender&logoColor=white)](./compositions/Root.tsx)
 [![Audio](https://img.shields.io/badge/EBU%20R128--14%20LUFS-Audio%20Master-fbbf24?style=for-the-badge&logo=audacity&logoColor=white)](./QUALITY_STANDARDS.md)
@@ -54,7 +54,7 @@
 
 ## 🖥️ Desktop Software & Live Antigravity Control
 
-VersaPyx Studio ships as a standalone **Windows desktop application** (`VersaPyxStudio.exe` + Inno Setup installer `VersaPyxStudio-LauncherSetup.exe`) backed by an embedded FastAPI/WebSocket server (`:8420`), **Unslop graphite 5-workspace React NLE**, and a real-time **Antigravity MCP Control Center** ([`.mcp.json`](./.mcp.json)).
+VersaPyx Studio ships as a standalone **Windows desktop application** (`VersaPyxStudio.exe` + Inno Setup installer `VersaPyxStudio-LauncherSetup.exe`) backed by an embedded FastAPI/WebSocket server (`:8420`), **SQLite WAL persistence (`data/versapyx.db`)**, **Windows DPAPI secret encryption**, a **6-workspace Dark & Light React NLE**, a **DAG Workflow Engine & AI Orchestrator**, and a real-time **Antigravity MCP Control Center** ([`.mcp.json`](./.mcp.json)).
 
 <table>
   <tr>
@@ -81,7 +81,8 @@ VersaPyx Studio ships as a standalone **Windows desktop application** (`VersaPyx
 | **🎬 Edit NLE & Framecap** | Edit right after full generation or import any existing MP4 · Select (`V`) & **Razor (`C`)** split · Drag trim handles · **5-track timeline (`V1`, `V2`, `T1`, `A1/A2`)** · Rate Stretch (`0.25x–3x`) · Transform (`Scale`, `Rotate`, `Opacity`) · **Framecap Caption Studio** (`/framecap` SRT roundtrip) · **Undo / Redo** · **In-App AI Copilot Bar**. |
 | **🎨 Color & Scopes** | **Live Luma Waveform, RGB Parade & Vectorscope `<canvas>`** · 8 `.cube` 3D LUT Looks · Temperature, Tint, Exposure, Contrast, Highlights, Shadows, Saturation, Film Fade sliders · Before/After split wipe. |
 | **🎛️ Audio, Deliver & Postiz** | A1/A2/A3 Track Console Mixer (`Gain`, `Mute`, `85Hz High-Pass`, `DeNoise`, `-14 / -16 / -23 LUFS`) · **6-Pass QA Gate** · Export to MP4 NVENC / HEVC / WebM / GIF / PNG + `.fcproj` (`filmcraft.exe`) · **Postiz Multi-Platform Publisher** (YouTube, Instagram, TikTok, X, LinkedIn, Threads, Bluesky). |
-| **🤖 Antigravity MCP (`19 Tools`)** | [`.mcp.json`](./.mcp.json) + [`engine/mcp_server.py`](./engine/mcp_server.py) exposes **19 live MCP tools** (`studio_status`, `list_projects_and_media`, `list_presets_and_skills`, `run_skill`, `generate_full_video`, `clip_youtube_shorts`, `ytdlp_media_tool`, `autoclip_video_tool`, `postiz_social_publish`, `import_video_to_nle`, `timeline_inspect`, `timeline_split_clip`, `timeline_trim_clip`, `timeline_update_clip`, `timeline_add_clip`, `timeline_delete_clip`, `timeline_natural_edit`, `timeline_undo_redo`, `render_edited_video`) synced over `/ws/studio` + verified by `POST /api/antigravity/test-mcp`. |
+| **⚙️ Studio Ops, Workflows & Security** | **Unified SQLite WAL Store (`data/versapyx.db`)** · **Sequential/Parallel DAG Workflow Builder** · **AI Instruction Orchestrator** (clarification & approval gates) · **Enable/Disable Controls across all 212 Skills** · **Worker Queue & Hardware Monitor** · **Windows DPAPI Secrets & SSFR/Traversal Guards**. |
+| **🤖 Antigravity MCP (`21 Tools`)** | [`.mcp.json`](./.mcp.json) + [`engine/mcp_server.py`](./engine/mcp_server.py) exposes **21 live MCP tools** (`studio_status`, `list_projects_and_media`, `list_presets_and_skills`, `run_skill`, `run_saved_workflow`, `run_ai_orchestration`, `generate_full_video`, `clip_youtube_shorts`, `ytdlp_media_tool`, `autoclip_video_tool`, `postiz_social_publish`, `import_video_to_nle`, `timeline_inspect`, `timeline_split_clip`, `timeline_trim_clip`, `timeline_update_clip`, `timeline_add_clip`, `timeline_delete_clip`, `timeline_natural_edit`, `timeline_undo_redo`, `render_edited_video`) synced over `/ws/studio` + verified by `POST /api/antigravity/test-mcp`. |
 
 <br/>
 
@@ -356,8 +357,10 @@ To **connect Antigravity**, point your Antigravity MCP config to workspace [`.mc
 | Method &amp; Path | Purpose |
 | :--- | :--- |
 | `GET /api/health` &amp; `GET /api/system/capabilities` | Live hardware profile, GPU/VRAM, NVENC flags, tool registry & desktop software readiness |
-| `GET /api/antigravity/status` &amp; `POST /api/antigravity/test-mcp` | Live `.mcp.json` config, connected WebSocket count & live 19-tool MCP handshake self-test |
-| `GET /api/presets` &amp; `GET /api/skills` &amp; `POST /api/skills/{id}/run` | Lists all 50 presets/styles, all 212 skills, or invokes any skill synchronously |
+| `GET /api/antigravity/status` &amp; `POST /api/antigravity/test-mcp` | Live `.mcp.json` config, connected WebSocket count & live 21-tool MCP handshake self-test |
+| `GET /api/presets`, `GET /api/skills`, `POST /api/skills/{id}/toggle` &amp; `/run` | Lists 50 presets/styles, merges SQLite enablement & schemas across all 212 skills, toggles or executes skills |
+| `GET/POST/DELETE /api/workflows*`, `POST /api/workflows/{id}/run` &amp; `/api/orchestrate` | CRUD + sequential/parallel DAG execution, AI orchestration planning, clarification & approval gates |
+| `GET /api/metrics`, `GET /api/logs`, `GET/POST /api/settings`, `GET/POST /api/approvals*` | Live hardware metrics, SQLite audit logs, DPAPI-encrypted settings & operator approval queue |
 | `GET /api/media`, `GET /api/search?q=...` &amp; `POST /api/upload` | Scans & groups workspace media, semantic search, and raw asset upload |
 | `POST /api/plan`, `POST /api/render` &amp; `WS /ws/jobs/{job_id}` | Storyboard/budget planning, async render queuing & real-time progress streaming |
 | `POST /api/timeline/*` &amp; `WS /ws/studio` | Full post-gen NLE operations (import, split, trim, clip add/delete, undo/redo, AI copilot, render) synced with Antigravity |
@@ -402,12 +405,14 @@ VersaPyx-Studio/
 ├── compositions/          # Remotion 4 + Three.Quarks + React Three Fiber video timelines
 ├── desktop_launcher/      # Native Win32 GUI C# launcher source (VersaPyxStudio.cs -> VersaPyxStudio.exe)
 ├── engine/
+│   ├── db/                # Thread-safe SQLite WAL database (`data/versapyx.db`) & legacy migration
+│   ├── security.py        # Path containment, SSRF URL filter, Windows DPAPI secret storage & doc audit
 │   ├── clipper/           # YouTube livestream 9:16 vertical split-facecam & VTT caption engine
 │   ├── desktop_app.py     # Embedded FastAPI :8420 + pywebview EdgeWebView2 desktop host
 │   ├── editorial/         # 10-factor Editorial Brain & anti-slop guardrails
-│   ├── mcp_server.py      # Two-way Antigravity stdio MCP server (19 tools) + live WebSocket UI sync
+│   ├── mcp_server.py      # Two-way Antigravity stdio MCP server (21 tools) + live WebSocket UI sync
 │   ├── media-intelligence/# Device metadata, multi-cam audio sync, FAISS/semantic index
-│   ├── orchestration/     # Dynamic 212-skill router, executor & 10 autonomous modes
+│   ├── orchestration/     # Dynamic 212-skill router, metadata schemas, DAG workflow engine & AI orchestrator
 │   ├── quality/           # 6-pass automated technical & creative quality review
 │   ├── timeline/          # NLE editor (editor.py) + 254B tick/s longform checkpoint engine
 │   └── voice/             # Local-first ZONOS3 / Kokoro / Chatterbox / Piper EN/HI/Hinglish voice catalog
@@ -416,12 +421,23 @@ VersaPyx-Studio/
 ├── presets/               # 20 production presets + 30 editorial style profiles
 ├── public/                # Web/Desktop favicon & emblem (versapyx.png)
 ├── scripts/               # Icon generator, batch builders, registry generators & upload schedulers
-├── studio/src/            # 5-Workspace React 19 + Remotion 4 Studio UI + 3-Tab Antigravity Control Center
-├── tests/                 # Pytest end-to-end, desktop EXE, Playwright UI, integration & MCP test suites
+├── studio/src/            # 6-Workspace Dark/Light React 19 Studio UI + Studio Ops + Antigravity Control Center
+├── tests/                 # 8 Pytest suites (41 tests) + TypeScript + Vite + Node + Playwright Chromium suites
 ├── versapyx-app.cmd       # One-click desktop app launcher (VersaPyxStudio.exe + pythonw fallback)
 ├── versapyx.cmd           # Primary CLI entrypoint (with filmcraft.cmd alias)
-└── SKILL_REGISTRY.json    # Live registry of all 212 capabilities
+└── SKILL_REGISTRY.json    # Enriched schema registry of all 212 capabilities
 ```
+
+<br/>
+
+## 📚 Architecture & Platform Documentation Suite
+
+- [MASTER_PLAN.md](./MASTER_PLAN.md) · [REPOSITORY_INVENTORY.md](./REPOSITORY_INVENTORY.md) · [CAPABILITY_MATRIX.md](./CAPABILITY_MATRIX.md)
+- [SKILLS_REGISTRY.md](./SKILLS_REGISTRY.md) · [PRODUCT_REQUIREMENTS.md](./PRODUCT_REQUIREMENTS.md) · [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md)
+- [TECH_STACK.md](./TECH_STACK.md) · [BACKEND_ARCHITECTURE.md](./BACKEND_ARCHITECTURE.md) · [API_DOCUMENTATION.md](./API_DOCUMENTATION.md)
+- [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) · [UI_UX_BLUEPRINT.md](./UI_UX_BLUEPRINT.md) · [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)
+- [INTEGRATION_GUIDE.md](./INTEGRATION_GUIDE.md) · [SECURITY_AND_LICENSES.md](./SECURITY_AND_LICENSES.md) · [DEVELOPMENT_ROADMAP.md](./DEVELOPMENT_ROADMAP.md)
+- [TEST_REPORT.md](./TEST_REPORT.md)
 
 <br/>
 
@@ -435,8 +451,11 @@ npm run build
 # Node.js Multi-Engine Smoke Tests (Three.js, Three.Quarks, GSAP, Tweakpane, Remotion, Playwright Chromium)
 npm run test:node
 
-# Full Python Desktop Software, Playwright UI, Antigravity MCP & Ecosystem Integration Suite
-.\.venv\Scripts\python.exe -m pytest tests/test_studio_e2e_polish.py tests/test_ytdlp_autoclip_postiz.py tests/test_framecap_integration.py tests/test_unslop_integration.py tests/test_zonos3_lemo_integration.py tests/test_studio_nle_mcp.py tests/test_filmcraft2_suite.py -k "not slow"
+# Desktop Application Readiness Check
+.\.venv\Scripts\python.exe -m engine.desktop_app --check
+
+# Complete Post-Build Integration Suite (41/41 tests across 8 modules)
+.\.venv\Scripts\python.exe -m pytest -v tests/test_platform_architecture.py tests/test_unslop_integration.py tests/test_framecap_integration.py tests/test_ytdlp_autoclip_postiz.py tests/test_zonos3_lemo_integration.py tests/test_studio_nle_mcp.py tests/test_studio_e2e_polish.py tests/test_filmcraft2_suite.py
 ```
 
 <br/>
