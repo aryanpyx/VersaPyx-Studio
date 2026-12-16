@@ -51,9 +51,28 @@ export interface ColorPreset {
   name: string;
 }
 
+async function apiFetch<T = any>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  if (!res.ok) {
+    let detail = "";
+    try {
+      const txt = await res.text();
+      try {
+        const j = JSON.parse(txt);
+        detail = j.detail || txt;
+      } catch {
+        detail = txt;
+      }
+    } catch {
+      detail = `HTTP ${res.status}`;
+    }
+    throw new Error(detail || `HTTP ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
 export async function fetchHealth(): Promise<{ status: string; hardware: HardwareInfo }> {
-  const res = await fetch("/api/health");
-  return res.json();
+  return apiFetch("/api/health");
 }
 
 export async function fetchPresets(): Promise<{
@@ -61,23 +80,27 @@ export async function fetchPresets(): Promise<{
   style_profiles_30?: any[];
   color_presets: ColorPreset[];
 }> {
-  const res = await fetch("/api/presets");
-  return res.json();
+  return apiFetch("/api/presets");
 }
 
 export async function fetchSkills() {
-  const res = await fetch("/api/skills");
-  return res.json();
+  return apiFetch("/api/skills");
+}
+
+export async function toggleStudioSkill(skillId: string, enabled: boolean) {
+  return apiFetch(`/api/skills/${encodeURIComponent(skillId)}/toggle`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ enabled }),
+  });
 }
 
 export async function runStudioSkill(skillId: string, params: Record<string, unknown> = {}) {
-  const res = await fetch(`/api/skills/${encodeURIComponent(skillId)}/run`, {
+  return apiFetch(`/api/skills/${encodeURIComponent(skillId)}/run`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
   });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
 }
 
 export async function fetchAntigravityStatus() {
@@ -422,11 +445,95 @@ export async function publishPostizPost(payload: {
   title?: string;
   tags?: string[];
 }) {
-  const res = await fetch("/api/postiz/publish", {
+  return apiFetch("/api/postiz/publish", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+}
+
+// ── Studio Ops, Workflows, AI Orchestrator, Jobs, Logs, Settings, Approvals ───
+
+export async function fetchJobs(limit = 50) {
+  return apiFetch(`/api/jobs?limit=${limit}`);
+}
+
+export async function fetchWorkflows() {
+  return apiFetch("/api/workflows");
+}
+
+export async function saveWorkflow(payload: {
+  workflow_id?: string;
+  name: string;
+  description?: string;
+  steps: Array<{ id: string; skill_id: string; mode?: string; depends_on?: string[]; params?: Record<string, unknown> }>;
+}) {
+  return apiFetch("/api/workflows", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteWorkflow(workflowId: string) {
+  return apiFetch(`/api/workflows/${encodeURIComponent(workflowId)}`, { method: "DELETE" });
+}
+
+export async function runWorkflow(workflowId: string, payload: { inputs?: Record<string, unknown>; project_id?: string; async_job?: boolean } = {}) {
+  return apiFetch(`/api/workflows/${encodeURIComponent(workflowId)}/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function orchestrateInstruction(payload: {
+  instruction: string;
+  project_id?: string | null;
+  inputs?: Record<string, unknown>;
+  approval_id?: string;
+  execute?: boolean;
+}) {
+  return apiFetch("/api/orchestrate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchExecutionLogs(limit = 100, entityType?: string) {
+  const qs = entityType ? `?limit=${limit}&entity_type=${encodeURIComponent(entityType)}` : `?limit=${limit}`;
+  return apiFetch(`/api/logs${qs}`);
+}
+
+export async function fetchMetrics() {
+  return apiFetch("/api/metrics");
+}
+
+export async function fetchMemorySummary() {
+  return apiFetch("/api/memory");
+}
+
+export async function fetchSettings() {
+  return apiFetch("/api/settings");
+}
+
+export async function saveSetting(key: string, value: unknown, is_secret = false) {
+  return apiFetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, value, is_secret }),
+  });
+}
+
+export async function fetchApprovals(status?: string) {
+  return apiFetch(status ? `/api/approvals?status=${encodeURIComponent(status)}` : "/api/approvals");
+}
+
+export async function resolveApproval(approvalId: string, approved: boolean) {
+  return apiFetch(`/api/approvals/${encodeURIComponent(approvalId)}/resolve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ approved }),
+  });
 }
