@@ -163,6 +163,30 @@ def main() -> None:
                 "icon": str(ROOT_DIR / "assets" / "brand" / "versapyx.ico") if (ROOT_DIR / "assets" / "brand" / "versapyx.ico").is_file() else None,
                 "pywebview_installed": "pywebview" in py_pkgs,
             },
+            "clipsai": {
+                "installed": (ROOT_DIR / "integrations" / "repos" / "clipsai").is_dir(),
+                "skill_installed": (ROOT_DIR / ".agents" / "skills" / "clipsai" / "SKILL.md").is_file(),
+                "integration_status": "quarantined-optional-uninstalled-deps",
+                "license": "MIT",
+            },
+            "lxgic_clipper": {
+                "installed": (ROOT_DIR / "integrations" / "repos" / "lxgic-clipper").is_dir(),
+                "skill_installed": (ROOT_DIR / ".agents" / "skills" / "lxgic-clipper" / "SKILL.md").is_file(),
+                "integration_status": "skill-wrapped-external-daemon",
+                "license": "MIT",
+            },
+            "openshorts": {
+                "installed": (ROOT_DIR / "integrations" / "repos" / "openshorts").is_dir(),
+                "skill_installed": (ROOT_DIR / ".agents" / "skills" / "openshorts" / "SKILL.md").is_file(),
+                "integration_status": "patterns-integrated-core-only",
+                "license": "MIT (cloud/ dir source-available commercial-restricted)",
+            },
+            "youtube_clipper_skill": {
+                "installed": (ROOT_DIR / "integrations" / "repos" / "youtube-clipper-skill").is_dir(),
+                "skill_installed": (ROOT_DIR / ".agents" / "skills" / "youtube-clipper" / "SKILL.md").is_file(),
+                "integration_status": "skill-wrapped",
+                "license": "MIT",
+            },
         },
     }
     (ROOT_DIR / "TOOL_REGISTRY.json").write_text(json.dumps(tool_registry, indent=2), encoding="utf-8")
@@ -203,6 +227,15 @@ def main() -> None:
             "transformers": {"installed": "transformers" in py_pkgs, "version": py_pkgs.get("transformers"), "license": "Apache-2.0"},
             "open_clip": {"installed": "open-clip-torch" in py_pkgs, "version": py_pkgs.get("open-clip-torch"), "license": "MIT"},
             "faiss": {"installed": "faiss-cpu" in py_pkgs, "version": py_pkgs.get("faiss-cpu"), "license": "MIT"},
+        },
+        "orphaned_weights": {
+            "indic_tiny_tts_hindi": {
+                "path": "models/indic_tiny_tts_hindi",
+                "exists": (ROOT_DIR / "models" / "indic_tiny_tts_hindi").is_dir(),
+                "license": "CC-BY-4.0 (Parler Indic Tiny checkpoint)",
+                "status": "orphaned-no-active-runtime-adapter",
+                "notes": "Weights cached locally on disk without an active inference adapter; Kokoro/Chatterbox/SAPI handle Hindi & English TTS.",
+            },
         },
     }
     (ROOT_DIR / "MODEL_REGISTRY.json").write_text(json.dumps(model_registry, indent=2), encoding="utf-8")
@@ -351,6 +384,69 @@ def main() -> None:
             "base_url": postiz_probe["base_url"],
             "sdk_path": postiz_probe["sdk_path"],
             **cloned.get("postiz-app", {}),
+        },
+        {
+            "name": "ClipsAI",
+            "url": "https://github.com/ClipsAI/clipsai",
+            "license": "MIT",
+            "status": "quarantined-optional-uninstalled-deps" if "clipsai" in cloned else "missing",
+            **cloned.get("clipsai", {}),
+        },
+        {
+            "name": "LXGIC Clipper",
+            "url": "https://github.com/lxgicstudios/lxgic-clipper",
+            "license": "MIT",
+            "status": "skill-wrapped-external-daemon" if "lxgic-clipper" in cloned else "missing",
+            **cloned.get("lxgic-clipper", {}),
+        },
+        {
+            "name": "OpenShorts",
+            "url": "https://github.com/mutonby/openshorts",
+            "license": "MIT core (cloud/ directory source-available commercial-restricted; excluded from runtime)",
+            "status": "patterns-integrated-core-only" if "openshorts" in cloned else "missing",
+            **cloned.get("openshorts", {}),
+        },
+        {
+            "name": "YouTube Clipper Skill",
+            "url": "https://github.com/op7418/Youtube-clipper-skill",
+            "license": "MIT",
+            "status": "skill-wrapped" if "youtube-clipper-skill" in cloned else "missing",
+            **cloned.get("youtube-clipper-skill", {}),
+        },
+        {
+            "name": "Chatterbox Multilingual TTS",
+            "url": "https://github.com/resemble-ai/chatterbox",
+            "license": "MIT",
+            "status": "weights-cached-optional" if "chatterbox" in cloned else "missing",
+            **cloned.get("chatterbox", {}),
+        },
+        {
+            "name": "Praxy Indic Normalizer",
+            "url": "https://github.com/praxelhq/praxy",
+            "license": "MIT",
+            "status": "installed-routing-and-normalizer" if "praxy" in cloned else "missing",
+            **cloned.get("praxy", {}),
+        },
+        {
+            "name": "Indic Voice (Kokoro Fork)",
+            "url": "https://github.com/Bindkushal/indic-voice",
+            "license": "Apache-2.0",
+            "status": "installed-upstream-weights-incomplete" if "indic-voice" in cloned else "missing",
+            **cloned.get("indic-voice", {}),
+        },
+        {
+            "name": "SynTTS Hinglish",
+            "url": "https://github.com/harrrshall/syntts",
+            "license": "Apache-2.0 (unverified — no LICENSE file in repo; HF repo disabled)",
+            "status": "quarantined-weights-disabled" if "syntts" in cloned else "missing",
+            **cloned.get("syntts", {}),
+        },
+        {
+            "name": "Indic TTS",
+            "url": "https://github.com/AI4Bharat/Indic-TTS",
+            "license": "MIT",
+            "status": "quarantined-legacy-coqui-deps" if "indic-tts" in cloned else "missing",
+            **cloned.get("indic-tts", {}),
         },
     ]
 

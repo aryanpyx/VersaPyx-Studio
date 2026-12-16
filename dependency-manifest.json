@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T21:29:20.904184+00:00",
+  "generated_at": "2026-12-16T13:10:27.386998+00:00",
   "phase_2_repositories_18": [
     {
       "id": 1,
@@ -232,6 +232,78 @@
       "sdk_path": "C:\\Users\\aryan\\Downloads\\Video Editing\\integrations\\repos\\postiz-app\\apps\\sdk\\src\\index.ts",
       "path": "integrations/repos/postiz-app",
       "commit": "b4b7d80fe2d9bcb72fc6465af070c084d038ec96"
+    },
+    {
+      "name": "ClipsAI",
+      "url": "https://github.com/ClipsAI/clipsai",
+      "license": "MIT",
+      "status": "quarantined-optional-uninstalled-deps",
+      "path": "integrations/repos/clipsai",
+      "commit": "8e73c8adc112c745b84ec240f11a91457bfd3141"
+    },
+    {
+      "name": "LXGIC Clipper",
+      "url": "https://github.com/lxgicstudios/lxgic-clipper",
+      "license": "MIT",
+      "status": "skill-wrapped-external-daemon",
+      "path": "integrations/repos/lxgic-clipper",
+      "commit": "bd9ec9b372af4a1e475139ca39d151e731828d9a"
+    },
+    {
+      "name": "OpenShorts",
+      "url": "https://github.com/mutonby/openshorts",
+      "license": "MIT core (cloud/ directory source-available commercial-restricted; excluded from runtime)",
+      "status": "patterns-integrated-core-only",
+      "path": "integrations/repos/openshorts",
+      "commit": "cc07e6d1cd84bdbdba4f635949e26ed8433444c9"
+    },
+    {
+      "name": "YouTube Clipper Skill",
+      "url": "https://github.com/op7418/Youtube-clipper-skill",
+      "license": "MIT",
+      "status": "skill-wrapped",
+      "path": "integrations/repos/youtube-clipper-skill",
+      "commit": "f31f077ee0905c95a510a6f34bbd0c3c85b15129"
+    },
+    {
+      "name": "Chatterbox Multilingual TTS",
+      "url": "https://github.com/resemble-ai/chatterbox",
+      "license": "MIT",
+      "status": "weights-cached-optional",
+      "path": "integrations/repos/chatterbox",
+      "commit": "ab55923c27757c90cfcc407baa57dc25a7d25217"
+    },
+    {
+      "name": "Praxy Indic Normalizer",
+      "url": "https://github.com/praxelhq/praxy",
+      "license": "MIT",
+      "status": "installed-routing-and-normalizer",
+      "path": "integrations/repos/praxy",
+      "commit": "23ab8d1f370cdc9d3c4a51d0052c8616eeea9ede"
+    },
+    {
+      "name": "Indic Voice (Kokoro Fork)",
+      "url": "https://github.com/Bindkushal/indic-voice",
+      "license": "Apache-2.0",
+      "status": "installed-upstream-weights-incomplete",
+      "path": "integrations/repos/indic-voice",
+      "commit": "57240e779560e8c3d022836f4191e0db6dff9018"
+    },
+    {
+      "name": "SynTTS Hinglish",
+      "url": "https://github.com/harrrshall/syntts",
+      "license": "Apache-2.0 (unverified \u2014 no LICENSE file in repo; HF repo disabled)",
+      "status": "quarantined-weights-disabled",
+      "path": "integrations/repos/syntts",
+      "commit": "37fc96437968e06c686380d92b48c1ccf8fe310a"
+    },
+    {
+      "name": "Indic TTS",
+      "url": "https://github.com/AI4Bharat/Indic-TTS",
+      "license": "MIT",
+      "status": "quarantined-legacy-coqui-deps",
+      "path": "integrations/repos/indic-tts",
+      "commit": "ad2461c22c373f89a140c5d9fb617b101219bdad"
     }
   ],
   "part_2_candidate_audit": [

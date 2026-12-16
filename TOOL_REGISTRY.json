@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T21:29:20.900817+00:00",
+  "generated_at": "2026-12-16T13:10:27.382083+00:00",
   "hardware_mode": "balanced",
   "tools": {
     "ffmpeg": {
@@ -136,6 +136,30 @@
       "installer": "C:\\Users\\aryan\\Downloads\\Video Editing\\outputs\\installer\\VersaPyxStudio-LauncherSetup.exe",
       "icon": "C:\\Users\\aryan\\Downloads\\Video Editing\\assets\\brand\\versapyx.ico",
       "pywebview_installed": true
+    },
+    "clipsai": {
+      "installed": true,
+      "skill_installed": true,
+      "integration_status": "quarantined-optional-uninstalled-deps",
+      "license": "MIT"
+    },
+    "lxgic_clipper": {
+      "installed": true,
+      "skill_installed": true,
+      "integration_status": "skill-wrapped-external-daemon",
+      "license": "MIT"
+    },
+    "openshorts": {
+      "installed": true,
+      "skill_installed": true,
+      "integration_status": "patterns-integrated-core-only",
+      "license": "MIT (cloud/ dir source-available commercial-restricted)"
+    },
+    "youtube_clipper_skill": {
+      "installed": true,
+      "skill_installed": true,
+      "integration_status": "skill-wrapped",
+      "license": "MIT"
     }
   }
 }

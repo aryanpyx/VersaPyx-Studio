@@ -1,12 +1,12 @@
 # FilmCraft 2.0 Installation & Implementation Report
 
-Generated: `2026-12-04T21:29:20.907386+00:00`
+Generated: `2026-12-16T13:10:27.391014+00:00`
 
 ## Hardware Profile
 - **OS**: Windows (AMD64)
 - **CPU**: 6 physical / 12 logical cores
-- **RAM**: 15.73 GB total (5.45 GB free)
-- **Disk Free**: 31.05 GB
+- **RAM**: 15.73 GB total (4.13 GB free)
+- **Disk Free**: 33.14 GB
 - **GPU**: NVIDIA GeForce RTX 3050 Laptop GPU (4096 MB VRAM) · CUDA=True (12.8) · NVENC H.264=True · NVENC HEVC=True
 - **Mode**: `balanced` (low_memory_mode=`True`, concurrency=`2`)
 
@@ -44,6 +44,15 @@ Generated: `2026-12-04T21:29:20.907386+00:00`
 | yt-dlp | installed | Unlicense | `6f132dc1ce` |
 | AutoClip | installed | MIT (Copyright (c) 2024 AutoClip Team) | `9643ff4fa1` |
 | Postiz (gitroomhq/postiz-app) | installed | AGPL-3.0 (HTTP REST client boundary + self-host compose) | `b4b7d80fe2` |
+| ClipsAI | quarantined-optional-uninstalled-deps | MIT | `8e73c8adc1` |
+| LXGIC Clipper | skill-wrapped-external-daemon | MIT | `bd9ec9b372` |
+| OpenShorts | patterns-integrated-core-only | MIT core (cloud/ directory source-available commercial-restricted; excluded from runtime) | `cc07e6d1cd` |
+| YouTube Clipper Skill | skill-wrapped | MIT | `f31f077ee0` |
+| Chatterbox Multilingual TTS | weights-cached-optional | MIT | `ab55923c27` |
+| Praxy Indic Normalizer | installed-routing-and-normalizer | MIT | `23ab8d1f37` |
+| Indic Voice (Kokoro Fork) | installed-upstream-weights-incomplete | Apache-2.0 | `57240e7795` |
+| SynTTS Hinglish | quarantined-weights-disabled | Apache-2.0 (unverified — no LICENSE file in repo; HF repo disabled) | `37fc964379` |
+| Indic TTS | quarantined-legacy-coqui-deps | MIT | `ad2461c22c` |
 
 ## Part 2 Candidate Repositories (50 Evaluated)
 - GitHub repos verified via `git ls-remote`: **49 / 50** (`microsoft/onnxruntime` GitHub repo returned HTTP 404; installed via official PyPI `onnxruntime==1.32.0` / `onnxruntime.ai`).

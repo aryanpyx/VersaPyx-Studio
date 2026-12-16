@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T21:29:20.906398+00:00",
+  "generated_at": "2026-12-16T13:10:27.389994+00:00",
   "audio_policy": "Only CC0, PDM, CC-BY, CC-BY-SA, or user-owned assets allowed in commercial exports.",
   "phase2_licenses": [
     {
@@ -128,6 +128,51 @@
       "name": "Postiz (gitroomhq/postiz-app)",
       "license": "AGPL-3.0 (HTTP REST client boundary + self-host compose)",
       "status": "installed"
+    },
+    {
+      "name": "ClipsAI",
+      "license": "MIT",
+      "status": "quarantined-optional-uninstalled-deps"
+    },
+    {
+      "name": "LXGIC Clipper",
+      "license": "MIT",
+      "status": "skill-wrapped-external-daemon"
+    },
+    {
+      "name": "OpenShorts",
+      "license": "MIT core (cloud/ directory source-available commercial-restricted; excluded from runtime)",
+      "status": "patterns-integrated-core-only"
+    },
+    {
+      "name": "YouTube Clipper Skill",
+      "license": "MIT",
+      "status": "skill-wrapped"
+    },
+    {
+      "name": "Chatterbox Multilingual TTS",
+      "license": "MIT",
+      "status": "weights-cached-optional"
+    },
+    {
+      "name": "Praxy Indic Normalizer",
+      "license": "MIT",
+      "status": "installed-routing-and-normalizer"
+    },
+    {
+      "name": "Indic Voice (Kokoro Fork)",
+      "license": "Apache-2.0",
+      "status": "installed-upstream-weights-incomplete"
+    },
+    {
+      "name": "SynTTS Hinglish",
+      "license": "Apache-2.0 (unverified \u2014 no LICENSE file in repo; HF repo disabled)",
+      "status": "quarantined-weights-disabled"
+    },
+    {
+      "name": "Indic TTS",
+      "license": "MIT",
+      "status": "quarantined-legacy-coqui-deps"
     }
   ],
   "voice_model_licenses": {

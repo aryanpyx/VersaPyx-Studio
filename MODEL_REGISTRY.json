@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T21:29:20.902523+00:00",
+  "generated_at": "2026-12-16T13:10:27.383996+00:00",
   "policy": "Weights downloaded lazily on demand; local models prioritized; paid cloud APIs gated by user credentials and explicit authorization.",
   "speech_recognition": {
     "whisperx": {
@@ -678,6 +678,15 @@
       "installed": true,
       "version": "1.16.0",
       "license": "MIT"
+    }
+  },
+  "orphaned_weights": {
+    "indic_tiny_tts_hindi": {
+      "path": "models/indic_tiny_tts_hindi",
+      "exists": true,
+      "license": "CC-BY-4.0 (Parler Indic Tiny checkpoint)",
+      "status": "orphaned-no-active-runtime-adapter",
+      "notes": "Weights cached locally on disk without an active inference adapter; Kokoro/Chatterbox/SAPI handle Hindi & English TTS."
     }
   }
 }

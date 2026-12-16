@@ -5,7 +5,7 @@ It preserves full compatibility with `.fcproj` native desktop NLE workflows (`fi
 
 ## Master Architecture & Registries
 
-- **Skills (`SKILL_REGISTRY.json`, `.agents/skills/`)**: 14 core FilmCraft 1.0 skills + 150 specialized FilmCraft 2.0 skills (Categories A–O) + 35 registered upstream repo skills. Dynamically routed via `engine/orchestration/skill_router.py` and executed via `engine/orchestration/skill_exec.py`.
+- **Skills (`SKILL_REGISTRY.json`, `.agents/skills/`)**: 14 core FilmCraft 1.0 skills + 150 specialized FilmCraft 2.0 skills (Categories A–O) + 48 registered upstream/MCP/Blender skills (212 total). Dynamically routed via `engine/orchestration/skill_router.py` and executed via `engine/orchestration/skill_exec.py`.
 - **Presets & Styles (`presets/`)**: 20 FilmCraft 1.0 production presets (`presets/presets.json`) + 30 FilmCraft 2.0 editorial style profiles (`presets/styles_30.json`).
 - **Editorial Brain (`engine/editorial/brain.py`)**: 10-factor configurable shot scoring and senior-editor anti-slop guardrails.
 - **Voice Engine (`engine/voice/`)**: Unified local-first TTS (`kokoro`, `piper`, `sherpa-onnx`, `windows-sapi-offline`, plus optional opt-in cloud adapters) with chunked chapter narration and pronunciation control.
