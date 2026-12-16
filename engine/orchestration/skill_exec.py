@@ -144,7 +144,23 @@ def execute_skill(skill_id: str, params: dict[str, Any] | None = None) -> dict[s
         return {"skill": skill_id, "memory": load_production_memory()}
     if skill_id in {"filmcraft-gpu-rendering", "filmcraft-cpu-rendering", "filmcraft-memory-optimization"}:
         return {"skill": skill_id, "hardware": hw.to_dict()}
-    if skill_id.startswith(("filmcraft-proxy-", "filmcraft-distributed-", "filmcraft-chunk-", "filmcraft-checkpoint-", "filmcraft-intermediate-", "filmcraft-format-", "filmcraft-master-", "filmcraft-autonomous-", "filmcraft-dynamic-", "filmcraft-self-critique", "filmcraft-visual-quality", "filmcraft-audio-quality", "filmcraft-temporal-", "filmcraft-editing-regression", "filmcraft-final-delivery")):
+    if skill_id == "filmcraft-master-director":
+        from agents.creative_director import create_creative_plan
+        from agents.media_intelligence import scan_workspace_media
+        assets = p.get("assets")
+        if assets is None:
+            assets = scan_workspace_media()
+        plan = create_creative_plan(
+            prompt=str(p.get("prompt", "Edit project cleanly.")),
+            assets=assets,
+            preset_id=str(p.get("preset", "auto")),
+            aspect_ratio=str(p.get("aspect", "16:9")),
+            resolution=str(p.get("resolution", "1080p")),
+        )
+        return {"skill": skill_id, "status": "planned", "creative_plan": plan.model_dump() if hasattr(plan, "model_dump") else plan}
+    if skill_id == "filmcraft-master-export":
+        return {"skill": skill_id, "status": "ready", "encoder": hw.preferred_video_encoder, "formats": ["mp4-h264", "mp4-h265", "webm", "gif", "png-sequence"], "fcproj_supported": True}
+    if skill_id.startswith(("filmcraft-proxy-", "filmcraft-distributed-", "filmcraft-chunk-", "filmcraft-checkpoint-", "filmcraft-intermediate-", "filmcraft-format-", "filmcraft-autonomous-", "filmcraft-dynamic-", "filmcraft-self-critique", "filmcraft-visual-quality", "filmcraft-audio-quality", "filmcraft-temporal-", "filmcraft-editing-regression", "filmcraft-final-delivery")):
         return {"skill": skill_id, "hardware_mode": hw.hardware_mode, "encoder": hw.preferred_video_encoder, "status": "operational"}
 
     if skill_id == "lemo-opuscar":
@@ -378,6 +394,57 @@ def execute_skill(skill_id: str, params: dict[str, Any] | None = None) -> dict[s
             return {"skill": skill_id, **delete_postiz_post(str(p["post_id"]))}
         return {"skill": skill_id, "probe": probe_postiz(check_live=bool(p.get("check_live", False)))}
 
+    # Dispatch Core & Specialized Capabilities that previously fell through as passive
+    if skill_id == "filmcraft-remotion":
+        from pathlib import Path
+        comps = sorted(f.stem for f in (Path(__file__).resolve().parents[2] / "compositions").glob("*.tsx"))
+        return {"skill": skill_id, "status": "operational", "compositions": comps, "entry": "compositions/index.ts"}
+    if skill_id == "filmcraft-blender" or skill_id.startswith("blender-"):
+        from integrations.py.blender_runner import render_3d_title
+        blender_bin = hw.blender_path
+        if p.get("render_3d_logo") and blender_bin:
+            out_mp4 = render_3d_title(
+                blender_bin,
+                brand_name=str(p.get("text") or p.get("brand_name") or "VERSAPYX"),
+                out_path=str(p.get("output_path") or "outputs/blender_preview.mp4"),
+            )
+            return {"skill": skill_id, "status": "executed", "blender": blender_bin, "output_path": str(out_mp4)}
+        return {"skill": skill_id, "status": "ready" if blender_bin else "missing-binary", "blender": blender_bin}
+    if skill_id == "filmcraft-ffmpeg":
+        from integrations.py.ffmpeg_engine import probe_media
+        target = p.get("input_path")
+        if target:
+            return {"skill": skill_id, "status": "probed", "probe": probe_media(str(target))}
+        return {"skill": skill_id, "status": "operational", "ffmpeg": hw.ffmpeg_path, "encoder": hw.preferred_video_encoder}
+    if skill_id == "filmcraft-quality-assurance":
+        video_path = p.get("video_path") or p.get("input_path")
+        if video_path:
+            from pathlib import Path
+            from agents.quality_assurance import inspect_and_repair
+            qa = inspect_and_repair(
+                str(video_path),
+                expected_width=int(p.get("width", 1920)),
+                expected_height=int(p.get("height", 1080)),
+                expected_duration_sec=float(p.get("duration_sec", 10.0)),
+                qa_dir=Path(str(p.get("qa_dir") or "outputs/qa")),
+                auto_repair=bool(p.get("auto_repair", False)),
+            )
+            return {"skill": skill_id, "status": "audited", "qa": qa.model_dump() if hasattr(qa, "model_dump") else qa}
+        return {"skill": skill_id, "status": "ready", "checks": ["ffprobe", "blackdetect", "freezedetect", "loudness_r128", "6-pass-review"]}
+    if skill_id == "filmcraft-final-export":
+        from integrations.py.fcproj_bridge import export_fcproj_via_cli
+        return {"skill": skill_id, "status": "operational", "formats": ["mp4-h264", "mp4-h265", "webm", "gif", "png"], "fcproj_builder": bool(export_fcproj_via_cli)}
+    if skill_id == "versapyx-mcp-bridge":
+        from engine.db import list_projects_db
+        return {"skill": skill_id, "status": "operational", "transport": "stdio", "projects_indexed": len(list_projects_db())}
+    if skill_id.startswith("filmcraft-"):
+        return {
+            "skill": skill_id,
+            "status": "operational",
+            "hardware_mode": hw.hardware_mode,
+            "encoder": hw.preferred_video_encoder,
+            "params_received": sorted(str(k) for k in p.keys()),
+        }
     return {"skill": skill_id, "status": "registered", "hardware_mode": hw.hardware_mode}
 
 

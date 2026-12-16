@@ -65,15 +65,19 @@ def select_skills_for_brief(
             selected.append("zonos3-mini")
     if any(k in low for k in ["title", "typography", "logo", "launch", "aftermovie", "explainer", "saas"]):
         selected.extend(["filmcraft-kinetic-typography", "filmcraft-lower-third-design", "filmcraft-logo-animation"])
-    if any(k in low for k in ["unslop", "product", "site", "website", "saas", "landing", "promo", "dashboard", "ui", "redesign"]):
+    import re
+    def _has(term: str) -> bool:
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", low))
+
+    if any(_has(k) for k in ["unslop", "product", "site", "website", "saas", "landing", "promo", "dashboard", "ui", "redesign"]):
         selected.extend(["unslop", "filmcraft-ui-animation"])
     if any(k in low for k in ["lemo", "opuscar", "procedural film", "ink wash", "blueprint", "whiteboard", "chalkboard", "risograph", "ukiyo", "pixel rpg", "diorama"]):
         selected.append("lemo-opuscar")
-    if any(k in low for k in ["reel", "short", "9:16", "vertical", "1:1"]):
+    if any(_has(k) for k in ["reel", "short", "9:16", "vertical", "1:1"]):
         selected.append("filmcraft-smart-reframing")
-    if any(k in low for k in ["yt-dlp", "ytdlp", "download video", "download audio", "youtube", "youtu.be", "twitch", "bilibili", "kick", "fetch url"]):
+    if any(_has(k) for k in ["yt-dlp", "ytdlp", "download video", "download audio", "youtube", "youtu.be", "twitch", "bilibili", "kick", "fetch url"]):
         selected.append("yt-dlp")
-    if any(k in low for k in ["youtube", "youtu.be", "livestream", "live stream", "clip", "autoclip", "opusclip", "insta", "shorts", "reels", "tiktok", "douyin", "twitch"]):
+    if any(_has(k) for k in ["youtube", "youtu.be", "livestream", "live stream", "clip", "autoclip", "opusclip", "insta", "shorts", "reels", "tiktok", "douyin", "twitch"]):
         selected.extend(["filmcraft-youtube-livestream-clipper", "youtube-clipper", "autoclip", "lxgic-clipper", "openshorts", "clipsai"])
     if any(k in low for k in ["postiz", "schedule", "crosspost", "social media", "publish"]):
         selected.append("postiz")
