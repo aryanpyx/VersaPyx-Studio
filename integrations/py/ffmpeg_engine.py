@@ -189,6 +189,26 @@ def render_clip_segment(
         str(dst_p),
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=180, **_NO_WINDOW_KW)
+    if res.returncode != 0 and ("Dolby Vision" in res.stderr or "Error processing packet in decoder" in res.stderr or Path(src).suffix.lower() == ".mov"):
+        # Retry Apple iPhone Dolby Vision / HLG HEVC clips via CUVID hardware decoder + Mobius SDR tone-mapping
+        dovi_in = ["-c:v", "hevc_cuvid", *in_args]
+        dovi_vf = v_filter.replace(
+            ",format=yuv420p",
+            ",zscale=t=linear:npl=120,tonemap=mobius,zscale=p=bt709:t=bt709:m=bt709:r=tv,format=yuv420p",
+        )
+        dovi_cmd = [
+            ffmpeg,
+            "-y",
+            *dovi_in,
+            "-vf",
+            dovi_vf,
+            "-t",
+            f"{duration_sec:.3f}",
+            "-an",
+            *encoder_args,
+            str(dst_p),
+        ]
+        res = subprocess.run(dovi_cmd, capture_output=True, text=True, timeout=180, **_NO_WINDOW_KW)
     if res.returncode != 0 and use_nvenc:
         # Automatic CPU fallback
         cmd = [

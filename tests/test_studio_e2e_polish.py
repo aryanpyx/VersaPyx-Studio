@@ -315,3 +315,32 @@ def test_remotion_props_reset_source_in_and_speed_for_prepared_segments(tmp_path
     # Original TimelineSpec stays untouched for .fcproj and UI timeline precision.
     assert tl.clips[0].source_in_sec == 47.0
     assert tl.clips[0].speed == 0.85
+
+
+def test_ffmpeg_engine_retries_dolby_vision_mov_with_hevc_cuvid(tmp_path: Path, monkeypatch) -> None:
+    """When CPU HEVC decode rejects Apple Dolby Vision RPUs, retry with hevc_cuvid + Mobius tone-map."""
+    import subprocess
+    from integrations.py import ffmpeg_engine as fe
+
+    src = tmp_path / "iphone_dovi.MOV"
+    src.write_bytes(b"mov")
+    dst = tmp_path / "seg.mp4"
+
+    monkeypatch.setattr(fe, "_ffmpeg_bin", lambda: "ffmpeg")
+    monkeypatch.setattr(fe, "probe_media", lambda p: {"format": {"duration": "12.0"}})
+
+    calls: list[list[str]] = []
+
+    def _fake_run(cmd, **kwargs):
+        calls.append(list(cmd))
+        if len(calls) == 1:
+            return subprocess.CompletedProcess(cmd, 239, stdout="", stderr="Multiple Dolby Vision RPUs found")
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(fe.subprocess, "run", _fake_run)
+    fe.render_clip_segment(src=src, dst=dst, width=1920, height=1080, fps=30, duration_sec=4.0, use_nvenc=True)
+    assert len(calls) == 2
+    retry_cmd = calls[1]
+    assert "-c:v" in retry_cmd and "hevc_cuvid" in retry_cmd
+    vf_idx = retry_cmd.index("-vf") + 1
+    assert "tonemap=mobius" in retry_cmd[vf_idx]
