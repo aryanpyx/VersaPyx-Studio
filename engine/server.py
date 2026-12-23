@@ -649,9 +649,16 @@ def _enrich_timeline_urls(tl: dict[str, Any]) -> dict[str, Any]:
         resolved = _resolve_preview_field(out.get(src_key))
         if resolved:
             out[url_key] = resolved
+    pid = str(out.get("project_id") or "").strip()
     enriched_clips = []
     for c in list(out.get("clips") or []):
         cc = dict(c)
+        cid = str(cc.get("clip_id") or "").strip()
+        if pid and cid and not cc.get("preparedSegmentPath"):
+            seg_candidate = ROOT_DIR / "projects" / pid / "segments" / f"{cid}.mp4"
+            if seg_candidate.is_file() and seg_candidate.stat().st_size > 1024:
+                cc["preparedSegmentPath"] = str(seg_candidate)
+                cc["preview_url"] = _resolve_preview_field(seg_candidate)
         raw = cc.get("preparedSegmentPath") or cc.get("asset_path")
         if raw and not cc.get("preview_url"):
             cc["preview_url"] = _resolve_preview_field(raw)

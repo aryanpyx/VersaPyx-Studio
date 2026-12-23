@@ -33,18 +33,23 @@ const ClipVisual: React.FC<{
     resolveMediaSrc(clip.asset_path, assetBaseUrl);
 
   // Smooth transition in/out without jarring black frame at t=0
+  // Smooth transition opacity without black-screen dips on hard cuts / whips / zoom punches
+  const transLower = (clip.transition_in || "").toLowerCase();
+  const isDissolve = transLower.includes("dissolve") || transLower.includes("fade");
   const fadeIn = isFirst
-    ? interpolate(frame, [0, 6], [0.35, 1], { extrapolateRight: "clamp" })
-    : interpolate(frame, [0, Math.max(4, transitionFrames)], [0, 1], { extrapolateRight: "clamp" });
+    ? interpolate(frame, [0, 5], [0.85, 1], { extrapolateRight: "clamp" })
+    : isDissolve
+    ? interpolate(frame, [0, 6], [0.78, 1], { extrapolateRight: "clamp" })
+    : 1;
 
-  // Whip / zoom / slide transition flavor
+  // Whip / zoom / slide transition flavor (overscaled slightly during translateX so zero dark edge shows)
   let transTransform = "";
   if (!isFirst && frame < transitionFrames) {
     const tNorm = interpolate(frame, [0, Math.max(4, transitionFrames)], [0, 1], { extrapolateRight: "clamp" });
-    if (clip.transition_in.includes("zoom")) {
+    if (transLower.includes("zoom")) {
       transTransform = `scale(${interpolate(tNorm, [0, 1], [1.08, 1])})`;
-    } else if (clip.transition_in.includes("whip") || clip.transition_in.includes("slide")) {
-      transTransform = `translateX(${interpolate(tNorm, [0, 1], [48, 0])}px)`;
+    } else if (transLower.includes("whip") || transLower.includes("slide")) {
+      transTransform = `scale(1.05) translateX(${interpolate(tNorm, [0, 1], [42, 0])}px)`;
     }
   }
 
@@ -107,6 +112,9 @@ const ClipVisual: React.FC<{
           playbackRate={clip.preparedSegmentPath ? 1 : Math.max(0.25, Math.min(4, Number(clip.speed || 1)))}
           muted={muteVideoAudio || Boolean((clip.vfx as Record<string, unknown> | undefined)?.muted)}
           volume={Math.max(0, Math.min(1, Number((clip.vfx as Record<string, unknown> | undefined)?.volume ?? 1) * voGain))}
+          onError={() => {
+            /* Graceful browser preview fallback when a raw non-H264 source awaits segment rendering */
+          }}
           style={{
             width: "100%",
             height: "100%",
